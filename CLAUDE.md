@@ -268,9 +268,11 @@ waysz/
 
 ## Finishing a task (every session)
 
+- Never commit or push: Ahmed reviews the changes and commits himself.
 - Never end your turn while a background job, shell or agent you started is still running: wait for it.
-- End a task ONLY when everything is done: all checks run, all changes committed AND pushed, the working tree clean.
-- Start the final message with the line `FINISHED — pushed <commit hash> to <branch>`, then the report.
+- End a task ONLY when everything is done and all checks have run.
+- Start the final message with the line `FINISHED`, then the report, then ONE suggested commit message
+  (conventional style, e.g. `fix(services): …`).
 - If something cannot be finished, start the final message with `NOT FINISHED —` and say exactly what is left.
 - Time-box polishing: if a performance or visual target is still not met after two honest attempts, stop, keep what works, report it in one line and finish. Never ask the developer questions mid-task; decide sensibly and list decisions in the report.
 

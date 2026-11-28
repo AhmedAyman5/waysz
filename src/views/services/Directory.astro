@@ -1,6 +1,6 @@
 ---
 /**
- * Services page — the directory: tabs + the four areas with all 30 services (brief §2, §2.1–§2.4).
+ * Services page — the directory: tabs + the four areas with all 34 services (brief §2, §2.1–§2.4).
  * Scene: motion/scenes/services-directory.ts.
  *   - the tabs (الكل · القانونية · …) are plain links without JS (#legal …); with JS they become an ARIA tab list that
  *     filters the areas (GSAP Flip, never a hard cut), keeps ?area= in the URL and opens the tab the header asks for.
@@ -13,7 +13,7 @@
  *   - a card under the pointer / keyboard focus lights its own star in the sky (`data-star`, order of
  *     src/data/services.ts); clicking a star brings its card.
  * Cards link to /services/<slug>/ when that service file exists, otherwise to the area's group page; the visa
- * card goes to WaysZ Visa (as on the Immigration page). No JS: every area and all 30 cards, grouped, readable.
+ * card goes to WaysZ Visa (as on the Immigration page). No JS: every area and all 34 cards, grouped, readable.
  */
 import { site } from '../../lib/site';
 import { AREAS, AREA_INTRO, GROUP_PAGE, type Area, type ServiceCard } from '../../data/services';

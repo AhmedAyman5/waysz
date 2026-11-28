@@ -23,6 +23,7 @@ import How from './legal/How.astro';
 import Faq from './legal/Faq.astro';
 import Consult from './legal/Consult.astro';
 import { AREA_INTRO, serviceCards } from '../data/services';
+import { MORE_DEPARTMENTS } from './legal-service/icons';
 import { useTranslations, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
@@ -32,10 +33,12 @@ const t = useTranslations(lang);
 // §2.1 group intro, whole, as the hero lead
 const lead = AREA_INTRO.legal[lang];
 
-// §2.1 — the six services in the brief's order (src/data/services.ts, the one source of the card text);
-// steps and FAQ come from the service files, so the group page and the detail pages can never differ.
+// §2.1 — the six services in the brief's order (src/data/services.ts, the one source of the card text): the six
+// weights of the scales. The four other departments are «More» below, not weights.
+// Steps and FAQ come from the service files, so the group page and the detail pages can never differ.
+const more: readonly string[] = MORE_DEPARTMENTS;
 const entries = await getCollection('services', (e) => e.data.area === 'legal');
-const services = (await serviceCards(lang, 'legal')).map((c) => ({
+const services = (await serviceCards(lang, 'legal')).filter((c) => !more.includes(c.slug)).map((c) => ({
   ...entries.find((e) => e.id === c.slug)!.data[lang], slug: c.slug, name: c.name, summary: c.text,
 }));
 const family = services[2];

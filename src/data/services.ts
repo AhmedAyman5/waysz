@@ -1,7 +1,8 @@
 /**
- * ONE source for the 30 services of brief §2 — read by the Services page and by the four group pages, so a
- * service's card text can never differ from one page to another.
- *   - order: the brief's order inside each area (§2.1–§2.4)
+ * ONE source for the 34 services — read by the Services page and by the four group pages, so a service's card
+ * text can never differ from one page to another.
+ *   - order: the brief's order inside each area (§2.1–§2.4); legal adds the law firm's four other departments
+ *     after the brief's six (their files' `order` 7–10). The Legal group page keeps the six (its scales).
  *   - a service WITH a detail file (src/content/services/<slug>.json) takes its card name + summary from that file
  *   - a service WITHOUT one (no detail page yet) has its card text here, and only that: never invent detail copy
  * CLIENT DECISION (2026-11): every service in the brief is offered — no «مقترح», no label, no flag.
@@ -55,13 +56,17 @@ const card = (ar: [string, string], en: [string, string]): Record<Lang, Card> =>
 });
 
 const SERVICES: Def[] = [
-  // §2.1 Legal — the six files exist
+  // §2.1 Legal — the six of the brief, then the law firm's four other departments (files' order 7–10)
   { slug: 'criminal-law', area: 'legal' },
   { slug: 'civil-law', area: 'legal' },
   { slug: 'family-law', area: 'legal' },
   { slug: 'corporate-law', area: 'legal' },
   { slug: 'immigration-nationality-law', area: 'legal' },
   { slug: 'dispute-resolution-arbitration', area: 'legal' },
+  { slug: 'administrative-law', area: 'legal' },
+  { slug: 'cybercrime-digital-evidence', area: 'legal' },
+  { slug: 'legal-accounting-tax', area: 'legal' },
+  { slug: 'military-law', area: 'legal' },
 
   // §2.2 Immigration, Study & Visa
   { slug: 'immigration-residency', area: 'travel', card: card(
@@ -128,7 +133,7 @@ export interface ServiceCard {
   external: boolean;      // the card goes to WaysZ Visa
 }
 
-/** The services of one area (or all 30), in the brief's order, as card text in `lang`. */
+/** The services of one area (or all 34), in the brief's order, as card text in `lang`. */
 export async function serviceCards(lang: Lang, area?: Area): Promise<ServiceCard[]> {
   const files = new Map((await getCollection('services')).map((e) => [e.id, e.data]));
   return SERVICES.filter((s) => !area || s.area === area).map((s) => {

@@ -132,7 +132,7 @@ export const gala = {
  * services-directory.ts (tabs, cards) and services-unite.ts; read by acts/sky.ts.
  * Every service is a star, every area a constellation that draws its emblem: 0 legal (scales) · 1 travel (a plane
  * on its route) · 2 events (a stage in a spotlight) · 3 software (</>). Stars are numbered in the order of
- * src/data/services.ts (0…29), like the cards' `data-star`.
+ * src/data/services.ts (0…33), like the cards' `data-star`.
  */
 export const SKY_AREAS = ['legal', 'travel', 'events', 'software'] as const;
 /** «جهة واحدة تنسّق كل شيء»: where each arc starts drawing in `sky.unite` (one per item, in the order of the text) */

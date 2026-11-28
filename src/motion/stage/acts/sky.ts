@@ -3,6 +3,8 @@
  * Every service is a star and every area a constellation whose lines draw its emblem:
  *   0 legal — a pair of scales · 1 travel — a plane on its (dashed) route · 2 events — a stage in a spotlight ·
  *   3 software — </>.  Minor stars (dimmer, not services) complete the drawings, like in a real constellation.
+ *   Legal has ten service stars: the brief's six on the beam, pans and pillar, the four other departments on the
+ *   outer rims of the pans and the ends of the base — the same drawing, only brighter stars.
  * The camera flies to the constellation the page asks for (`sky.focus`) and frames it inside a box of the DOM
  * (`sky.box`), so it always sits in the free part of the layout; -1 frames the whole sky. Its lines draw star to
  * star whenever it is chosen, the other three dim. A card under the pointer / focus lights its star and sends a
@@ -54,9 +56,9 @@ const EMBLEMS: Emblem[] = [
   { // legal — the scales
     pts: [
       { x: 0, y: 0.98 }, { x: 0, y: 0.64, s: 0 }, { x: -0.8, y: 0.5, s: 1 }, { x: 0.8, y: 0.58, s: 2 },
-      { x: -1.04, y: -0.12 }, { x: -0.56, y: -0.12 }, { x: -0.8, y: -0.26, s: 3 },
-      { x: 0.56, y: -0.04 }, { x: 1.04, y: -0.04 }, { x: 0.8, y: -0.18, s: 4 },
-      { x: 0, y: -0.78, s: 5 }, { x: -0.38, y: -0.92 }, { x: 0.38, y: -0.92 },
+      { x: -1.04, y: -0.12, s: 6 }, { x: -0.56, y: -0.12 }, { x: -0.8, y: -0.26, s: 3 },
+      { x: 0.56, y: -0.04 }, { x: 1.04, y: -0.04, s: 7 }, { x: 0.8, y: -0.18, s: 4 },
+      { x: 0, y: -0.78, s: 5 }, { x: -0.38, y: -0.92, s: 8 }, { x: 0.38, y: -0.92, s: 9 },
     ],
     edges: [[0, 1], [1, 2], [1, 3], [2, 4], [2, 5], [4, 6], [6, 5], [3, 7], [3, 8], [7, 9], [9, 8], [1, 10], [11, 10], [10, 12]],
   },
@@ -85,7 +87,8 @@ const EMBLEMS: Emblem[] = [
     edges: [[0, 1], [1, 2], [3, 4], [5, 6], [6, 7]],
   },
 ];
-const FIRST = [0, 6, 14, 24];       // number of the first star of each area (order of src/data/services.ts)
+const FIRST = [0, 10, 18, 28];      // number of the first star of each area (order of src/data/services.ts)
+const SERVICES = 34;                // service stars in all
 
 // where the constellations stand: wide screens in two rows, portrait screens in a zig-zag column
 const LAYOUT = {
@@ -153,8 +156,8 @@ export function createSkyAct(host: HTMLElement): Act {
   const sFrom = new Float32Array(starCount * 3), sTo = new Float32Array(starCount * 3), sMeta = new Float32Array(starCount * 4);
   const lA = new Float32Array(lineCount * 3), lB = new Float32Array(lineCount * 3), lSeg = new Float32Array(lineCount * 4);
   const lCol = new Float32Array(lineCount * 3), lStars = new Float32Array(lineCount * 2);
-  const svcPos: Vector3[] = Array.from({ length: 30 }, () => new Vector3());   // assembled place of each service star
-  const svcGroup = new Int8Array(30);
+  const svcPos: Vector3[] = Array.from({ length: SERVICES }, () => new Vector3());   // assembled place of each service star
+  const svcGroup = new Int8Array(SERVICES);
 
   const quad = new PlaneGeometry(2, 2);
   const starGeo = new InstancedBufferGeometry();
@@ -309,7 +312,7 @@ export function createSkyAct(host: HTMLElement): Act {
   const pick = (w: number, h: number) => {
     let best = -1, bestD = 30 * 30;
     if (sky.pointer.on && starU.uAssemble.value > 0.98) {
-      for (let i = 0; i < 30; i++) {
+      for (let i = 0; i < SERVICES; i++) {
         if (lit[svcGroup[i]] < 0.6) continue;
         v.copy(svcPos[i]).project(camera);
         const x = (v.x * 0.5 + 0.5) * w, y = (0.5 - v.y * 0.5) * h;
