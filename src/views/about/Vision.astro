@@ -1,0 +1,53 @@
+---
+/**
+ * About §4 — vision and mission (brief §4.2). Two calm statements side by side; on wide screens the gold thread
+ * of the page (scenes/about-thread.ts) runs down between them as their column rule (`.vision__rule` holds its knots).
+ */
+import type { Lang } from '../../i18n';
+import type { AboutCopy } from './copy';
+import Bidi from '../events-service/Bidi.astro';
+
+interface Props { c: AboutCopy; lang: Lang }
+const { c, lang } = Astro.props;
+const items = [c.vision, c.mission];
+---
+<section class="vision ab-section theme-light" data-waypoint aria-label={`${c.vision.title} · ${c.mission.title}`}>
+  <div class="vision__grid container">
+    <i class="knot vision__station" data-knot data-station aria-hidden="true"></i>
+    {items.map((it, i) => (
+      <>
+        {i === 1 && (
+          <div class="vision__rule" aria-hidden="true">
+            <i class="knot" data-knot="self" data-station></i>
+            <i class="knot" data-knot="self"></i>
+          </div>
+        )}
+        <article class="vision__item">
+          <h2 class="ab-label">{it.title}</h2>
+          <p class="vision__text" data-reveal="up"><Bidi text={it.text} lang={lang} /></p>
+        </article>
+      </>
+    ))}
+  </div>
+</section>
+
+<style>
+  .vision__grid { display: grid; gap: var(--space-8); }
+  .vision__item { display: grid; gap: var(--space-5); align-content: start; }
+  .vision__text {
+    font-size: var(--text-2xl); font-weight: var(--weight-regular); line-height: 1.45; letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+  :global([dir='rtl']) .vision__text { line-height: 1.75; letter-spacing: 0; }
+  .vision__rule { display: none; }
+  .vision__station { margin-block-end: calc(-1 * var(--space-8)); }
+  @media (max-width: 1023px) {
+    .vision__item + .vision__item { padding-block-start: var(--space-8); border-block-start: 1px solid var(--color-border); }
+  }
+  @media (min-width: 1024px) {
+    /* the thread is the rule: it enters at the top of this column and leaves at its bottom */
+    .vision__grid { grid-template-columns: 1fr 1px 1fr; column-gap: clamp(3rem, 7vw, 8rem); }
+    .vision__grid > .vision__station { display: none; }
+    .vision__rule { display: flex; flex-direction: column; justify-content: space-between; }
+  }
+</style>

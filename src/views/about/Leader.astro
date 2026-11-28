@@ -1,0 +1,81 @@
+---
+/**
+ * About §8 — Leadership: the founder. Editorial portrait layout; on wide screens the gold thread of the page
+ * runs between the portrait and the text (`.leader__rule` holds its knots).
+ * Photo: client-supplied (src/assets/media/about/ziad-hawary.png), cropped to ziad-hawary-portrait.jpg so the
+ * poster's baked-in title and caption are not shown (the page says them in real text). Never mirrored.
+ * Scene: motion/scenes/about-portrait.ts — a slow curtain reveal once, then a very subtle scroll depth (desktop).
+ */
+import { Picture } from 'astro:assets';
+import type { Lang } from '../../i18n';
+import type { AboutCopy } from './copy';
+import Bidi from '../events-service/Bidi.astro';
+import portrait from '../../assets/media/about/ziad-hawary-portrait.jpg';
+
+interface Props { c: AboutCopy; lang: Lang }
+const { c, lang } = Astro.props;
+const l = c.leader;
+---
+<section class="leader ab-section theme-light" data-waypoint aria-labelledby="leader-title">
+  <div class="leader__grid container">
+    <i class="knot leader__station" data-knot data-station aria-hidden="true"></i>
+    <figure class="portrait" data-scene="about-portrait">
+      <div class="portrait__curtain">
+        <div class="portrait__media">
+          <Picture src={portrait} alt={l.alt} formats={['avif', 'webp']} widths={[420, 640, 922]}
+                   sizes="(min-width: 1024px) 34vw, calc(100vw - 62px)" quality={72} loading="lazy" decoding="async" />
+        </div>
+      </div>
+    </figure>
+    <div class="leader__rule" aria-hidden="true">
+      <i class="knot" data-knot="self" data-station></i>
+      <i class="knot" data-knot="self"></i>
+    </div>
+    <div class="leader__copy">
+      <h2 class="ab-label" id="leader-title">{l.title}</h2>
+      <h3 class="leader__name" data-split="words">{l.name}</h3>
+      <p class="leader__role">{l.role}</p>
+      <p class="leader__lead" data-reveal="up"><Bidi text={l.lead} lang={lang} /></p>
+      <div class="leader__bio" data-reveal="up">
+        {l.bio.map((p) => <p><Bidi text={p} lang={lang} /></p>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .leader__grid { display: grid; gap: var(--space-8); }
+  .leader__station { margin-block-end: calc(-1 * var(--space-8)); }
+  .leader__rule { display: none; }
+
+  .portrait { position: relative; margin: 0; max-width: 520px; }
+  .portrait::before {   /* a hairline passe-partout, offset like a framed print */
+    content: ''; position: absolute; inset: -14px; border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+    pointer-events: none;
+  }
+  .portrait__curtain { overflow: hidden; background: var(--color-brand); }
+  :global(.js) .portrait__curtain { clip-path: inset(0% 0% 100% 0%); }   /* opened by about-portrait */
+  .portrait__media :global(img) { width: 100%; height: auto; }
+
+  .leader__copy { display: grid; gap: var(--space-4); align-content: start; }
+  .leader__name {
+    margin-block-start: var(--space-2);
+    font-size: var(--text-3xl); font-weight: var(--weight-regular); line-height: 1.15; letter-spacing: -0.02em;
+  }
+  :global([dir='rtl']) .leader__name { line-height: 1.4; letter-spacing: 0; }
+  .leader__role { color: var(--color-ink-muted); font-weight: var(--weight-semibold); }
+  .leader__lead {
+    margin-block: var(--space-5) var(--space-3); padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--color-border);
+    font-size: var(--text-xl); line-height: 1.6; max-width: 34ch;
+  }
+  .leader__bio p { color: var(--color-ink-muted); max-width: 62ch; line-height: 1.85; }
+  .leader__bio p + p { margin-block-start: var(--space-4); }
+
+  @media (min-width: 1024px) {
+    .leader__grid { grid-template-columns: 5fr 1px 6fr; column-gap: clamp(3rem, 6vw, 7rem); align-items: start; }
+    .leader__grid > .leader__station { display: none; }
+    .leader__rule { display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; }
+    .portrait { position: sticky; top: 130px; }
+  }
+</style>

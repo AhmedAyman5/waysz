@@ -1,0 +1,71 @@
+---
+/**
+ * About §6 «مجالات عملنا» (brief §4.3 + hotel management). An editorial index, not a grid of identical cards:
+ * five rows on hairlines, each with its area's colour as a short tick. The four areas open their group pages
+ * (GROUP_PAGE in src/data/services.ts); hotel management opens §7 below (its own page comes later).
+ */
+import { localizePath, type Lang } from '../../i18n';
+import { GROUP_PAGE } from '../../data/services';
+import type { AboutCopy } from './copy';
+
+interface Props { c: AboutCopy; lang: Lang }
+const { c, lang } = Astro.props;
+const hrefOf = (key: string) =>
+  key === 'hotels' ? '#hotels' : localizePath(GROUP_PAGE[key as keyof typeof GROUP_PAGE], lang);
+const hue: Record<string, string> = {
+  legal: 'var(--color-area-legal)', travel: 'var(--color-area-travel)', events: 'var(--color-area-events)',
+  software: 'var(--color-area-software)', hotels: 'var(--color-accent)',
+};
+---
+<section class="areas ab-section theme-light" data-waypoint aria-labelledby="areas-title">
+  <div class="container">
+    <i class="knot" data-knot data-station aria-hidden="true"></i>
+    <h2 class="ab-h2" id="areas-title" data-split="words">{c.areas.title}</h2>
+    <ul class="areas__list" role="list">
+      {c.areas.items.map((a) => (
+        <li class="area" style={`--hue: ${hue[a.key]}`} data-reveal="up">
+          <h3 class="area__name">
+            <a class="area__link" href={hrefOf(a.key)}>{a.name}</a>
+          </h3>
+          <p class="area__text">{a.text}</p>
+          <svg class="area__arrow icon-dir" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M4 12h15M13 6l6 6-6 6" />
+          </svg>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .areas__list { margin-block-start: clamp(2.5rem, 1.5rem + 4vw, 5rem); border-block-end: 1px solid var(--color-border); }
+  .area {
+    position: relative; display: grid; gap: var(--space-3);
+    padding-block: var(--space-6); border-block-start: 1px solid var(--color-border);
+    transition: background-color var(--dur-base) var(--ease-out);
+  }
+  .area::before {
+    content: ''; position: absolute; inset-block-start: -1px; inset-inline-start: 0;
+    width: 56px; height: 2px; background: var(--hue);
+    transform-origin: 0 50%; transition: width var(--dur-slow) var(--ease-out);
+  }
+  .area__name { font-size: var(--text-2xl); font-weight: var(--weight-regular); line-height: 1.3; }
+  .area__link { text-decoration: none; }
+  .area__link::after { content: ''; position: absolute; inset: 0; }   /* the whole row is the link */
+  .area__link:focus-visible { outline: none; }
+  .area:has(.area__link:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 4px; }
+  .area__text { color: var(--color-ink-muted); max-width: 60ch; }
+  .area__arrow {
+    fill: none; stroke: var(--color-accent-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+    opacity: 0; transition: opacity var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out);
+  }
+  .area:hover::before { width: 100%; }
+  .area:hover .area__arrow { opacity: 1; translate: 6px 0; }
+  :global([dir='rtl']) .area:hover .area__arrow { translate: -6px 0; }
+  @media (min-width: 1024px) {
+    .area { grid-template-columns: 5fr 6fr 40px; align-items: baseline; column-gap: var(--space-8); padding-block: var(--space-7); }
+  }
+  @media (max-width: 1023px) {
+    .area__arrow { display: none; }
+  }
+</style>

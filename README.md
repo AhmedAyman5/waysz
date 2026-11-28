@@ -51,9 +51,8 @@ pattern from the Motion Lab. Follow CLAUDE.md. Finish with npm run check = 0 err
 1. `npm run build`
 2. cPanel → File Manager → `public_html/` → upload the **contents** of `dist/` (not the folder itself).
 3. First time only: cPanel → SSL/TLS Status → run AutoSSL for waysz.org.
-`public/.htaccess` (HTTPS redirect, 404 page, caching) is included in every build.
+`public/.htaccess` (HTTPS redirect, 404 page, caching) and `public/contact.php` (the contact form → info@waysz.org) are included in every build.
 
 ## 5 · Still open
-- Form destination (email) → `src/lib/forms.ts` `TODO(endpoint)`.
 - Real phone / WhatsApp / address / hours → `src/lib/site.ts` `TODO(client)`.
 - Final logo (SVG, plane as a separate layer) and brand colors → replace LAYER 1 in `src/styles/tokens.css`.

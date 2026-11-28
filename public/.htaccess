@@ -26,6 +26,10 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  # The contact form endpoint (contact.php): never cached by the browser, a proxy or LiteSpeed Cache
+  <Files "contact.php">
+    Header always set Cache-Control "no-store, max-age=0"
+  </Files>
   # Astro's build files have a content hash in their name (e.g. index.Dz3h8aQ1.css) → cache forever
   <FilesMatch "\.[A-Za-z0-9_-]{8,}\.(js|css|woff2|woff|svg|png|jpg|jpeg|webp|avif)$">
     Header set Cache-Control "public, max-age=31536000, immutable"

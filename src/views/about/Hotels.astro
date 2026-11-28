@@ -1,0 +1,45 @@
+---
+/**
+ * About §7 — hotel management and operation (the client's new area; its own page comes later).
+ * The art is ours: three gold arches that draw themselves once (data-draw), echoing the arch of the founder's
+ * portrait further down. The button opens the contact form with «إدارة وتشغيل الفنادق» selected.
+ */
+import { localizePath, type Lang } from '../../i18n';
+import type { AboutCopy } from './copy';
+import Bidi from '../events-service/Bidi.astro';
+
+interface Props { c: AboutCopy; lang: Lang }
+const { c, lang } = Astro.props;
+---
+<section class="hotels ab-section theme-dark" id="hotels" data-waypoint aria-labelledby="hotels-title">
+  <div class="container">
+    <i class="knot" data-knot data-station aria-hidden="true"></i>
+    <div class="hotels__grid">
+      <div class="hotels__copy">
+        <h2 class="ab-h2" id="hotels-title" data-split="words">{c.hotels.title}</h2>
+        <p class="hotels__text" data-reveal="up"><Bidi text={c.hotels.text} lang={lang} /></p>
+        <a class="btn btn--accent hotels__btn" href={`${localizePath('/contact/', lang)}?service=hotels`} data-magnetic>{c.hotels.button}</a>
+      </div>
+      <svg class="hotels__art" viewBox="0 0 400 470" aria-hidden="true" focusable="false">
+        <path data-draw d="M30 460V214a170 170 0 0 1 340 0v246" />
+        <path data-draw d="M85 460V226a115 115 0 0 1 230 0v234" />
+        <path data-draw d="M140 460V238a60 60 0 0 1 120 0v222" />
+        <path data-draw d="M0 460h400" />
+      </svg>
+    </div>
+    <i class="knot" data-knot aria-hidden="true"></i>
+  </div>
+</section>
+
+<style>
+  .hotels__grid { display: grid; gap: var(--space-8); align-items: center; }
+  .hotels__copy { display: grid; gap: var(--space-6); justify-items: start; }
+  .hotels__text { max-width: 58ch; font-size: var(--text-lg); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+  .hotels__btn { margin-block-start: var(--space-3); min-height: 54px; padding-inline: var(--space-7); white-space: normal; text-align: center; }
+  .hotels__art { width: min(240px, 60%); justify-self: center; overflow: visible; }
+  .hotels__art path { fill: none; stroke: var(--color-accent); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  @media (min-width: 1024px) {
+    .hotels__grid { grid-template-columns: 7fr 4fr; column-gap: clamp(3rem, 8vw, 9rem); }
+    .hotels__art { width: 100%; max-width: 360px; }
+  }
+</style>

@@ -25,6 +25,8 @@ const pages = [
   ['legal', 'services/legal-services/'],
   ['events', 'services/exhibitions-conferences/'],
   ['services', 'services/'],
+  ['about', 'about/', { canvas: false }],     // no WebGL on these two pages (editorial / calm by design)
+  ['contact', 'contact/', { canvas: false, scroll: false }],   // calm: no scroll scene, only the form's success moment
 ];
 const devices = [
   { name: 'desktop', viewport: { width: 1440, height: 900 } },
@@ -32,15 +34,15 @@ const devices = [
 ];
 
 const runs = [];
-for (const [page, path] of pages) for (const lang of ['ar', 'en']) for (const device of devices) {
+for (const [page, path, opts = {}] of pages) for (const lang of ['ar', 'en']) for (const device of devices) {
   const name = `${page}-${lang}-${device.name}`;
-  if (!only || name.includes(only)) runs.push({ name, url: `${base}/${lang === 'en' ? 'en/' : ''}${path}`, device });
+  if (!only || name.includes(only)) runs.push({ name, url: `${base}/${lang === 'en' ? 'en/' : ''}${path}`, device, canvas: opts.canvas !== false, scroll: opts.scroll !== false });
 }
 
 const browser = await launch();
 const failures = [];
 
-for (const { name, url, device } of runs) {
+for (const { name, url, device, canvas, scroll } of runs) {
   const { name: _, ...options } = device;
   const context = await browser.newContext({ ...options, reducedMotion: 'reduce' });
   await context.addInitScript(({ fps }) => {
@@ -135,8 +137,8 @@ for (const { name, url, device } of runs) {
   if (state.tier !== 'full') problems.push(`tier ${state.tier}`);
   if (!state.js || !state.ready) problems.push(`motion not ready (js ${state.js}, ready ${state.ready})`);
   if (!state.lenis) problems.push('Lenis off');
-  if (!drew) problems.push('WebGL canvas never drew');
-  if (!state.scrub && !state.split) problems.push('no scroll scene ran');
+  if (canvas && !drew) problems.push('WebGL canvas never drew');
+  if (scroll && !state.scrub && !state.split) problems.push('no scroll scene ran');
   if (!device.isMobile && !state.cursor) problems.push('plane cursor off');
   errors.forEach((e) => problems.push(`console: ${e}`));
   const r = [...ratios].sort((a, b) => a - b);

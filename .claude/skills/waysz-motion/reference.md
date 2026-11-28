@@ -83,7 +83,7 @@ turn, resting between transitions. With WebGL: cloud wipe · liquid displacement
 (`wipe.glsl.ts`); css tier: clip-path wipes of the same `<img>`s. Photos never mirror — `data-side` says where
 the text goes. No JS: stacked full-screen cards.
 
-### media-reveal — Home §1.4 (`views/home/Why.astro`) · About §4.1
+### media-reveal — Home §1.4 (`views/home/Why.astro`)
 
 `.why__track > .why__view (.reveal__media > .reveal__inner, .why__shade, .reveal__text) + .why__list > .reason[data-icon]`.
 The media opens from a cabin-window shape to full screen; the heading travels from the middle of the window
@@ -99,7 +99,7 @@ plane reaches its stop; the HTML line + plane under the steps mirrors it (and is
 tier, over the still `earth-poster.webp`). Wide: sticky screen with rests at each stop. Small: the globe holds
 the top of the screen, the steps scroll over it. Waiting steps are dimmed to 0.62 (still AA).
 
-### approach — Home §1.6 (`views/home/Cta.astro`) · reuse for Contact §5
+### approach — Home §1.6 (`views/home/Cta.astro`)
 
 Photo settles as the section arrives (scale + y, scrubbed), headline rises by words once, CSS-animated
 approach lights (`.cta__lights span`, perspective from `--i`) run only while `.is-live`. Buttons: `data-magnetic`.
@@ -270,11 +270,31 @@ starts from exactly it), `sky-all` (css tier: behind the hero once the title set
 - **services-unite** (`Unite.astro`): 300lvh sticky; progress = `sky.unite`; each part of the sentence gets `.is-on` when
   its arc draws (`UNITE` in bridge.ts), the closing line when the ring closes. Heading by words once.
 
+### about-thread · about-hero · about-quote · about-values · about-portrait — About page (`views/AboutPage.astro`, `views/about/`)
+
+- **about-thread** (`<div class="thread" data-scene="about-thread">`, first child of `.about`): ONE gold hairline from the hero
+  seal `[data-thread-from]` (أ / A) to the call's seal `[data-thread-to]` (ي / Z). The path goes through every visible
+  `[data-knot]` in DOM order: plain = on the lane (the start seal's x), `="self"` = the marker's own centre (the column rule
+  of Vision / Leadership on ≥1024px), `data-station` = a bead that fills when passed. Lane changes are cubics with vertical
+  tangents and only happen between a section's last knot and the next one's first, i.e. inside empty padding — never over
+  text. The head sits at 62% of the viewport (scroll → y → length lookup, stroke-dashoffset only). Rebuilt on every
+  ScrollTrigger refresh. Phones: the rule markers are display:none → one straight lane (containers get 30px inline-start room).
+  The scene root is NOT a wrapper of the content (globals skip anything inside a `[data-scene]`).
+- **about-hero**: words of the slogan rise (data-intro on the h1), seal and hairline settle; the lead only moves (LCP).
+- **about-quote**: the story's closing line, words 0.5 → 1 opacity with scroll (0.5 stays AA for large text on dark).
+- **about-values**: per row, once: hairline draws from the reading side, the word rises from its mask, the sentence fades in.
+- **about-portrait**: once: clip-path curtain from the top + settle from a slight zoom; desktop: ±2.5% scroll depth inside the frame.
+
+### contact-form — Contact page (`views/ContactPage.astro`)
+
+Listens to `waysz:form-success`: the paper plane beside the button takes off once (MotionPath, × env.dir) and returns
+quietly. Errors only show text (status / field errors fade in by CSS) — no shake. Nothing moves while typing.
+
 ### destinations (Motion Lab) — sticky cards that stack
 
 Kept for the Motion Lab; Home uses `areas`.
 
-### route-steps — Service template steps · About §4.4 (Home uses `globe-route`)
+### route-steps — Service template steps (Home uses `globe-route`)
 
 Existing contract (route path + `.route__plane` + `.step.is-active`). v2: optional map/photo background
 behind the route; the plane may be a `<Lottie mode="loop">` inside `.route__plane`.
@@ -309,8 +329,8 @@ Unchanged (see Motion Lab).
 | 2.1     | Legal group page | 3D scales, colonnade and dusk light in the stage (act `justice`, dusk HDRI) · still for the css tier | `legal-thread` · `legal-hero` · `legal-weights` · `legal-colonnade` · `legal-why` · `legal-how` · `legal-faq` · `legal-consult` — BUILT |
 | 2.3     | Exhibitions & Conferences group page | a procedural theatre in the stage (act `gala`): velvet curtain, hall, LED wall, turntable, expo, red carpet, badge · two stills of our own render for the css tier | `events-thread` · `events-hero` · `events-program` · `events-expo` · `events-arrivals` · `events-badge` · `events-interpret` · `events-types` · `events-roof` · `events-how` · `events-faq` · `events-consult` — BUILT |
 | 3       | Service template | header photo of the service's area                                      | `data-split` · `route-steps` · `accordion`                            |
-| 4       | About            | wide photo                                                              | `media-reveal` · `text-scrub` · `route-steps` (2 stops)               |
-| 5       | Contact          | calm photo                                                              | `form-flight` · `data-magnetic`                                       |
+| 4       | About            | no stock media: the founder's portrait (client) + our own SVG arches and seals; no WebGL — editorial, dark/light rhythm | `about-thread` (the A→Z gold hairline, scrubbed, the column rule of Vision and Leadership) · `about-hero` · `about-quote` (words brighten with scroll) · `about-values` · `about-portrait` (curtain + subtle depth) · `data-split` / `data-reveal` / `data-draw` — BUILT |
+| 5       | Contact          | none (calm, text first)                                                 | `contact-form` (a paper plane takes off once on success; status fades in; nothing moves while typing) — BUILT |
 
 Pins: Home may use 3 and uses 1 — `image-sequence` (1.2b). The hero, `areas`, `media-reveal` and `globe-route`
 are CSS sticky + scrub, not pins. Other pages: max 2.
@@ -321,9 +341,7 @@ are CSS sticky + scrub, not pins. Other pages: max 2.
 | -------------------------------------- | -------------------------------------------------------------------------------------- |
 | Services: header photo per area tab    | the `wipe` act (pass the tab photos; set `bridge.areas.progress` from the tab index)   |
 | Service template: steps                | `globe-route`'s HTML line + `.step.is-active` (without the globe) or `route-steps`     |
-| About: opening                         | `media-reveal` as is (`.reveal__media`, `.reveal__text`, optional `.reason` items)     |
-| About: values / "why" lists            | `iconTimeline` icons from `media-reveal.ts`                                            |
-| Contact: header                        | `approach` (photo + words + magnetic buttons)                                          |
+| A thread that runs through a page      | `about-thread` (`[data-knot]` markers; lane changes only inside empty padding)        |
 | A block of decorative code             | `views/software/Code.astro` + `splitChars` / `measureCode` in `motion/code-glyphs.ts`  |
 | A result that builds itself on scroll  | the `data-pop / grow / from / dim / hide / stroke` parts of `code-forge` (`buildTimeline`) |
 | A solid 3D model in the stage          | the render-target pattern of `acts/justice.ts` (`prepare` + `prerender`), its spring physics and camera nodes |

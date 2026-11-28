@@ -1,0 +1,50 @@
+---
+/**
+ * About §10 — WaysZ and WaysZ Visa (brief §4.4). Two seals joined by a drawn arc (data-draw, once): the main
+ * firm and its specialized platform. The button opens site.visaSite (sister site, separate domain).
+ */
+import type { Lang } from '../../i18n';
+import { site } from '../../lib/site';
+import type { AboutCopy } from './copy';
+import Bidi from '../events-service/Bidi.astro';
+
+interface Props { c: AboutCopy; lang: Lang }
+const { c, lang } = Astro.props;
+---
+<section class="avisa ab-section theme-light" data-waypoint aria-labelledby="avisa-title">
+  <div class="container">
+    <i class="knot" data-knot data-station aria-hidden="true"></i>
+    <div class="avisa__grid">
+      <div class="avisa__copy">
+        <h2 class="ab-h2" id="avisa-title" data-split="words"><Bidi text={c.visa.title} lang={lang} /></h2>
+        <p class="avisa__text" data-reveal="up"><Bidi text={c.visa.text} lang={lang} /></p>
+        <a class="btn btn--dark avisa__btn" href={site.visaSite} target="_blank" rel="noopener" data-magnetic>
+          <Bidi text={c.visa.button} lang={lang} />
+        </a>
+      </div>
+      <div class="avisa__pair" aria-hidden="true">
+        <span class="avisa__node" dir="ltr">WaysZ</span>
+        <svg class="avisa__arc" viewBox="0 0 200 60" preserveAspectRatio="none"><path data-draw d="M4 56C40 6 160 6 196 56" /></svg>
+        <span class="avisa__node avisa__node--visa" dir="ltr">WaysZ Visa</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .avisa__grid { display: grid; gap: var(--space-8); align-items: center; }
+  .avisa__copy { display: grid; gap: var(--space-6); justify-items: start; }
+  .avisa__text { max-width: 62ch; font-size: var(--text-lg); line-height: 1.85; }
+  .avisa__btn { min-height: 54px; padding-inline: var(--space-7); }
+  .avisa__pair { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: var(--space-3); width: 100%; max-width: 460px; }
+  .avisa__node {
+    padding: var(--space-2) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-pill);
+    font-size: var(--text-sm); font-weight: var(--weight-semibold); white-space: nowrap; background: var(--color-surface);
+  }
+  .avisa__node--visa { border-color: var(--color-link); }
+  .avisa__arc { width: 100%; height: 48px; overflow: visible; margin-block-end: 18px; }
+  .avisa__arc path { fill: none; stroke: var(--color-accent-ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  @media (min-width: 1024px) {
+    .avisa__grid { grid-template-columns: 7fr 4fr; column-gap: clamp(3rem, 8vw, 9rem); }
+  }
+</style>

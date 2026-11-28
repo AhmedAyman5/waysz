@@ -1,18 +1,104 @@
 ---
-/** About (brief §4). */
+/**
+ * About (brief §4 + the client's new material). Copy: views/about/copy.ts (approved, docs/copy/about-contact.md).
+ * Tone: editorial and quiet — huge staged type, hairlines, slow motion that serves the text. No WebGL on this page.
+ *
+ * SIGNATURE — "From A to Z": ONE gold hairline (scene about-thread) starts at a small letter seal in the hero
+ * (أ / A), draws itself down the page with the scroll and arrives at the seal of the final call (ي / Z): the
+ * slogan, made visible. It runs in a lane in the inline-start margin and, on wide screens, becomes the column
+ * rule of Vision / Mission and of Leadership. It changes lanes only inside empty section padding, so it never
+ * crosses text. Its path is built from `[data-knot]` markers (see scenes/about-thread.ts).
+ * Dark / light rhythm: every part alternates theme-dark / theme-light.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import TodoSection from '../components/TodoSection.astro';
 import { useTranslations, type Lang } from '../i18n';
+import { ABOUT } from './about/copy';
+import Hero from './about/Hero.astro';
+import Story from './about/Story.astro';
+import Vision from './about/Vision.astro';
+import Values from './about/Values.astro';
+import Areas from './about/Areas.astro';
+import Hotels from './about/Hotels.astro';
+import Leader from './about/Leader.astro';
+import Moments from './about/Moments.astro';
+import Visa from './about/Visa.astro';
+import Call from './about/Call.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const c = ABOUT[lang];
 ---
-<BaseLayout lang={lang} title={t.pages.about.title} description={t.pages.about.description}>
-  <div style="height: 76px"></div>
-  <TodoSection ref="4.1" title="نبذة عن WaysZ — scene: text-scrub" />
-  <TodoSection ref="4.2" title="الرؤية والقيم — data-reveal" />
-  <TodoSection ref="4.3" title="مجالات العمل" />
-  <TodoSection ref="4.4" title="العلاقة بين WaysZ و WaysZ Visa — scene: route-steps (2 stops)" />
-  <TodoSection ref="4.5" title="زر التواصل" />
+<BaseLayout lang={lang} title={t.pages.about.title} description={t.pages.about.description} headerOverlay>
+  <div class="about">
+    <div class="thread" data-scene="about-thread" aria-hidden="true">
+      <svg class="thread__svg" width="0" height="0" focusable="false"><path class="thread__line" d="M0 0" /></svg>
+    </div>
+    <Hero c={c} lang={lang} />
+    <Story c={c} lang={lang} />
+    <Vision c={c} lang={lang} />
+    <Values c={c} lang={lang} />
+    <Areas c={c} lang={lang} />
+    <Hotels c={c} lang={lang} />
+    <Leader c={c} lang={lang} />
+    <Moments c={c} lang={lang} />
+    <Visa c={c} lang={lang} />
+    <Call c={c} lang={lang} />
+  </div>
 </BaseLayout>
+
+<style>
+  .about { position: relative; }
+
+  /* ---------- the thread (scene about-thread) ---------- */
+  /* its own compositor layer: redrawing the stroke never repaints the text underneath */
+  .thread { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; will-change: transform; contain: strict; }
+  .thread__svg { position: absolute; inset-block-start: 0; inset-inline-start: 0; overflow: visible; }   /* as wide as .about: its x values are measured rects */
+  .thread__line { fill: none; stroke: var(--color-accent); stroke-width: 1.25; stroke-linecap: round; opacity: 0; }
+  :global(.thread__station) { fill: var(--color-accent); fill-opacity: 0; stroke: var(--color-accent); stroke-width: 1.25; transition: fill-opacity 0.9s var(--ease-out); }
+  :global(.thread__station.is-on) { fill-opacity: 1; }
+  :global(.thread__glow) { fill: var(--color-accent); opacity: 0.22; }
+  :global(.thread__head) { fill: var(--color-accent); }
+
+  /* ---------- shared by the parts of the page ---------- */
+  /* The lane of the thread: phones keep room for it inside the container; wide screens use the margin. */
+  .about {
+    --seal: 32px;
+    --lane: 10px;                       /* lane centre, from the container's inline-start edge */
+  }
+  @media (max-width: 1023px) {
+    .about :global(.container) { padding-inline-start: 30px; }
+  }
+  @media (min-width: 1024px) {
+    .about { --seal: 44px; }
+  }
+  /* knots: zero-height markers the thread passes through (first / last child of a part's container) */
+  .about :global(.knot) { display: block; height: 0; }
+
+  /* the letter seals at both ends of the thread (first child of a .container) */
+  .about :global(.seal) {
+    display: grid; place-items: center;
+    width: var(--seal); aspect-ratio: 1; border-radius: 50%;
+    margin-inline-start: calc(var(--lane) - var(--seal) / 2 - 30px);
+    border: 1.25px solid var(--color-accent);
+    color: var(--color-accent);
+    font-size: calc(var(--seal) * 0.42); font-weight: var(--weight-regular); line-height: 1;
+    transition: background-color 1.2s var(--ease-out), color 1.2s var(--ease-out);
+  }
+  @media (min-width: 1024px) {
+    /* half of the page margin outside the container, at most 72px */
+    .about :global(.seal) { margin-inline-start: calc(max((100% - 100vw) / 4, -72px) - var(--seal) / 2); }
+  }
+
+  /* editorial headings: large, regular weight — hierarchy by size, not by colour tricks */
+  .about :global(.ab-h2) {
+    font-size: var(--text-3xl); font-weight: var(--weight-regular); line-height: 1.15; letter-spacing: -0.015em;
+  }
+  .about :global(.ab-label) {
+    font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: 1.5;
+    color: var(--color-accent-ink); letter-spacing: 0;
+  }
+  .about :global(.theme-dark .ab-label) { color: var(--color-accent); }
+  :global([dir='rtl']) .about :global(.ab-h2) { line-height: 1.4; letter-spacing: 0; }
+  .about :global(.ab-section) { position: relative; padding-block: var(--section-y); }
+</style>

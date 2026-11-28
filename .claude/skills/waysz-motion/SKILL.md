@@ -198,9 +198,10 @@ Legal page: legal-thread · legal-hero · legal-weights · legal-colonnade · le
 Events page: events-thread · events-hero · events-program · events-expo · events-arrivals · events-badge · events-interpret ·
 events-types · events-roof · events-how · events-faq (+ accordion) · events-consult.
 Services page: services-sky · services-hero · services-directory · services-unite (+ ask-box, approach).
+About page: about-thread · about-hero · about-quote · about-values · about-portrait. Contact page: contact-form.
 Other pages / Motion Lab: destinations · route-steps ·
 boarding-gate · text-scrub · services-filter · accordion · form-flight · hero-logo · dive.
-Contracts and what to reuse on Services / About / Contact: `reference.md`.
+Contracts and what to reuse: `reference.md`.
 
 ### Sticky screens (Home §1.3–1.5) — the pattern to copy
 

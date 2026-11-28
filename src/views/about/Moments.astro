@@ -1,0 +1,42 @@
+---
+/**
+ * About §9 «من حضورنا» — WaysZ at the Global Entrepreneurship Festival in Cairo (the client's material).
+ * No photo yet (a photo from the event if the client sends one). Latin names inside Arabic sit in <bdi>.
+ */
+import type { Lang } from '../../i18n';
+import type { AboutCopy } from './copy';
+import Bidi from '../events-service/Bidi.astro';
+
+interface Props { c: AboutCopy; lang: Lang }
+const { c, lang } = Astro.props;
+const m = c.moments;
+---
+<section class="moments ab-section theme-dark" data-waypoint aria-labelledby="moments-title">
+  <div class="container">
+    <i class="knot" data-knot data-station aria-hidden="true"></i>
+    <div class="moments__grid">
+      <div class="moments__head">
+        <h2 class="ab-label" id="moments-title">{m.title}</h2>
+        <h3 class="moments__heading" data-split="words"><Bidi text={m.heading} lang={lang} /></h3>
+      </div>
+      <div class="moments__prose" data-reveal="up">
+        {m.paragraphs.map((p) => <p><Bidi text={p} lang={lang} /></p>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .moments__grid { display: grid; gap: var(--space-7); }
+  .moments__head { display: grid; gap: var(--space-5); align-content: start; }
+  .moments__heading {
+    font-size: var(--text-2xl); font-weight: var(--weight-regular); line-height: 1.3; letter-spacing: -0.01em; max-width: 22ch;
+  }
+  :global([dir='rtl']) .moments__heading { line-height: 1.6; letter-spacing: 0; }
+  .moments__prose p { font-size: var(--text-lg); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 86%, transparent); max-width: 60ch; }
+  .moments__prose p + p { margin-block-start: var(--space-5); }
+  .moments__prose :global(bdi) { white-space: nowrap; }   /* a Latin name never breaks across an Arabic line end */
+  @media (min-width: 1024px) {
+    .moments__grid { grid-template-columns: 5fr 6fr; column-gap: clamp(3rem, 8vw, 9rem); }
+  }
+</style>

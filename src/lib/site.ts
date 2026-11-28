@@ -7,7 +7,13 @@ export const site = {
   url: 'https://waysz.org',
   visaSite: 'https://waysz-visa.com',     // sister site — built later, separate repo/domain
 
-  email: 'info@waysz.org',                // TODO(client): confirm the public email
+  email: 'info@waysz.org',                // public email (footer) — the contact form also sends here (public/contact.php)
+  /** the three addresses of the Contact page (labels: views/ContactPage.astro) */
+  emails: {
+    info: 'info@waysz.org',
+    contact: 'contact@waysz.org',
+    ceo: 'ziad.hawary@waysz.org',
+  },
   phone: '',                              // TODO(client): e.g. '+20 1X XXXX XXXX'
   whatsapp: '',                           // TODO(client): digits only, e.g. '2010XXXXXXXX'
   address: { ar: '', en: '' },            // TODO(client)

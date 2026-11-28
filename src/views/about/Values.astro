@@ -1,0 +1,47 @@
+---
+/**
+ * About §5 — the six values (brief §4.2). Six quiet rows divided by hairlines (no boxes). Scene:
+ * motion/scenes/about-values.ts — as each row arrives its hairline draws from the reading side and the
+ * word settles into place (words only, never characters); the sentence follows softly.
+ */
+import type { Lang } from '../../i18n';
+import type { AboutCopy } from './copy';
+
+interface Props { c: AboutCopy; lang: Lang }
+const { c } = Astro.props;
+---
+<section class="values ab-section theme-dark" data-waypoint aria-labelledby="values-title">
+  <div class="container">
+    <i class="knot" data-knot data-station aria-hidden="true"></i>
+    <h2 class="ab-h2" id="values-title" data-split="words">{c.values.title}</h2>
+    <ul class="values__list" role="list" data-scene="about-values">
+      {c.values.items.map(([name, text]) => (
+        <li class="value">
+          <span class="value__line" aria-hidden="true"></span>
+          <h3 class="value__name">{name}</h3>
+          <p class="value__text">{text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .values__list { margin-block-start: clamp(2.5rem, 1.5rem + 4vw, 5rem); }
+  .value { position: relative; display: grid; gap: var(--space-2); padding-block: var(--space-6); }
+  .value:last-child { border-block-end: 1px solid var(--color-border); }
+  .value__line {
+    position: absolute; inset-inline: 0; inset-block-start: 0; height: 1px; background: var(--color-border);
+    transform-origin: 0 50%;
+  }
+  :global([dir='rtl']) .value__line { transform-origin: 100% 50%; }
+  .value__name {
+    font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.6rem); font-weight: var(--weight-regular);
+    line-height: 1.2; letter-spacing: -0.02em;
+  }
+  :global([dir='rtl']) .value__name { line-height: 1.45; letter-spacing: 0; }
+  .value__text { font-size: var(--text-lg); color: var(--color-ink-muted); max-width: 44ch; }
+  @media (min-width: 1024px) {
+    .value { grid-template-columns: 5fr 6fr; align-items: baseline; column-gap: var(--space-8); padding-block: var(--space-7); }
+  }
+</style>

@@ -7,36 +7,18 @@
  * css tier (no WebGL): a still of the same globe + the same list and message (no flight).
  * No JS: the still and the section intro only.
  * Borders: Natural Earth, Egypt point of view (scripts/build-borders.mjs). Names: Intl.DisplayNames at build
- * time + the small override map below. No page per country (brief: «لن نعمل حاليًا»).
+ * time + the small override map in src/lib/countries.ts. No page per country (brief: «لن نعمل حاليًا»).
  */
 import { useTranslations, type Lang } from '../../i18n';
-import list from '../../data/countries.json';
+import { countryName as nameOf, DESTINATIONS } from '../../lib/countries';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-// Names that read awkwardly from Intl.DisplayNames (CLDR). Keep this list short and report every entry.
-const OVERRIDES: Record<string, { ar?: string; en?: string }> = {
-  CD: { ar: 'الكونغو الديمقراطية', en: 'DR Congo' },
-  CG: { ar: 'جمهورية الكونغو', en: 'Republic of the Congo' },
-  HK: { ar: 'هونغ كونغ', en: 'Hong Kong' },
-  MO: { ar: 'ماكاو', en: 'Macao' },
-  MM: { ar: 'ميانمار', en: 'Myanmar' },
-  PS: { ar: 'فلسطين', en: 'Palestine' },
-  HU: { ar: 'المجر' },
-  DK: { ar: 'الدنمارك' },
-  TL: { ar: 'تيمور الشرقية' },
-};
-// Territories without residents or visitors: drawn on the globe, not offered as destinations.
-const NOT_DESTINATIONS = new Set(['HM', 'GS', 'TF', 'UM', 'IO']);
-
-const names = { ar: new Intl.DisplayNames(['ar'], { type: 'region' }), en: new Intl.DisplayNames(['en'], { type: 'region' }) };
-const nameOf = (id: string, l: Lang) => OVERRIDES[id]?.[l] ?? names[l].of(id) ?? id;
 const other: Lang = lang === 'ar' ? 'en' : 'ar';
-const countries = (list as [string, number, number][])
-  .filter(([id]) => !NOT_DESTINATIONS.has(id))
-  .map(([id]) => ({ id, name: nameOf(id, lang), alt: nameOf(id, other) }))
+const countries = DESTINATIONS
+  .map((id) => ({ id, name: nameOf(id, lang), alt: nameOf(id, other) }))
   .sort((a, b) => a.name.localeCompare(b.name, lang));
 ---
 <section class="explore theme-dark" id="explore" data-scene="explore-globe" data-waypoint aria-labelledby="explore-title"

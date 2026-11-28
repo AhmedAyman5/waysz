@@ -116,7 +116,7 @@ waysz/
 │  ├─ media/lottie/               Lottie JSON files
 │  ├─ media/img/                  images loaded by JS only (e.g. cloud layers of the css tier)
 │  ├─ media/geo/                  country borders of the globe (TopoJSON, built by scripts/build-borders.mjs)
-│  └─ .htaccess · favicon.svg · robots.txt
+│  └─ .htaccess · contact.php (the form → info@waysz.org) · favicon.svg · robots.txt
 └─ src/
    ├─ assets/media/               photos (optimized by Astro <Image>)
    ├─ assets/logo/waysz-mark.svg  TEMP logo (parts are classes — see "Logo")
@@ -128,7 +128,7 @@ waysz/
    ├─ data/services.ts            the 30 services' cards (order, card text of services without a detail file) + area intros — read by Services + group pages
    ├─ i18n/                       ar.json · en.json (same keys) · index.ts helpers
    ├─ layouts/BaseLayout.astro    <html lang dir>, SEO, boot script, header/footer, cursor, motion init
-   ├─ lib/                        forms.ts · site.ts (client data) · borders.ts (decodes the borders, country at a point)
+   ├─ lib/                        forms.ts · site.ts (client data) · borders.ts (decodes the borders, country at a point) · countries.ts (destination names)
    ├─ motion/                     index.ts · config.ts · smooth-scroll.ts · globals/ · scenes/
    │  ├─ code-glyphs.ts           decorative code blocks: split into characters, measure where each one sits
    │  └─ stage/                   3D layer: stage.ts (renderer + render scale) · tier.ts (WebGL or css) · bridge.ts · acts/ (flight · wipe · globe · explore · glyphs · justice · gala · sky) · shaders/
@@ -140,7 +140,8 @@ waysz/
       ├─ software/                sections of the Software group page: Hero · Services · Process · Missing (+ Code: a block of decorative code)
       ├─ legal/                   sections of the Legal group page: Hero · Services · Help · Why · How · Faq · Consult
       ├─ events/                  sections of the Exhibitions & Conferences group page: Hero · Services · Expo · Arrivals · Register · Interpret · Types · Roof · How · Faq · Consult
-      └─ services/                sections of the Services page: Hero · Directory (tabs + four areas + 30 cards) · Unite (+ emblems.ts)
+      ├─ services/                sections of the Services page: Hero · Directory (tabs + four areas + 30 cards) · Unite (+ emblems.ts)
+      └─ about/                   sections of the About page: Hero · Story · Vision · Values · Areas · Hotels · Leader · Moments · Visa · Call (+ copy.ts)
 ```
 
 ## Pages & languages
@@ -229,10 +230,13 @@ waysz/
   full-screen still behind the text (like the video posters), so the text is the largest paint.
 - No `<ClientRouter />`: page transitions are native CSS view transitions (already in base.css).
 
-## Forms (no backend)
+## Forms (contact.php on the hosting)
 
 - Contract in `src/lib/forms.ts`. Messages from the brief §05 (`t.form`). Show `t.form.consent` under every form.
-- Destination NOT decided. `TODO(endpoint)` — do not choose a provider without the team.
+- Destination (team decision): `public/contact.php` — plain PHP on the cPanel hosting, validates again, honeypot
+  (`_gotcha`) + minimum fill time (`_started`), sends ONE email with PHP `mail()` to info@waysz.org, answers JSON
+  `{ok}`. `forms.ts` posts to `/contact.php` on the real site and SIMULATES the send on localhost and `*.vercel.app`
+  (PHP does not run there). No third-party form provider.
 
 ## Client data
 

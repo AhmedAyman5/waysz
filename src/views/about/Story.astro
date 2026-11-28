@@ -1,0 +1,64 @@
+---
+/**
+ * About §2 «حكايتنا» + its closing line + §3 the approach (brief §4.1).
+ * The story: heading held on the start side (sticky on wide screens) while the three paragraphs pass.
+ * The closing line: a large pull quote on a dark band that brightens word by word with the scroll
+ * (scene about-quote — words only, never characters). The approach: one quiet line under it.
+ */
+import type { Lang } from '../../i18n';
+import type { AboutCopy } from './copy';
+import Bidi from '../events-service/Bidi.astro';
+
+interface Props { c: AboutCopy; lang: Lang }
+const { c, lang } = Astro.props;
+---
+<section class="story ab-section theme-light" data-waypoint aria-labelledby="story-title">
+  <div class="story__grid container">
+    <i class="knot" data-knot data-station aria-hidden="true"></i>
+    <h2 class="story__title ab-h2" id="story-title" data-split="words">{c.story.title}</h2>
+    <div class="story__prose">
+      {c.story.paragraphs.map((p, i) => (
+        <p class:list={{ 'story__first': i === 0 }} data-reveal="up"><Bidi text={p} lang={lang} /></p>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="closing ab-section theme-dark">
+  <div class="container">
+    <i class="knot" data-knot data-station aria-hidden="true"></i>
+    <blockquote class="closing__quote" data-scene="about-quote">
+      <p class="closing__line">{c.story.closing}</p>
+    </blockquote>
+    <hr class="closing__rule" aria-hidden="true" />
+    <p class="closing__approach" data-reveal="up"><Bidi text={c.story.approach} lang={lang} /></p>
+    <i class="knot" data-knot aria-hidden="true"></i>
+  </div>
+</section>
+
+<style>
+  .story__grid { display: grid; gap: var(--space-6); }
+  .story__prose p { font-size: var(--text-lg); line-height: 1.85; }
+  .story__prose p + p { margin-block-start: var(--space-5); }
+  .story__prose p.story__first { font-size: var(--text-xl); line-height: 1.7; }
+  @media (min-width: 1024px) {
+    .story__grid { grid-template-columns: 4fr 7fr; column-gap: clamp(3rem, 8vw, 9rem); align-items: start; }
+    .story__grid > .knot { grid-column: 1 / -1; }
+    .story__title { position: sticky; top: 140px; }
+  }
+
+  .closing { padding-block: clamp(6rem, 4rem + 9vw, 13rem); }
+  .closing__quote { margin: 0; }
+  .closing__line {
+    max-width: 20ch;
+    font-size: clamp(2.2rem, 1.2rem + 4.4vw, 5.75rem);
+    font-weight: var(--weight-regular); line-height: 1.12; letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  :global([dir='rtl']) .closing__line { line-height: 1.45; letter-spacing: 0; max-width: 18ch; }
+  .closing__rule {
+    width: 72px; height: 1px; border: 0; background: var(--color-accent);
+    margin-block: clamp(3rem, 2rem + 4vw, 6rem) var(--space-5);
+  }
+  .closing__approach { max-width: 58ch; font-size: var(--text-lg); line-height: 1.85; color: var(--color-ink-muted); }
+</style>

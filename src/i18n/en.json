@@ -61,11 +61,11 @@
     "required": "This field is required",
     "phone": "Please enter a valid phone number",
     "email": "Please enter a valid email address",
-    "service": "Please choose a service",
-    "success": "Your message was sent. Our team will contact you soon.",
-    "error": "The message couldn't be sent. Please try again or reach us on WhatsApp.",
+    "service": "Please choose the service you need",
+    "success": "Your message has been sent! Our team will contact you shortly.",
+    "error": "Sorry, something went wrong while sending. Please try again or email us directly.",
     "sending": "Sending…",
-    "consent": "By sending this form you agree that we may contact you about your request. Please don't send documents or sensitive personal data through this form."
+    "consent": "By sending this form, you agree that we may contact you about your request. Please do not send documents or sensitive personal data through the form."
   },
   "pages": {
     "home": {

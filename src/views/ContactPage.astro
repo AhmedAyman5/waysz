@@ -1,16 +1,350 @@
 ---
-/** Contact (brief §5). The form uses src/lib/forms.ts (see the working example in /dev/motion-lab/). */
+/**
+ * Contact (brief §5). Copy: docs/copy/about-contact.md (approved) — long page copy lives here as { ar, en };
+ * the form's messages are t.form (i18n). Tone: clean, calm, focused — nothing moves while someone is typing.
+ *
+ * Layout: wide screens → the form and the contact column side by side; phones → the form first.
+ * Form: src/lib/forms.ts → public/contact.php (simulated on localhost / *.vercel.app). Scene: contact-form
+ * (a small paper plane takes off once on success; the status appears calmly — no shake).
+ * Query: ?service=legal|travel|events|software|hotels pre-selects the service; ?destination=<ISO> (from the
+ * Immigration globe) pre-selects Immigration and starts the message with the country (src/lib/countries.ts).
+ * Address / phone / WhatsApp / hours show «قريبًا» until src/lib/site.ts has them; quick-call buttons (§5.6)
+ * render only when the numbers exist.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import TodoSection from '../components/TodoSection.astro';
 import { useTranslations, type Lang } from '../i18n';
+import { site, telHref, waHref } from '../lib/site';
+import { countryName, DESTINATIONS } from '../lib/countries';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+const copy = {
+  ar: {
+    title: 'تواصل معنا',
+    intro: 'يسعدنا تواصلك. أخبرنا باحتياجك، وسيتواصل معك الفريق المختص في أقرب وقت ممكن.',
+    formTitle: 'أرسل لنا رسالتك',
+    formSub: 'املأ البيانات التالية، وسنتواصل معك خلال وقت قصير.',
+    f: {
+      name: 'الاسم بالكامل', namePh: 'اكتب اسمك',
+      phone: 'رقم الهاتف', phonePh: '⁧مثال: 01xxxxxxxxx⁩',   // RLI…PDI: reads right-to-left inside the LTR field
+      email: 'البريد الإلكتروني', emailPh: 'name@example.com',
+      service: 'الخدمة المطلوبة', choose: 'اختر الخدمة',
+      method: 'وسيلة التواصل المفضلة',
+      message: 'رسالتك', messagePh: 'اكتب تفاصيل استفسارك باختصار',
+      send: 'إرسال الرسالة',
+    },
+    services: [
+      ['legal', 'الخدمات القانونية'], ['travel', 'الهجرة والدراسة والتأشيرات'], ['events', 'المعارض والمؤتمرات الدولية'],
+      ['software', 'البرمجيات والتقنية'], ['hotels', 'إدارة وتشغيل الفنادق'], ['other', 'أخرى'],
+    ],
+    methods: [['call', 'مكالمة هاتفية'], ['whatsapp', 'واتساب'], ['email', 'بريد إلكتروني']],
+    emailTitle: 'راسلنا مباشرة',
+    emails: [
+      [site.emails.info, 'الاستفسارات العامة'],
+      [site.emails.contact, 'طلبات الخدمات والمتابعة'],
+      [site.emails.ceo, 'مكتب المؤسس والمدير التنفيذي'],
+    ],
+    officeTitle: 'مقرّنا الجديد',
+    officeText: 'نستعد لافتتاح مقرّنا الجديد، وسنعلن هنا قريبًا العنوان وأرقام الهاتف وواتساب ومواعيد العمل. وحتى ذلك الحين، يسعدنا تواصلك عبر النموذج أو البريد الإلكتروني.',
+    office: { address: 'العنوان', phone: 'الهاتف', whatsapp: 'واتساب', hours: 'مواعيد العمل' },
+    soon: 'قريبًا',
+  },
+  en: {
+    title: 'Contact us',
+    intro: 'We’re glad to hear from you. Tell us what you need, and the right team will get back to you as soon as possible.',
+    formTitle: 'Send us a message',
+    formSub: 'Fill in the details below, and we’ll be in touch shortly.',
+    f: {
+      name: 'Full name', namePh: 'Your name',
+      phone: 'Phone number', phonePh: 'e.g. +20 1xxxxxxxxx',
+      email: 'Email', emailPh: 'name@example.com',
+      service: 'Service needed', choose: 'Choose a service',
+      method: 'Preferred contact method',
+      message: 'Your message', messagePh: 'Briefly describe your enquiry',
+      send: 'Send message',
+    },
+    services: [
+      ['legal', 'Legal Services'], ['travel', 'Immigration, Study & Visas'], ['events', 'International Exhibitions & Conferences'],
+      ['software', 'Software & Technology'], ['hotels', 'Hotel Management & Operation'], ['other', 'Other'],
+    ],
+    methods: [['call', 'Phone call'], ['whatsapp', 'WhatsApp'], ['email', 'Email']],
+    emailTitle: 'Email us directly',
+    emails: [
+      [site.emails.info, 'General enquiries'],
+      [site.emails.contact, 'Service requests & follow-up'],
+      [site.emails.ceo, 'Office of the Founder & CEO'],
+    ],
+    officeTitle: 'Our new office',
+    officeText: 'We are getting ready to open our new office. The address, phone and WhatsApp numbers and working hours will be announced here soon. Until then, we’d love to hear from you through the form or by email.',
+    office: { address: 'Address', phone: 'Phone', whatsapp: 'WhatsApp', hours: 'Working hours' },
+    soon: 'Coming soon',
+  },
+}[lang];
+
+// ?destination=<ISO> → the country's name in this language (only codes of the globe's list are accepted)
+const destinations = Object.fromEntries(DESTINATIONS.map((id) => [id, countryName(id, lang)]));
+const office: { key: keyof typeof copy.office; value: string; href?: string; ltr?: boolean }[] = [
+  { key: 'address', value: site.address[lang] },
+  { key: 'phone', value: site.phone, href: site.phone ? telHref(site.phone) : undefined, ltr: true },
+  { key: 'whatsapp', value: site.whatsapp ? `+${site.whatsapp}` : '', href: site.whatsapp ? waHref(site.whatsapp, t.whatsapp.message) : undefined, ltr: true },
+  { key: 'hours', value: site.hours[lang] },
+];
 ---
 <BaseLayout lang={lang} title={t.pages.contact.title} description={t.pages.contact.description}>
-  <div style="height: 76px"></div>
-  <TodoSection ref="5.1–5.4" title="بيانات التواصل" />
-  <TodoSection ref="5.5" title="نموذج التواصل — data-form + scene: form-flight" />
-  <TodoSection ref="5.6" title="أزرار الاتصال السريع — data-magnetic" />
+  <section class="chero theme-light" aria-labelledby="chero-title">
+    <div class="container chero__inner">
+      <h1 class="chero__title" id="chero-title">{copy.title}</h1>
+      <p class="chero__intro">{copy.intro}</p>
+    </div>
+  </section>
+
+  <section class="contact theme-light">
+    <div class="container contact__grid">
+      <!-- §5.5 the form -->
+      <div class="panel" data-scene="contact-form">
+        <h2 class="panel__title" id="form-title">{copy.formTitle}</h2>
+        <p class="panel__sub">{copy.formSub}</p>
+        <form class="form" data-form="contact" data-messages={JSON.stringify(t.form)} method="post" action="/contact.php"
+              aria-labelledby="form-title" novalidate data-destinations={JSON.stringify(destinations)}
+              data-destination-text={t.explore.destination}>
+          <div class="field">
+            <label for="contact-name">{copy.f.name}</label>
+            <input id="contact-name" name="name" type="text" required maxlength="100" autocomplete="name"
+                   placeholder={copy.f.namePh} aria-describedby="contact-name-error" />
+            <p id="contact-name-error" class="field__error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="contact-phone">{copy.f.phone}</label>
+            <input id="contact-phone" name="phone" type="tel" required dir="ltr" maxlength="25" autocomplete="tel" inputmode="tel"
+                   pattern="[0-9٠-٩۰-۹+\s\-]{8,25}" placeholder={copy.f.phonePh} aria-describedby="contact-phone-error" />
+            <p id="contact-phone-error" class="field__error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="contact-email">{copy.f.email}</label>
+            <input id="contact-email" name="email" type="email" dir="ltr" maxlength="190" autocomplete="email"
+                   placeholder={copy.f.emailPh} aria-describedby="contact-email-error" />
+            <p id="contact-email-error" class="field__error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="contact-service">{copy.f.service}</label>
+            <div class="select">
+              <select id="contact-service" name="service" required aria-describedby="contact-service-error">
+                <option value="">{copy.f.choose}</option>
+                {copy.services.map(([value, label]) => <option value={value}>{label}</option>)}
+              </select>
+            </div>
+            <p id="contact-service-error" class="field__error" aria-live="polite"></p>
+          </div>
+          <fieldset class="field field--full methods">
+            <legend>{copy.f.method}</legend>
+            <div class="methods__list">
+              {copy.methods.map(([value, label]) => (
+                <label class="method">
+                  <input type="radio" name="method" value={value} required data-error="contact-method-error"
+                         aria-describedby="contact-method-error" />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+            <p id="contact-method-error" class="field__error" aria-live="polite"></p>
+          </fieldset>
+          <div class="field field--full">
+            <label for="contact-message">{copy.f.message}</label>
+            <textarea id="contact-message" name="message" rows="6" required maxlength="5000"
+                      placeholder={copy.f.messagePh} aria-describedby="contact-message-error"></textarea>
+            <p id="contact-message-error" class="field__error" aria-live="polite"></p>
+          </div>
+
+          <!-- spam guards (public/contact.php): a field people never see, and when the page was opened -->
+          <div class="form__hp" aria-hidden="true">
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+          </div>
+          <input type="hidden" name="_started" value="" />
+          <input type="hidden" name="lang" value={lang} />
+
+          <div class="field--full form__actions">
+            <button class="btn btn--accent form__submit" type="submit">{copy.f.send}</button>
+            <span class="form__plane" aria-hidden="true">
+              <svg class="icon-dir" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" /></svg>
+            </span>
+          </div>
+          <p class="form__status field--full" data-form-status role="status"></p>
+          <p class="form__consent field--full">{t.form.consent}</p>
+        </form>
+      </div>
+
+      <!-- §5.1–5.4 the contact column -->
+      <aside class="side">
+        <div class="side__block">
+          <h2 class="side__title">{copy.emailTitle}</h2>
+          <ul class="mails" role="list">
+            {copy.emails.map(([address, label]) => (
+              <li class="mail">
+                <span class="mail__label">{label}</span>
+                <a class="mail__link" href={`mailto:${address}`} dir="ltr"><bdi>{address}</bdi></a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="side__block">
+          <h2 class="side__title">{copy.officeTitle}</h2>
+          <p class="side__text">{copy.officeText}</p>
+          <dl class="office">
+            {office.map((o) => (
+              <div class="office__row">
+                <dt>{copy.office[o.key]}</dt>
+                <dd>
+                  {o.value
+                    ? (o.href ? <a href={o.href} dir={o.ltr ? 'ltr' : undefined}><bdi>{o.value}</bdi></a> : <span>{o.value}</span>)
+                    : <span class="office__soon">{copy.soon}</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {(site.phone || site.whatsapp) && (
+            <div class="side__quick">
+              {site.phone && <a class="btn btn--dark" href={telHref(site.phone)} data-magnetic>{copy.office.phone}</a>}
+              {site.whatsapp && <a class="btn btn--ghost" href={waHref(site.whatsapp, t.whatsapp.message)} target="_blank" rel="noopener" data-magnetic>{t.cta.whatsapp}</a>}
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
+  </section>
 </BaseLayout>
+
+<script>
+  /** ?service= and ?destination= pre-fill the form (never typed over: only on load, only valid values). */
+  const form = document.querySelector<HTMLFormElement>('form[data-form="contact"]');
+  if (form) {
+    const params = new URLSearchParams(location.search);
+    const select = form.querySelector<HTMLSelectElement>('select[name="service"]')!;
+    const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
+    const has = (v: string) => [...select.options].some((o) => o.value === v && v !== '');
+    const service = (params.get('service') ?? '').toLowerCase();
+    if (has(service)) select.value = service;
+    const id = (params.get('destination') ?? '').toUpperCase();
+    const names = JSON.parse(form.dataset.destinations || '{}') as Record<string, string>;
+    if (/^[A-Z]{2}$/.test(id) && names[id]) {
+      select.value = 'travel';
+      message.value = `${form.dataset.destinationText!.replace('{country}', names[id])}\n`;
+    }
+  }
+</script>
+
+<style>
+  /* ---------- hero: calm, no big motion ---------- */
+  .chero__inner { padding-block: calc(76px + clamp(3rem, 2rem + 4vw, 6rem)) clamp(2.5rem, 2rem + 2vw, 4rem); }
+  .chero__title {
+    font-size: clamp(2.6rem, 1.6rem + 4.4vw, 6rem); font-weight: var(--weight-regular); line-height: 1.08; letter-spacing: -0.03em;
+  }
+  :global([dir='rtl']) .chero__title { line-height: 1.35; letter-spacing: 0; }
+  .chero__intro { margin-block-start: var(--space-5); max-width: 52ch; font-size: var(--text-lg); color: var(--color-ink-muted); }
+
+  /* ---------- layout ---------- */
+  .contact { padding-block-end: var(--section-y); }
+  .contact__grid { display: grid; gap: var(--space-8); align-items: start; }
+  @media (min-width: 1024px) {
+    .contact__grid { grid-template-columns: 7fr 4fr; column-gap: clamp(2.5rem, 5vw, 6rem); }
+    .side { position: sticky; top: 110px; }
+  }
+
+  /* ---------- the form ---------- */
+  .panel {
+    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 0.8rem + 2.6vw, 3rem); box-shadow: var(--shadow-sm);
+  }
+  .panel__title { font-size: var(--text-2xl); font-weight: var(--weight-bold); }
+  .panel__sub { margin-block-start: var(--space-2); color: var(--color-ink-muted); }
+  .form { display: grid; gap: var(--space-2) var(--space-5); margin-block-start: var(--space-7); }
+  @media (min-width: 640px) { .form { grid-template-columns: 1fr 1fr; } }
+  .field { display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
+  .field--full { grid-column: 1 / -1; }
+  .field label, .methods legend { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-ink); }
+  .field input, .field select, .field textarea {
+    width: 100%; min-height: 56px; padding: var(--space-3) var(--space-4);
+    border: 1.5px solid color-mix(in srgb, var(--color-ink) 22%, transparent); border-radius: var(--radius-sm);
+    background: var(--color-surface); color: var(--color-ink); font-size: var(--text-base); line-height: 1.5;
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .field textarea { min-height: 160px; resize: vertical; }
+  .field input::placeholder, .field textarea::placeholder { color: color-mix(in srgb, var(--color-ink-muted) 85%, transparent); }
+  :global([dir='rtl']) .field input[dir='ltr'] { text-align: end; }   /* Arabic page: LTR values sit under their label */
+  .field input:hover, .field select:hover, .field textarea:hover { border-color: color-mix(in srgb, var(--color-ink) 40%, transparent); }
+  .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible {
+    outline: none; border-color: var(--color-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent);
+  }
+  .field [aria-invalid='true'] { border-color: var(--color-error); }
+  .select { position: relative; }
+  .select select { appearance: none; padding-inline-end: var(--space-8); cursor: pointer; }
+  .select::after {
+    content: ''; position: absolute; inset-inline-end: var(--space-4); inset-block-start: 50%;
+    width: 8px; height: 8px; margin-block-start: -6px; pointer-events: none;
+    border: 0 solid var(--color-ink); border-width: 0 1.5px 1.5px 0; rotate: 45deg;   /* a chevron glyph: points down in both directions */
+  }
+  .field__error { min-height: 1.6em; font-size: var(--text-sm); color: var(--color-error); }
+  .field__error:not(:empty) { animation: calm-in 0.35s var(--ease-out); }
+
+  .methods { border: 0; padding: 0; margin: 0; }
+  .methods legend { padding: 0; margin-block-end: var(--space-2); }
+  .methods__list { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .method {
+    position: relative; display: inline-flex; align-items: center; gap: var(--space-3);
+    min-height: 52px; padding: var(--space-2) var(--space-5); cursor: pointer;
+    border: 1.5px solid color-mix(in srgb, var(--color-ink) 22%, transparent); border-radius: var(--radius-pill);
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  .method input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-brand); }
+  .method:hover { border-color: color-mix(in srgb, var(--color-ink) 40%, transparent); }
+  .method:has(input:checked) { border-color: var(--color-brand); background: var(--color-bg); }
+  .method:has(input:focus-visible) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); border-color: var(--color-focus); }
+  .method input:focus-visible { outline: none; }
+  .methods:has([aria-invalid='true']) .method { border-color: var(--color-error); }
+
+  .form__hp { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .form__actions { display: flex; align-items: center; gap: var(--space-4); margin-block-start: var(--space-3); }
+  .form__submit { min-height: 56px; padding-inline: var(--space-8); font-size: var(--text-base); }
+  .form__plane { display: inline-block; width: 26px; color: var(--color-accent-ink); }
+  .form__plane svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .form__status { font-weight: var(--weight-semibold); }
+  .form__status:empty { display: none; }
+  .form__status[data-state] {
+    margin-block-start: var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--radius-md);
+    border: 1px solid currentColor; animation: calm-in 0.5s var(--ease-out);
+  }
+  .form__status[data-state='success'] { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 7%, var(--color-surface)); }
+  .form__status[data-state='error'] { color: var(--color-error); background: color-mix(in srgb, var(--color-error) 6%, var(--color-surface)); }
+  .form__consent { margin-block-start: var(--space-4); font-size: var(--text-sm); color: var(--color-ink-muted); max-width: 70ch; }
+  @media (max-width: 639px) {
+    .form__submit { flex: 1; }
+  }
+  @keyframes calm-in { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ---------- the contact column ---------- */
+  .side { display: grid; gap: var(--space-8); }
+  .side__block + .side__block { padding-block-start: var(--space-8); border-block-start: 1px solid var(--color-border); }
+  .side__title { font-size: var(--text-xl); font-weight: var(--weight-bold); }
+  .side__text { margin-block-start: var(--space-3); color: var(--color-ink-muted); }
+  .mails { margin-block-start: var(--space-5); display: grid; gap: var(--space-5); }
+  .mail { display: grid; gap: var(--space-1); }
+  .mail__label { font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .mail__link {
+    justify-self: start; font-size: var(--text-lg); font-weight: var(--weight-semibold); color: var(--color-link);
+    text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    overflow-wrap: anywhere;
+  }
+  .mail__link:hover { text-decoration-color: currentColor; }
+  .office { margin-block-start: var(--space-5); display: grid; }
+  .office__row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4);
+    padding-block: var(--space-3); border-block-end: 1px solid var(--color-border);
+  }
+  .office__row:first-child { border-block-start: 1px solid var(--color-border); }
+  .office dt { font-weight: var(--weight-semibold); }
+  .office dd { margin: 0; color: var(--color-ink-muted); text-align: end; }
+  .office__soon { color: var(--color-accent-ink); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .side__quick { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-5); }
+</style>

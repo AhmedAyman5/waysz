@@ -1,0 +1,44 @@
+---
+/**
+ * About §11 — the call (brief §4.5). The gold thread of the page ends here, at the seal (ي / Z): "from A to Z".
+ * When it arrives, the seal fills (scenes/about-thread.ts adds .is-arrived to [data-thread-to]).
+ */
+import { localizePath, type Lang } from '../../i18n';
+import type { AboutCopy } from './copy';
+
+interface Props { c: AboutCopy; lang: Lang }
+const { c, lang } = Astro.props;
+---
+<section class="acall ab-section theme-dark" data-waypoint aria-labelledby="acall-title">
+  <div class="acall__glow" aria-hidden="true"></div>
+  <div class="acall__inner container">
+    <span class="seal seal--to" data-thread-to aria-hidden="true">{c.hero.to}</span>
+    <h2 class="acall__title" id="acall-title" data-split="words">{c.call.title}</h2>
+    <p class="acall__text">{c.call.text}</p>
+    <div class="acall__actions">
+      <a class="btn btn--accent" href={localizePath('/contact/', lang)} data-magnetic>{c.call.contact}</a>
+      <a class="btn btn--ghost" href={localizePath('/services/', lang)} data-magnetic>{c.call.services}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .acall { position: relative; overflow: clip; padding-block: clamp(6rem, 4rem + 9vw, 12rem); }
+  .acall__glow {
+    position: absolute; inset-block-start: -30%; inset-inline-start: -20%; width: 70vmax; aspect-ratio: 1; pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent);
+  }
+  .acall__inner { position: relative; display: grid; justify-items: start; }
+  .acall__title {
+    margin-block-start: var(--space-7);
+    font-size: clamp(2.8rem, 1.4rem + 6vw, 7.5rem); font-weight: var(--weight-regular); line-height: 1.05; letter-spacing: -0.03em;
+  }
+  :global([dir='rtl']) .acall__title { line-height: 1.35; letter-spacing: 0; }
+  .acall__text { margin-block-start: var(--space-5); max-width: 42ch; font-size: var(--text-lg); color: color-mix(in srgb, var(--color-ink) 86%, transparent); }
+  .acall__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-block-start: var(--space-7); }
+  .acall__actions .btn { min-height: 56px; padding-inline: var(--space-7); }
+  .seal--to:global(.is-arrived) { background: var(--color-accent); color: var(--color-on-accent); }
+  @media (max-width: 639px) {
+    .acall__actions .btn { flex: 1 1 100%; }
+  }
+</style>
