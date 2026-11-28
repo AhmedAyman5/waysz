@@ -14,6 +14,14 @@
     "label": "Main navigation",
     "home": "Home",
     "services": "Services",
+    "servicesMenu": "Services menu",
+    "allServices": "All services",
+    "areaLine": {
+      "legal": "Legal consultations and case follow-up",
+      "travel": "Immigration, residency, study abroad and visas",
+      "events": "Complete international conferences and exhibitions",
+      "software": "Website design and development, and custom systems"
+    },
     "about": "About us",
     "contact": "Contact",
     "visa": "WaysZ Visa",

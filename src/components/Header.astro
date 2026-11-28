@@ -3,6 +3,7 @@
 import Logo from './Logo.astro';
 import { site } from '../lib/site';
 import { AREAS, GROUP_PAGE } from '../data/services';
+import { EMBLEM } from '../views/services/emblems';
 import { languages, localizePath, otherLang, switchLangPath, useTranslations, type Lang } from '../i18n';
 
 interface Props {
@@ -20,8 +21,11 @@ const links = [
   { href: localizePath('/about/', lang), label: t.nav.about },
   { href: localizePath('/contact/', lang), label: t.nav.contact },
 ];
-// §1.1 «قائمة خدماتنا»: the four areas, each links to its group page (brief §2.1–§2.4)
-const areas = AREAS.map((key) => ({ label: t.areas[key], href: localizePath(GROUP_PAGE[key], lang) }));
+// §1.1 «قائمة خدماتنا»: the four areas, each links to its group page (brief §2.1–§2.4); one line each from §1.3
+const areas = AREAS.map((key) => ({
+  key, label: t.areas[key], line: t.nav.areaLine[key], href: localizePath(GROUP_PAGE[key], lang),
+}));
+const servicesHref = localizePath('/services/', lang);
 const isCurrent = (href: string) =>
   href === localizePath('/', lang) ? here === href : here.startsWith(href);
 ---
@@ -35,12 +39,42 @@ const isCurrent = (href: string) =>
     <nav id="site-nav" class="site-nav" aria-label={t.nav.label} data-lenis-prevent>
       <ul role="list">
         {links.map((l) => (
-          <li class:list={{ 'has-sub': l.sub }}>
-            <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>
-            {l.sub && (
-              <ul class="sub" role="list" aria-label={t.nav.services}>
-                {areas.map((a) => <li><a href={a.href} aria-current={isCurrent(a.href) ? 'page' : undefined}>{a.label}</a></li>)}
-              </ul>
+          <li class:list={{ 'has-sub': l.sub }} data-open={l.sub ? 'false' : undefined}>
+            {l.sub ? (
+              <>
+                <span class="sub-head">
+                  <a class="sub-link" href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>
+                  <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="services-panel">
+                    <span class="visually-hidden">{t.nav.servicesMenu}</span>
+                    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" /></svg>
+                  </button>
+                </span>
+                <div class="sub" id="services-panel">
+                  <div class="sub__inner">
+                    <ul class="sub__areas" role="list" aria-label={t.nav.services}>
+                      {areas.map((a) => (
+                        <li>
+                          <a class="area" href={a.href} style={`--area: var(--color-area-${a.key})`}
+                             aria-current={isCurrent(a.href) ? 'page' : undefined}>
+                            <svg class="area__mark" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true" set:html={EMBLEM[a.key]} />
+                            <span class="area__text">
+                              <span class="area__name">{a.label}</span>
+                              <span class="area__line">{a.line}</span>
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <a class="sub__all" href={servicesHref} aria-current={here === servicesHref ? 'page' : undefined}>
+                      <svg class="sub__all-mark" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true" set:html={EMBLEM.all} />
+                      {t.nav.allServices}
+                      <svg class="icon-dir" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </a>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>
             )}
           </li>
         ))}
@@ -75,7 +109,41 @@ const isCurrent = (href: string) =>
     if (open) lenis?.stop(); else lenis?.start();
   };
   toggle.addEventListener('click', () => setOpen(header.dataset.open !== 'true'));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+
+  // «خدماتنا» disclosure: caret button (keyboard + touch), hover with a close delay (mouse), Escape, outside click, scroll
+  const item = header.querySelector<HTMLElement>('.has-sub')!;
+  const caret = item.querySelector<HTMLButtonElement>('.sub-toggle')!;
+  let closeTimer = 0;
+  const subOpen = () => item.dataset.open === 'true';
+  const setSub = (open: boolean) => {
+    clearTimeout(closeTimer);
+    item.dataset.open = String(open);
+    caret.setAttribute('aria-expanded', String(open));
+  };
+  caret.addEventListener('click', () => setSub(!subOpen()));
+  const desktop = matchMedia('(min-width: 1024px)');
+  item.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && desktop.matches) setSub(true); });
+  item.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse' || !desktop.matches) return;
+    clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(() => { if (!item.contains(document.activeElement)) setSub(false); }, 280);
+  });
+  item.addEventListener('focusout', (e) => {
+    if (desktop.matches && !item.contains(e.relatedTarget as Node | null)) setSub(false);
+  });
+  document.addEventListener('pointerdown', (e) => { if (subOpen() && !item.contains(e.target as Node)) setSub(false); });
+  addEventListener('scroll', () => { if (subOpen() && header.dataset.open !== 'true') setSub(false); }, { passive: true });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (subOpen()) {
+      const inside = item.contains(document.activeElement);
+      setSub(false);
+      if (inside) caret.focus();
+      return;
+    }
+    setOpen(false);
+  });
 </script>
 
 <style>
@@ -116,25 +184,79 @@ const isCurrent = (href: string) =>
   .site-nav ul { display: flex; gap: var(--space-5); }
   .site-nav a { text-decoration: none; font-size: var(--text-sm); color: var(--color-ink-muted); }
   .site-nav a:hover, .site-nav a[aria-current='page'] { color: var(--color-ink); }
-  .site-header:not(.site-header--solid):not(:global(.is-solid)) .site-nav > ul > li > a { color: var(--color-ink); }
+  .site-header:not(.site-header--solid):not(:global(.is-solid)) .site-nav > ul > li > a,
+  .site-header:not(.site-header--solid):not(:global(.is-solid)) .sub-link { color: var(--color-ink); }
 
-  /* «خدماتنا» submenu: opens on hover and on keyboard focus */
-  .has-sub { position: relative; }
-  .sub { display: grid; gap: var(--space-1); }
+  /* «خدماتنا»: link + caret button, a thin gold underline marks it; the mega panel below (brief §1.1) */
+  .sub-head { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .sub-link { position: relative; }
+  .sub-link::after {
+    content: ''; position: absolute; inset-inline: 0 40%; bottom: -6px; height: 2px; border-radius: 2px;
+    background: var(--color-accent);
+    transition: inset-inline-end var(--dur-base) var(--ease-out);
+  }
+  .has-sub[data-open='true'] .sub-link::after, .sub-link:hover::after { inset-inline-end: 0; }
+  .sub-toggle {
+    display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-pill);
+    color: var(--color-accent);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  @media (hover: hover) { .sub-toggle:hover { background: color-mix(in srgb, var(--color-ink) 8%, transparent); } }
+  .sub-toggle svg {
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    transition: rotate var(--dur-base) var(--ease-out);
+  }
+  .has-sub[data-open='true'] .sub-toggle svg { rotate: 180deg; }
+
+  .site-nav .sub__areas { display: grid; gap: var(--space-1); }
+  .site-nav .area {
+    display: flex; align-items: flex-start; gap: var(--space-4);
+    padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+    color: var(--color-ink);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .area__mark {
+    flex: none; margin-block-start: 2px;
+    fill: none; stroke: var(--area); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .area__text { display: grid; gap: var(--space-1); }
+  .area__name { font-weight: var(--weight-bold); font-size: var(--text-base); line-height: 1.3; }
+  .area__line { font-size: var(--text-sm); color: var(--color-ink-muted); line-height: 1.5; }
+  .site-nav .area:hover, .site-nav .area:focus-visible { background: var(--color-surface); }
+  .site-nav .area[aria-current='page'] { background: color-mix(in srgb, var(--area) 14%, transparent); }
+  .site-nav .sub__all {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    font-weight: var(--weight-bold); color: var(--color-ink);
+  }
+  .sub__all svg { fill: none; stroke: var(--color-accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .sub__all .icon-dir { stroke: currentColor; stroke-width: 1.8; transition: translate var(--dur-fast) var(--ease-out); }
+  .sub__all:hover .icon-dir { translate: calc(3px * var(--dir-sign, 1)) 0; }
+  :global([dir='rtl']) .sub__all { --dir-sign: -1; }
+
   @media (min-width: 1024px) {
-    .site-nav .sub {
-      position: absolute; inset-inline-start: calc(-1 * var(--space-4)); top: 100%;
-      min-width: 16rem; padding: var(--space-3);
-      margin-block-start: var(--space-3);
-      background: var(--color-bg-alt); border: 1px solid var(--color-border); border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
-      opacity: 0; visibility: hidden; translate: 0 -6px;
-      transition: opacity var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out), visibility var(--dur-fast);
+    .site-header__inner { position: relative; }
+    .sub {
+      position: absolute; top: calc(100% - var(--space-2)); inset-inline-end: 0;
+      width: min(46rem, 100%);
+      opacity: 0; visibility: hidden; translate: 0 -8px; pointer-events: none;
+      transition: opacity var(--dur-fast) var(--ease-out), translate var(--dur-base) var(--ease-out),
+                  visibility 0s linear var(--dur-fast);
     }
-    .site-nav .sub::before { content: ''; position: absolute; inset: calc(-1 * var(--space-3)) 0 100% 0; }  /* hover bridge */
-    .has-sub:hover .sub, .has-sub:focus-within .sub { opacity: 1; visibility: visible; translate: 0 0; }
-    .site-nav .sub a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); }
-    .site-nav .sub a:hover { background: var(--color-surface); }
+    .sub::before { content: ''; position: absolute; inset: calc(-1 * var(--space-3)) 0 100% 0; }  /* hover bridge (stays below the link) */
+    .sub__inner {
+      background: var(--color-bg-alt); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg); padding: var(--space-4);
+    }
+    .site-nav .sub__areas { grid-template-columns: 1fr 1fr; }
+    .site-nav .sub__all {
+      display: flex; margin: var(--space-3) calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+      padding: var(--space-4) var(--space-5); border-block-start: 1px solid var(--color-border);
+    }
+    .has-sub[data-open='true'] .sub,
+    :global(html:not(.js)) .has-sub:is(:hover, :focus-within) .sub {
+      opacity: 1; visibility: visible; translate: 0 0; pointer-events: auto;
+      transition: opacity var(--dur-fast) var(--ease-out), translate var(--dur-base) var(--ease-out), visibility 0s;
+    }
   }
 
   .site-header__actions { display: flex; align-items: center; gap: var(--space-4); }
@@ -162,8 +284,24 @@ const isCurrent = (href: string) =>
     }
     .site-nav ul { flex-direction: column; gap: var(--space-5); }
     .site-nav a { font-size: var(--text-xl); color: var(--color-ink); }
-    .site-nav .sub { margin-block-start: var(--space-3); padding-inline-start: var(--space-4); border-inline-start: 1px solid var(--color-border); }
-    .site-nav .sub a { font-size: var(--text-base); color: var(--color-ink-muted); }
+    /* «خدماتنا» becomes an accordion row */
+    .sub-head { display: flex; justify-content: space-between; width: 100%; }
+    .sub-toggle { width: 44px; height: 44px; }
+    .sub-toggle svg { width: 16px; height: 16px; }
+    .sub {
+      display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+      transition: grid-template-rows var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out),
+                  visibility 0s linear var(--dur-base);
+    }
+    .sub__inner { overflow: hidden; min-height: 0; }
+    .has-sub[data-open='true'] .sub {
+      grid-template-rows: 1fr; opacity: 1; visibility: visible;
+      transition: grid-template-rows var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out), visibility 0s;
+    }
+    .site-nav .sub__areas { padding-block-start: var(--space-3); gap: 0; }
+    .site-nav .area { padding-inline: var(--space-3); }
+    .site-nav .area__name { font-size: var(--text-base); }
+    .site-nav .sub__all { font-size: var(--text-base); padding: var(--space-3); }
     .site-nav { overflow-y: auto; }
     .site-header[data-open='true'] .site-nav { opacity: 1; visibility: visible; }
     .site-header[data-open='true'] { background: var(--color-bg); }
