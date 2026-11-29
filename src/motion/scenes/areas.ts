@@ -1,6 +1,7 @@
 /**
- * Home §1.3 — the four service areas on one sticky screen (views/home/Areas.astro).
- * Scroll: section title in the cloud → area 1 … 4, each resting for a moment. One scrubbed timeline moves
+ * Home §1.3 — one destination per main service on one sticky screen (views/home/Areas.astro: four areas + Certified
+ * Translation & Interpreting). Scroll: section title in the cloud → destination 1 … n, each resting for a moment.
+ * Every card says how it arrives: `data-style` (its WebGL transition) and `data-wipe` (its css-tier clip-path). One scrubbed timeline moves
  * the text and the css-tier wipes; the same progress goes to the WebGL stage (bridge.areas → acts/wipe.ts),
  * which draws the photo transitions when it is live. CSS does the sticking — this is not a pin.
  */
@@ -32,12 +33,13 @@ const scene: Scene = (root, env) => {
     SplitText.create(el, { type: 'words', mask: 'words', wordsClass: 'w', aria: 'auto' }).words;   // never chars (Arabic)
 
   // css-tier wipes: a different way in for each photo (the WebGL stage has its own, see wipe.glsl.ts)
-  const wipes = [
-    null,
-    [env.dir === 1 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', 'inset(0% 0% 0% 0%)'],
-    ['inset(100% 0% 0% 0%)', 'inset(0% 0% 0% 0%)'],
-    ['circle(0% at 50% 62%)', 'circle(125% at 50% 62%)'],
-  ];
+  const WIPES: Record<string, [string, string]> = {
+    side: [env.dir === 1 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', 'inset(0% 0% 0% 0%)'],
+    rise: ['inset(100% 0% 0% 0%)', 'inset(0% 0% 0% 0%)'],
+    iris: ['circle(0% at 50% 62%)', 'circle(125% at 50% 62%)'],
+    ink: ['ellipse(0% 0% at 46% 54%)', 'ellipse(150% 135% at 46% 54%)'],      // a drop of ink spreads from the pen
+  };
+  const wipeOf = (card: HTMLElement) => WIPES[card.dataset.wipe ?? ''] ?? WIPES.rise;
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
@@ -78,7 +80,7 @@ const scene: Scene = (root, env) => {
       tl.to(part(prev, '.area__text'), { y: -60, duration: d * 0.4, ease: 'power1.in' }, s)
         .to(part(prev, '.area__body'), { opacity: 0, duration: d * 0.35, ease: 'power1.in' }, s)
         .to(part(prev, '.area__scrim'), { opacity: 0, duration: d * 0.5 }, s + d * 0.2)
-        .fromTo(media, { clipPath: wipes[k]![0] }, { clipPath: wipes[k]![1], duration: d, ease: 'power2.inOut' }, s);
+        .fromTo(media, { clipPath: wipeOf(card)[0] }, { clipPath: wipeOf(card)[1], duration: d, ease: 'power2.inOut' }, s);
     }
     // in
     tl.fromTo(photo, { scale: 1.22 }, { scale: 1, duration: d + 0.5, ease: 'power1.out' }, s)
@@ -108,7 +110,8 @@ const scene: Scene = (root, env) => {
     trigger: root, start: 'top 250%', once: true,
     onEnter: () => {
       const images = cards.map((c) => c.querySelector('img')!);
-      void addAct(env, async () => (await import('../stage/acts/wipe')).createWipeAct(host, images, env.dir, env.desktop));
+      const styles = cards.map((c) => Number(c.dataset.style ?? 0));
+      void addAct(env, async () => (await import('../stage/acts/wipe')).createWipeAct(host, images, styles, env.dir, env.desktop));
     },
   });
 };

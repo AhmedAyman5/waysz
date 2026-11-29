@@ -80,7 +80,12 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
   `sky` (Services page: a procedural night sky — fbm Milky Way, aurora, 2600 field stars in depth — and four
   constellations, one star per service, whose lines draw each area's emblem; the camera frames the constellation the
   page asks for inside a DOM box (`sky.box`), cards light their star, a star under the pointer brings its card; the
-  finale draws arcs to one centre star and a ring. Instanced quads, all additive, no render target; ONE host).
+  finale draws arcs to one centre star and a ring. Instanced quads, all additive, no render target; ONE host),
+  `words` (Certified Translation page: "The Living Word" — a greeting as 10 000 particles from clouds baked at build
+  time (`scripts/build-word-clouds.mjs`, one Noto font per script, only points ship) in a float texture; between two
+  words each particle leaves on its script's rhythm and drifts through a curl-noise flow, all in the vertex shader;
+  halo + core passes (additive bloom); the pointer trail is a "voice", a tap a ripple. TWO acts of this kind on the page
+  (hero cycle, call settle), each with its own host, through the one renderer).
 - **Hand-off between acts**: the canvas moves into the host of the act that is MOST visible. While it paints
   there the host has `.is-drawing` — hide the section's DOM media with CSS on that class
   (`.host.is-drawing ~ .card .media { visibility: hidden }`); when the canvas leaves, the DOM version is back.
@@ -198,6 +203,8 @@ Legal page: legal-thread · legal-hero · legal-weights · legal-colonnade · le
 Events page: events-thread · events-hero · events-program · events-expo · events-arrivals · events-badge · events-interpret ·
 events-types · events-roof · events-how · events-faq (+ accordion) · events-consult.
 Services page: services-sky · services-hero · services-directory · services-unite (+ ask-box, approach).
+Translation page: translation-hero · translation-crafts · translation-docs · translation-voice · translation-fields ·
+translation-ring · translation-more · translation-how · translation-why · translation-faq (+ accordion) · translation-call.
 About page: about-thread · about-hero · about-quote · about-values · about-portrait. Contact page: contact-form.
 Other pages / Motion Lab: destinations · route-steps ·
 boarding-gate · text-scrub · services-filter · accordion · form-flight · hero-logo · dive.

@@ -2,7 +2,7 @@
  * Services page — the four emblems as small line icons (48 × 48, stroke only): the same drawings the stars make
  * in the sky (acts/sky.ts). Used on the tabs and on every card (they draw themselves on hover).
  */
-export const EMBLEM: Record<'all' | 'legal' | 'travel' | 'events' | 'software', string> = {
+export const EMBLEM: Record<'all' | 'legal' | 'travel' | 'events' | 'software' | 'translation', string> = {
   // four ways from one centre
   all: '<path d="M24 4v12M24 32v12M4 24h12M32 24h12"/><path d="m24 17 2.4 4.6L31 24l-4.6 2.4L24 31l-2.4-4.6L17 24l4.6-2.4Z"/>',
   // a pair of scales
@@ -13,4 +13,6 @@ export const EMBLEM: Record<'all' | 'legal' | 'travel' | 'events' | 'software', 
   events: '<path d="M24 5v4M24 9 13 31M24 9l11 22"/><path d="M13 31a11 3 0 0 0 22 0"/><path d="M5 36h38M8 36v7M40 36v7"/>',
   // </>
   software: '<path d="M16 14 6 24l10 10M32 14l10 10-10 10M27 9l-6 30"/>',
+  // two speech marks, one in each direction, joined by one line: the same words crossing between two languages
+  translation: '<path d="M6 13a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v3a6 6 0 0 1-6 6h-5l-5 4v-4.4A6 6 0 0 1 6 16Z"/><path d="M42 32a6 6 0 0 0-6-6h-8a6 6 0 0 0-6 6v3a6 6 0 0 0 6 6h5l5 4v-4.4a6 6 0 0 0 4-5.6Z"/><path d="M12 14.5h8M28 33.5h8"/><path d="M26 17c6 0 10 2 12 6" stroke-dasharray="2 3"/>',
 };

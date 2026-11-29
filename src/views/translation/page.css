@@ -1,0 +1,9 @@
+/* Translation page — the few rules its sections share (also loaded by the Motion Lab's S14). */
+.tpage { position: relative; overflow-x: clip; }
+/* section headings of the page: one family, hierarchy by size and weight */
+.tpage .t-h2 { font-size: clamp(2.3rem, 1.3rem + 4.4vw, 5.25rem); line-height: 1.14; text-wrap: balance; }
+[dir='rtl'] .tpage .t-h2 { line-height: 1.34; }
+.tpage .t-lead { max-width: 60ch; font-size: var(--text-lg); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+@media (max-width: 639px) { .tpage .t-lead { font-size: var(--text-base); } }
+/* dev: re-rendering the stills (scripts/render-words-still.mjs) */
+.tpage.is-poster > :not(.thero), .tpage.is-poster .thero__content, .tpage.is-poster .thero__scrim, .tpage.is-poster .thero__word, .tpage.is-poster .thero__cue { visibility: hidden; }

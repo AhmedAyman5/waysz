@@ -8,6 +8,12 @@ import Logo from '../components/Logo.astro';
 import Lottie from '../components/Lottie.astro';
 import { site } from '../lib/site';
 import { localizePath, useTranslations, type Lang } from '../i18n';
+// Translation page techniques (the real sections, as live examples — views/TranslationPage.astro)
+import TDocuments from './translation/Documents.astro';
+import TFields from './translation/Fields.astro';
+import TLanguages from './translation/Languages.astro';
+import TCall from './translation/Call.astro';
+import './translation/page.css';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -277,6 +283,17 @@ const icons: Record<string, string> = {
       </form>
     </div>
   </section>
+
+  <!-- S14 · Translation page techniques (views/translation/): the document that translates itself (scan light, whole
+       Arabic words out, ScrambleText on the Latin side, checked names / numbers, the seal) · a dictionary index of chips
+       with term pairs · the ring of tongues (CSS 3D kinetic type, never mirrored) · the particle word that settles
+       (stage act `words`, baked clouds: scripts/build-word-clouds.mjs) ................................................ -->
+  <div class="tpage theme-dark">
+    <TDocuments lang={lang} />
+    <TFields lang={lang} />
+    <TLanguages lang={lang} />
+    <TCall lang={lang} />
+  </div>
 </BaseLayout>
 
 <style>

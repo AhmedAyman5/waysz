@@ -61,7 +61,7 @@ Pinned (pin 1 of 3); scrolling plays the take-off frame by frame; the three capt
 intro paragraph cut at its own punctuation. With `veil` the first 10% clears the cloud white-out and the
 last 12% climbs back into it, ending in the page background colour.
 
-### areas — Home §1.3 (`views/home/Areas.astro`)
+### areas — Home §1.3 (`views/home/Areas.astro`) — one destination per MAIN service
 
 ```html
 <section class="areas" data-scene="areas" data-waypoint>
@@ -78,10 +78,14 @@ last 12% climbs back into it, ending in the page background colour.
 </section>
 ```
 
-One sticky screen, 4.4 "units" of scroll: title on the page colour (we are still in the cloud) → each area in
-turn, resting between transitions. With WebGL: cloud wipe · liquid displacement · light sweep · iris
-(`wipe.glsl.ts`); css tier: clip-path wipes of the same `<img>`s. Photos never mirror — `data-side` says where
-the text goes. No JS: stacked full-screen cards.
+One sticky screen, n + 0.4 "units" of scroll (`--n` on the section): title on the page colour (we are still in the
+cloud) → each destination in turn, resting between transitions. The destinations are `MAIN_SERVICES`
+(`src/data/services.ts`: the four areas + Certified Translation & Interpreting) and their photo / side / focus /
+transition come from `DEST` in `Areas.astro`. Each card says how it arrives: `data-style` = its WebGL transition
+(`wipe.glsl.ts`: 0 cloud wipe · 1 liquid · 2 light sweep · 3 iris · 4 ink spreading through paper from the pen point)
+and `data-wipe` = the css-tier clip-path (`WIPES` in `areas.ts`: side · rise · iris · ink). Hotels later = one entry in
+`MAIN_SERVICES` + one in `DEST` (+ a new style if it deserves one). Photos never mirror — `data-side` says where the
+text goes. No JS: stacked full-screen cards.
 
 ### media-reveal — Home §1.4 (`views/home/Why.astro`)
 
@@ -285,6 +289,40 @@ starts from exactly it), `sky-all` (css tier: behind the hero once the title set
 - **about-values**: per row, once: hairline draws from the reading side, the word rises from its mask, the sentence fades in.
 - **about-portrait**: once: clip-path curtain from the top + settle from a slight zoom; desktop: ±2.5% scroll depth inside the frame.
 
+### Translation page — "The Living Word" (`views/TranslationPage.astro`, `views/translation/`)
+
+Copy: `views/translation/copy.ts` (= docs/copy/translation.md v2). Eleven sections; NO pin: sticky screens + scrub.
+- **translation-hero** (`Hero.astro`): 230lvh sticky. The H1 (the plain name), the slogan, the lead and the buttons are
+  painted at once (LCP) and only settle. Act `words` (stage host `.thero__stage`) draws one greeting as 10 000 particles
+  inside `.thero__word` (the box: the side opposite the text on wide screens, on top on portrait ones); its own idle
+  cycle + `words.hero.flow` (scroll) fly it through 13 greetings, each script with its arrival rhythm (from the right ·
+  from the left · from the centre · the headline first); the box flies to the middle while the text leaves; `scatter` at
+  the end. Pointer = the "voice" (trail of 6 points, particles swirl away and glow), touch = a ripple. css tier / no JS:
+  `public/media/words/word-<i>.webp` as CSS MASKS over a token gradient (never an LCP image); the css tier crossfades four.
+- **translation-crafts** (`Crafts.astro`): once — words rise, the crafts arrive from their sides (× env.dir), the line
+  draws from both into one seal.
+- **translation-docs** (`Documents.astro`): wide + tall: sticky (`.is-scrub`), the three groups take turns; small: each
+  sheet scrubbed while it crosses. `moment()` = sheet in → scan light down → seal presses (ink ring, tiny shake). Rows
+  flip by where the light is (`flip()` on change): Arabic out by WHOLE words, English in with ScrambleText (Latin only),
+  `{marked}` names / numbers get `.is-checked`. The sheets are decorative (aria-hidden) and always `dir="ltr"` inside.
+- **translation-voice** (`Voice.astro`): a conductor on gsap.ticker (only on screen) plays the channel's score
+  (`SCORE`: who speaks, lit caption words — whole words — and the bridge's flow). Wide: sticky, the scroll turns the dial
+  knob (× env.dir) with a rest per channel, dial buttons scroll to their channel; small: the voices stick to the top and
+  the kind in the middle sets the channel. `[data-mode]` on the section (remote = dashed bridge).
+- **translation-fields** (`Fields.astro`): chips light in sequence on every entry (dictionary thumb index); term pairs
+  on hover / focus (CSS).
+- **translation-ring** (`Languages.astro`): CSS 3D cylinder, each word placed every frame (translate3d on the circle,
+  lean ≤ ±26°: never mirrored; opacity by depth; 2 bands, 3 on narrow screens). Turns × env.dir, tilts with scroll and
+  pointer; hover / focus pauses and shows the language name. No JS: a plain list.
+- **translation-more** · **translation-how** · **translation-why** · **translation-faq** (+ accordion):
+  drawn moments once; `how` = one scrubbed progress moves a sheet node to node (positions measured from the DOM, so any
+  direction / layout), checks draw, then it slips into the envelope, flap + wax seal; `why` = magnifier scrubbed over a
+  name and a date (a scaled copy inside the glass), envelope fold, ringed day, four areas under one roof.
+- **translation-call** (`Call.astro`): its own `words` act (host `.tcall__stage`): `scatter` 1 → 0 while the section
+  arrives, the visitor's greeting (`FINAL_WORD`: ar «مرحبًا» · en "Welcome") settles above the buttons.
+- Point clouds: `node scripts/build-word-clouds.mjs` (Noto fonts via the Google Fonts API, only points ship) · stills:
+  `npm run dev` then `node scripts/render-words-still.mjs` · QA: `node scripts/qa-translation.mjs <outDir>`.
+
 ### contact-form — Contact page (`views/ContactPage.astro`)
 
 Listens to `waysz:form-success`: the paper plane beside the button takes off once (MotionPath, × env.dir) and returns
@@ -317,7 +355,7 @@ Unchanged (see Motion Lab).
 | 1.1     | Header           | —                                                                       | transparent over the hero, dark glass after 80px · «خدماتنا» submenu  |
 | 1.2     | Hero             | wing-view video at dusk inside the WebGL stage + shader clouds          | `hero-takeoff` (sticky, scrubbed) · stage act `flight` — BUILT        |
 | 1.2b    | The Journey      | window-seat take-off sequence, dusk grade                               | `image-sequence` (pin 1) + 3 captions · cloud fly-through — BUILT     |
-| 1.3     | 4 service areas  | photo per area (justice, terminal at sunset, auditorium, code), graded navy/amber | `areas` (sticky) · stage act `wipe` (4 shader transitions) · SVG icons — BUILT |
+| 1.3     | main services (4 areas + translation) | photo per destination (justice, terminal at sunset, auditorium, code, hands writing a document), graded navy/amber | `areas` (sticky, from `MAIN_SERVICES`) · stage act `wipe` (5 shader transitions: cloud · liquid · light · iris · ink) · SVG icons — BUILT |
 | 1.4     | Why WaysZ        | dusk sky above city lights                                              | `media-reveal` (sticky) → 6 reasons with icon micro-animations — BUILT |
 | 1.5     | How we work      | NASA Black Marble globe (stage act `globe`) · still for the css tier     | `globe-route` (sticky) · HTML route line + steps — BUILT              |
 | 1.6     | CTA              | runway at dusk (photo)                                                  | `approach` · CSS approach lights · `data-magnetic` — BUILT            |
@@ -330,6 +368,7 @@ Unchanged (see Motion Lab).
 | 2.3     | Exhibitions & Conferences group page | a procedural theatre in the stage (act `gala`): velvet curtain, hall, LED wall, turntable, expo, red carpet, badge · two stills of our own render for the css tier | `events-thread` · `events-hero` · `events-program` · `events-expo` · `events-arrivals` · `events-badge` · `events-interpret` · `events-types` · `events-roof` · `events-how` · `events-faq` · `events-consult` — BUILT |
 | 3       | Service template | header photo of the service's area                                      | `data-split` · `route-steps` · `accordion`                            |
 | 4       | About            | no stock media: the founder's portrait (client) + our own SVG arches and seals; no WebGL — editorial, dark/light rhythm | `about-thread` (the A→Z gold hairline, scrubbed, the column rule of Vision and Leadership) · `about-hero` · `about-quote` (words brighten with scroll) · `about-values` · `about-portrait` (curtain + subtle depth) · `data-split` / `data-reveal` / `data-draw` — BUILT |
+| —       | Translation (main service) | no stock media: the particle word (stage act `words`, clouds baked from Noto fonts, 13 greetings) · our own stills (masks) for the css tier · decorative sheets, waves, dial, ring, envelope in DOM / SVG / CSS 3D | `translation-hero` · `translation-crafts` · `translation-docs` · `translation-voice` · `translation-fields` · `translation-ring` · `translation-more` · `translation-how` · `translation-why` · `translation-faq` (+ accordion) · `translation-call` — BUILT |
 | 5       | Contact          | none (calm, text first)                                                 | `contact-form` (a paper plane takes off once on success; status fades in; nothing moves while typing) — BUILT |
 
 Pins: Home may use 3 and uses 1 — `image-sequence` (1.2b). The hero, `areas`, `media-reveal` and `globe-route`
@@ -350,3 +389,7 @@ are CSS sticky + scrub, not pins. Other pages: max 2.
 | A grabbable 3D object on a rope        | the badge in `acts/gala.ts`: verlet rope in camera space + a hinged card, a DOM pad that sends the pointer through the bridge |
 | A drawn moment that plays with scroll  | `moment()` in `legal-weights.ts` (one paused timeline per `data-fx`)                   |
 | Any dark photo section                 | `data-depth-scene` + `data-depth` on the photo wrapper, scrim gradient, `.link-arrow`  |
+| Text as particles (any script)         | `acts/words.ts` + `scripts/build-word-clouds.mjs` (bake the shape whole; never split Arabic in the DOM) |
+| A "translates itself" document         | `moment()` + `flip()` in `translation-docs.ts` (scan light, whole-word Arabic, ScrambleText on Latin only) |
+| Kinetic type on a 3D ring              | `translation-ring.ts` (CSS 3D, lean ≤ ±26°, never mirrored)                            |
+| A new main service (hotels)            | one entry in `MAIN_SERVICES` + i18n `areas` / `nav.areaLine` + `--color-area-<key>` + `EMBLEM` + `DEST` in Home `Areas.astro` |

@@ -1,72 +1,95 @@
 ---
 /**
- * Home §1.3 «مجالات خدماتنا» — "Four destinations". Scene: motion/scenes/areas.ts.
+ * Home §1.3 «مجالات خدماتنا» — one destination per MAIN service (the four areas + Certified Translation &
+ * Interpreting; hotels later = one more entry in DEST). Scene: motion/scenes/areas.ts.
  * One sticky screen (CSS sticky, not a pin): we come out of the cloud of §1.2b onto the section title, then
  * each area arrives through a different transition. With WebGL the photos are drawn in the shared stage
  * (acts/wipe.ts); the css tier wipes the same <img>s with clip-path.
- * Without JS: the title, then four full-screen cards.
+ * Without JS: the title, then one full-screen card per destination.
  * Photos never mirror: the text sits on the side that is free in each photo (`side`).
  */
 import { Image } from 'astro:assets';
 import { localizePath, useTranslations, type Lang } from '../../i18n';
+import { MAIN_SERVICES, type MainKey } from '../../data/services';
 import legal from '../../assets/media/legal-justice.jpg';
 import travel from '../../assets/media/travel-terminal.jpg';
 import events from '../../assets/media/events-hall.jpg';
 import software from '../../assets/media/software-code.jpg';
+import translation from '../../assets/media/translation-desk.jpg';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-
-// Copy: brief §1.3 (Arabic is the source; English is a faithful translation).
-const copy = {
-  ar: {
-    title: 'مجالات خدماتنا',
-    legal: ['استشارات قانونية ومتابعة القضايا في القانون الجنائي والمدني وقضايا الأسرة وقوانين الشركات، إلى جانب الاستشارات القانونية في الهجرة والجنسية.', 'استكشف الخدمات القانونية'],
-    travel: ['كل ما تحتاجه للسفر بثقة: استشارات الهجرة والإقامة، والدراسة بالخارج، والتأشيرات، والترجمة المعتمدة، واستشارات السفارات.', 'استكشف خدمات الهجرة والدراسة'],
-    events: ['تنظيم مؤتمرات ومعارض دولية متكاملة، من التخطيط وتجهيز الأجنحة واستقبال الوفود، حتى الترجمة الفورية وإدارة يوم الحدث.', 'استكشف خدمات الفعاليات'],
-    software: ['تصميم وتطوير المواقع، وبناء أنظمة مخصصة تساعد مؤسستك على تنظيم أعمالها والتحول الرقمي بثقة.', 'استكشف الحلول التقنية'],
-  },
-  en: {
-    title: 'Our service areas',
-    legal: ['Legal consultations and case follow-up in criminal law, civil law, family matters and corporate law, alongside legal consultations on immigration and citizenship.', 'Explore legal services'],
-    travel: ['Everything you need to travel with confidence: immigration and residency consultations, study abroad, visas, certified translation and embassy consultations.', 'Explore immigration and study services'],
-    events: ['Organizing complete international conferences and exhibitions — from planning, stand design and build and receiving delegations to simultaneous interpretation and event-day management.', 'Explore event services'],
-    software: ['Website design and development, and custom systems that help your organization run its work and go digital with confidence.', 'Explore technology solutions'],
-  },
-}[lang];
-
 const rtl = lang === 'ar';
-// `side`: the physical side of the photo that is free for text · `focus`: horizontal focal point when cropped
-const areas = [
-  { key: 'legal', img: legal, hue: '--hue-legal', side: 'left', focus: 74 },
-  { key: 'travel', img: travel, hue: '--hue-travel', side: rtl ? 'right' : 'left', focus: 46 },
-  { key: 'events', img: events, hue: '--hue-events', side: 'right', focus: 34 },
-  { key: 'software', img: software, hue: '--hue-software', side: 'left', focus: 72 },
-] as const;
-// areas that already have their own page (brief §2.1–§2.4); the others open their tab on the Services page
-const groupPage: Partial<Record<string, string>> = { legal: '/services/legal-services/', travel: '/services/immigration-study-visa/', events: '/services/exhibitions-conferences/', software: '/services/software-technology/' };
-const hrefOf = (key: string) => (groupPage[key] ? localizePath(groupPage[key]!, lang) : `${localizePath('/services/', lang)}#${key}`);
-const justify = (side: 'left' | 'right') => ((side === 'left') === !rtl ? 'start' : 'end');
 
-// line icons, drawn by the scene (stroke only); [data-tilt] parts settle into place
-const icons: Record<string, string> = {
-  legal: '<path d="M24 9v30M16 40h16"/><g data-tilt><path d="M9 15h30"/><path d="M9 15 4.5 27h9L9 15ZM39 15l-4.5 12h9L39 15Z"/><path d="M4.5 27a4.5 3.4 0 0 0 9 0M34.5 27a4.5 3.4 0 0 0 9 0"/></g><circle cx="24" cy="8" r="2"/>',
-  travel: '<circle cx="22" cy="26" r="14"/><path d="M8 26h28M22 12c-5 4-5 24 0 28M22 12c5 4 5 24 0 28"/><g data-tilt><path d="M30 14c4-6 9-8 13-8-1 4-3 9-9 13"/><path d="m33 11-6-1M38 16l1 6"/></g>',
-  events: '<path d="M6 40h36M12 40V30h24v10"/><path d="M19 30v-5h10v5"/><g data-tilt><path d="M10 6l7 13M38 6l-7 13"/><path d="M8 6h6M34 6h6"/></g>',
-  software: '<path d="M17 14 7 24l10 10M31 14l10 10-10 10"/><g data-tilt><path d="M27 9 21 39"/></g>',
+// Copy: brief §1.3 (Arabic is the source; English is a faithful translation) + docs/copy/translation.md for the fifth.
+const title = { ar: 'مجالات خدماتنا', en: 'Our service areas' }[lang];
+
+/**
+ * One destination per MAIN service (src/data/services.ts), in that order. Adding the sixth (hotels) = one entry here:
+ *   img     the full-screen photo (src/assets/media, credited in docs/media-credits.md)
+ *   side    the physical side of the photo that is free for text · focus: horizontal focal point when cropped (%)
+ *   style   its WebGL transition in shaders/wipe.glsl.ts (0 cloud · 1 liquid · 2 light sweep · 3 iris · 4 ink)
+ *   wipe    the clip-path version of that transition for the css tier (WIPES in scenes/areas.ts)
+ *   copy    [text, link]  ·  icon: line icon (48 × 48, stroke only), [data-tilt] parts settle into place
+ */
+type Dest = { img: ImageMetadata; hue: string; side: 'left' | 'right'; focus: number; style: number; wipe: string; copy: Record<Lang, [string, string]>; icon: string };
+const DEST: Record<MainKey, Dest> = {
+  legal: {
+    img: legal, hue: '--hue-legal', side: 'left', focus: 74, style: 0, wipe: 'none',
+    copy: {
+      ar: ['استشارات قانونية ومتابعة القضايا في القانون الجنائي والمدني وقضايا الأسرة وقوانين الشركات، إلى جانب الاستشارات القانونية في الهجرة والجنسية.', 'استكشف الخدمات القانونية'],
+      en: ['Legal consultations and case follow-up in criminal law, civil law, family matters and corporate law, alongside legal consultations on immigration and citizenship.', 'Explore legal services'],
+    },
+    icon: '<path d="M24 9v30M16 40h16"/><g data-tilt><path d="M9 15h30"/><path d="M9 15 4.5 27h9L9 15ZM39 15l-4.5 12h9L39 15Z"/><path d="M4.5 27a4.5 3.4 0 0 0 9 0M34.5 27a4.5 3.4 0 0 0 9 0"/></g><circle cx="24" cy="8" r="2"/>',
+  },
+  travel: {
+    img: travel, hue: '--hue-travel', side: rtl ? 'right' : 'left', focus: 46, style: 1, wipe: 'side',
+    copy: {
+      ar: ['كل ما تحتاجه للسفر بثقة: استشارات الهجرة والإقامة، والدراسة بالخارج، والتأشيرات، والترجمة المعتمدة، واستشارات السفارات.', 'استكشف خدمات الهجرة والدراسة'],
+      en: ['Everything you need to travel with confidence: immigration and residency consultations, study abroad, visas, certified translation and embassy consultations.', 'Explore immigration and study services'],
+    },
+    icon: '<circle cx="22" cy="26" r="14"/><path d="M8 26h28M22 12c-5 4-5 24 0 28M22 12c5 4 5 24 0 28"/><g data-tilt><path d="M30 14c4-6 9-8 13-8-1 4-3 9-9 13"/><path d="m33 11-6-1M38 16l1 6"/></g>',
+  },
+  events: {
+    img: events, hue: '--hue-events', side: 'right', focus: 34, style: 2, wipe: 'rise',
+    copy: {
+      ar: ['تنظيم مؤتمرات ومعارض دولية متكاملة، من التخطيط وتجهيز الأجنحة واستقبال الوفود، حتى الترجمة الفورية وإدارة يوم الحدث.', 'استكشف خدمات الفعاليات'],
+      en: ['Organizing complete international conferences and exhibitions — from planning, stand design and build and receiving delegations to simultaneous interpretation and event-day management.', 'Explore event services'],
+    },
+    icon: '<path d="M6 40h36M12 40V30h24v10"/><path d="M19 30v-5h10v5"/><g data-tilt><path d="M10 6l7 13M38 6l-7 13"/><path d="M8 6h6M34 6h6"/></g>',
+  },
+  software: {
+    img: software, hue: '--hue-software', side: 'left', focus: 72, style: 3, wipe: 'iris',
+    copy: {
+      ar: ['تصميم وتطوير المواقع، وبناء أنظمة مخصصة تساعد مؤسستك على تنظيم أعمالها والتحول الرقمي بثقة.', 'استكشف الحلول التقنية'],
+      en: ['Website design and development, and custom systems that help your organization run its work and go digital with confidence.', 'Explore technology solutions'],
+    },
+    icon: '<path d="M17 14 7 24l10 10M31 14l10 10-10 10"/><g data-tilt><path d="M27 9 21 39"/></g>',
+  },
+  // hands writing on a document at night; the dark table on the right is free for the text
+  translation: {
+    img: translation, hue: '--hue-translation', side: 'right', focus: 80, style: 4, wipe: 'ink',
+    copy: {
+      ar: ['ترجمة معتمدة لوثائقك الرسمية والقانونية والتجارية، وترجمة فورية لمؤتمراتك واجتماعاتك، من العربية والإنجليزية وإليهما وإلى جميع اللغات.', 'استكشف خدمات الترجمة'],
+      en: ['Certified translation of your official, legal and commercial documents, and interpreting for your conferences and meetings — from and into Arabic, English and every language.', 'Explore translation services'],
+    },
+    icon: '<path d="M6 13a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v3a6 6 0 0 1-6 6h-5l-5 4v-4.4A6 6 0 0 1 6 16Z"/><path d="M12 14.5h8"/><g data-tilt><path d="M42 32a6 6 0 0 0-6-6h-8a6 6 0 0 0-6 6v3a6 6 0 0 0 6 6h5l5 4v-4.4a6 6 0 0 0 4-5.6Z"/><path d="M28 33.5h8"/></g><path d="M26 17c6 0 10 2 12 6"/>',
+  },
 };
+const areas = MAIN_SERVICES.map((m) => ({ key: m.key, name: m.name[lang], href: localizePath(m.href, lang), ...DEST[m.key] }));
+const justify = (side: 'left' | 'right') => ((side === 'left') === !rtl ? 'start' : 'end');
 ---
-<section class="areas" data-scene="areas" data-waypoint aria-labelledby="areas-title">
+<section class="areas" data-scene="areas" data-waypoint aria-labelledby="areas-title" style={`--n: ${areas.length}`}>
   <div class="areas__view" data-depth-scene>
     <div class="areas__stage stage-host" aria-hidden="true"></div>
 
     <header class="areas__intro">
-      <h2 class="areas__title container" id="areas-title">{copy.title}</h2>
+      <h2 class="areas__title container" id="areas-title">{title}</h2>
     </header>
 
     {areas.map((a) => (
-      <article class="area theme-dark" id={`area-${a.key}`} data-side={a.side} style={`--hue: var(${a.hue}); --justify: ${justify(a.side)}; --focus: ${a.focus}%`}>
+      <article class="area theme-dark" id={`area-${a.key}`} data-side={a.side} data-style={a.style} data-wipe={a.wipe} style={`--hue: var(${a.hue}); --justify: ${justify(a.side)}; --focus: ${a.focus}%`}>
         <div class="area__media" aria-hidden="true">
           <div class="area__photo" data-depth="0.35">
             <Image src={a.img} alt="" widths={[640, 960, 1440, 1920, 2400]} sizes="100vw" format="webp" quality={68}
@@ -76,11 +99,11 @@ const icons: Record<string, string> = {
         <div class="area__scrim" aria-hidden="true"></div>
         <div class="area__body container">
           <div class="area__text">
-            <svg class="area__icon" viewBox="0 0 48 48" width="64" height="64" aria-hidden="true" set:html={icons[a.key]} />
-            <h3 class="area__name">{t.areas[a.key]}</h3>
-            <p class="area__copy">{copy[a.key][0]}</p>
-            <a class="area__link link-arrow" href={hrefOf(a.key)} data-cursor={t.cursor.explore}>
-              {copy[a.key][1]}
+            <svg class="area__icon" viewBox="0 0 48 48" width="64" height="64" aria-hidden="true" set:html={a.icon} />
+            <h3 class="area__name">{a.name}</h3>
+            <p class="area__copy">{a.copy[lang][0]}</p>
+            <a class="area__link link-arrow" href={a.href} data-cursor={t.cursor.explore}>
+              {a.copy[lang][1]}
               <svg class="icon-dir" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
           </div>
@@ -149,7 +172,7 @@ const icons: Record<string, string> = {
 
   /* ---------- scrubbed: one sticky screen, everything layered ---------- */
   .areas:global(.is-scrub) {
-    --unit: 90vh; height: calc(100vh + 4.4 * var(--unit)); height: calc(100lvh + 4.4 * var(--unit));
+    --unit: 90vh; height: calc(100vh + (var(--n) + 0.4) * var(--unit)); height: calc(100lvh + (var(--n) + 0.4) * var(--unit));
     /* slides in over the last moment of the journey (both are the page colour there): no empty screen between */
     z-index: 3; margin-block-start: -20vh; margin-block-start: -20lvh;
   }

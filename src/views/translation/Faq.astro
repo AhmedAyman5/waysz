@@ -1,0 +1,51 @@
+---
+/**
+ * Translation page · 10 FAQ. Scenes: accordion (the shared open / close) + translation-faq (heading by words, rows
+ * arrive, closed answers `inert`). Without JS every answer is open.
+ */
+import { useTranslations, type Lang } from '../../i18n';
+import { FAQ } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+<section class="tfaq" id="faq" data-scene="accordion translation-faq" data-waypoint aria-labelledby="tfaq-title">
+  <div class="container tfaq__in">
+    <h2 class="t-h2 tfaq__title" id="tfaq-title">{t.service.faq}</h2>
+    <div class="tfaq__list">
+      {FAQ.items.map((x, i) => (
+        <div class="faq__item">
+          <h3 class="tfaq__q">
+            <button type="button" aria-expanded="false" aria-controls={`tfaq-${i}`}>
+              <span>{x.q[lang]}</span>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </h3>
+          <div class="faq__panel" id={`tfaq-${i}`}>
+            <p class="tfaq__a">{x.a[lang]}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .tfaq { position: relative; padding-block: var(--section-y); background: var(--color-bg-alt); }
+  .tfaq__in { display: grid; gap: var(--space-7); }
+  @media (min-width: 1024px) { .tfaq__in { grid-template-columns: 0.8fr 1.2fr; align-items: start; } }
+  .tfaq__list { border-block-start: 1px solid var(--color-border); }
+  .tfaq :global(.faq__item) { border-block-end: 1px solid var(--color-border); }
+  .tfaq__q { font: inherit; }
+  .tfaq__q button {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
+    width: 100%; padding-block: var(--space-5); text-align: start;
+    font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lg); line-height: 1.5;
+  }
+  .tfaq__q button:hover { color: var(--color-link); }
+  .tfaq__q svg { flex: none; fill: none; stroke: var(--color-accent); stroke-width: 1.8; stroke-linecap: round; transition: rotate var(--dur-base) var(--ease-out); }
+  .tfaq__q button[aria-expanded='true'] svg { rotate: 45deg; }
+  :global(html:not(.js)) .tfaq__q svg { display: none; }
+  .tfaq__a { padding-block-end: var(--space-5); max-width: 62ch; line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 90%, transparent); }
+</style>

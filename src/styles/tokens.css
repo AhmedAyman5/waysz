@@ -54,6 +54,7 @@
   --hue-travel:   var(--sky-500);
   --hue-events:   #E2674A;
   --hue-software: #1FA39A;
+  --hue-translation: var(--indigo-400);
 
   /* Velvet — the stage curtain and the red carpet (Exhibitions & Conferences page) */
   --velvet-900: #3A0710;
@@ -63,6 +64,8 @@
   /* Area flavours of the Services page (one per area, readable as lines and glows on the night sky) */
   --bronze-400: #CF9A63;
   --cyan-400:   #4FC8D6;
+  /* Ink — the fifth main service, Certified Translation & Interpreting (the blue-violet of fountain-pen ink) */
+  --indigo-400: #9AA3FF;
 
   /* Feedback */
   --green-700: #167A53;
@@ -95,6 +98,7 @@
   --color-area-travel:   var(--horizon-500);
   --color-area-events:   var(--velvet-400);
   --color-area-software: var(--cyan-400);
+  --color-area-translation: var(--indigo-400);   /* main service: Certified Translation & Interpreting (ink) */
 
   --color-success:   var(--green-700);
   --color-error:     var(--red-700);

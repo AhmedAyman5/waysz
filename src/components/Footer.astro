@@ -2,17 +2,15 @@
 /** Site footer (brief §1.8). The plane "lands" here: motion/scenes/footer-landing.ts */
 import Logo from './Logo.astro';
 import { site, telHref, waHref } from '../lib/site';
+import { MAIN_SERVICES } from '../data/services';
 import { localizePath, useTranslations, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const year = new Date().getFullYear();
-const groupPage: Partial<Record<string, string>> = { legal: '/services/legal-services/', travel: '/services/immigration-study-visa/', events: '/services/exhibitions-conferences/', software: '/services/software-technology/' };   // areas that have their own page (brief §2.1–§2.4)
-const areas = (['legal', 'travel', 'events', 'software'] as const).map((key) => ({
-  label: t.areas[key],
-  href: groupPage[key] ? localizePath(groupPage[key]!, lang) : `${localizePath('/services/', lang)}#${key}`,
-}));
+// «مجالاتنا»: the MAIN services (src/data/services.ts), same order as the header's panel — five now, six with hotels
+const areas = MAIN_SERVICES.map((m) => ({ label: m.name[lang], href: localizePath(m.href, lang) }));
 ---
 <footer class="site-footer theme-dark" data-scene="footer-landing">
   <!-- touchdown: runway centre line + threshold lights (decorative) -->

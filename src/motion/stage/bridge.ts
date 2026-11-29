@@ -16,7 +16,7 @@ export const flight = {
 
 /** Home §1.3 — written by scenes/areas.ts, read by acts/wipe.ts */
 export const areas = {
-  progress: 0,                               // 0 = intro (page colour) · 1…4 = the four photos; fractions = mid-transition
+  progress: 0,                               // 0 = intro (page colour) · 1…n = the photos (one per main service); fractions = mid-transition
   hold: 0,                                   // 0…1 across the whole section (slow push-in)
 };
 
@@ -150,4 +150,26 @@ export const sky = {
   onHover: null as ((i: number) => void) | null,   // act → scene: the star under the pointer changed
   compact: false,                            // portrait screens: the four constellations stand in a column
   poster: '' as '' | 'scatter' | 'all' | (typeof SKY_AREAS)[number],   // dev only (?sky=…): stills for the css tier
+};
+
+/**
+ * Certified Translation & Interpreting — "The Living Word". Written by scenes/translation-hero.ts and
+ * translation-call.ts, read by acts/words.ts (two acts of the same kind: the hero's and the call's host).
+ * Positions are CSS pixels inside the act's host. The words are the baked clouds of scripts/build-word-clouds.mjs.
+ */
+export interface WordsState {
+  box: { x: number; y: number; w: number; h: number };   // where the word stands (its DOM box)
+  flow: number;                              // hero: scroll progress through the words (0…1 = WORDS_SCROLL words)
+  scatter: number;                           // 0 = formed · 1 = dispersed (hero leaving · the call before it settles)
+  pointer: { x: number; y: number; on: boolean };         // mouse over the section (the "voice")
+  tap: { x: number; y: number; n: number };  // a touch: `n` counts taps (the act starts a ripple when it changes)
+}
+const wordsState = (): WordsState => ({
+  box: { x: 0, y: 0, w: 1, h: 1 }, flow: 0, scatter: 0, pointer: { x: 0, y: 0, on: false }, tap: { x: 0, y: 0, n: 0 },
+});
+export const WORDS_SCROLL = 4;               // words the hero's scroll moves through (the idle cycle adds its own)
+export const words = {
+  hero: wordsState(),
+  call: wordsState(),
+  poster: -1,                                // dev only (?words=<index>): one word, formed and still, on black — for the stills
 };

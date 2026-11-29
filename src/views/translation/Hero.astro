@@ -1,0 +1,139 @@
+---
+/**
+ * Translation page · 1 Hero — "The Living Word". Scene: motion/scenes/translation-hero.ts · act `words` (stage).
+ * One greeting floats as thousands of glowing particles in `.thero__word` (the box the act frames) and re-forms in
+ * other scripts, by itself and with the scroll; the pointer is a voice. The H1 (the plain name), the slogan, the lead
+ * and the buttons are painted at once and never hidden (LCP): the entrance only moves them.
+ * A 230lvh section with a sticky screen (no pin): scrolling carries the word through four more scripts while the text
+ * steps aside and the word takes the middle of the screen; at the end it disperses like ink.
+ * css tier / no JS: our own renders of the particle word, as masks over a token gradient (no LCP image): «مرحبًا»
+ * first, then (css tier) a slow crossfade through four scripts.
+ */
+import { localizePath, useTranslations, type Lang } from '../../i18n';
+import { HERO, NAME, SLOGAN } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const contact = `${localizePath('/contact/', lang)}?service=translation`;
+// stills of the baked words (index in acts/words.ts WORD_ORDER): مرحبًا · Welcome · 欢迎 · स्वागत है
+const stills = [0, 1, 3, 5];
+---
+<section class="thero" data-scene="translation-hero" data-waypoint aria-labelledby="thero-title">
+  <div class="thero__sticky">
+    <div class="thero__stage stage-host" aria-hidden="true"></div>
+    <div class="thero__word" aria-hidden="true">
+      {stills.map((i, k) => <i class="thero__still" style={`--m: url(/media/words/word-${i}.webp); --k: ${k}`}></i>)}
+    </div>
+    <div class="thero__scrim" aria-hidden="true"></div>
+
+    <div class="thero__content container">
+      <div class="thero__text">
+        <nav class="thero__crumb" aria-label={t.nav.services}>
+          <a href={localizePath('/services/', lang)}>{t.nav.services}</a>
+          <svg class="icon-dir" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span aria-current="page">{NAME[lang]}</span>
+        </nav>
+        <h1 class="thero__title" id="thero-title">{NAME[lang]}</h1>
+        <p class="thero__slogan">{SLOGAN[lang]}</p>
+        <p class="thero__lead">{HERO.lead[lang]}</p>
+        <div class="thero__actions">
+          <a class="btn btn--accent" href={contact} data-magnetic>{HERO.request[lang]}</a>
+          <a class="btn btn--ghost" href={contact}>{HERO.book[lang]}</a>
+        </div>
+      </div>
+    </div>
+    <a class="thero__cue" href="#crafts" aria-label={t.a11y.services}><span aria-hidden="true"></span></a>
+  </div>
+</section>
+
+<style>
+  .thero { position: relative; }
+  .thero__sticky {
+    position: relative; overflow: clip; min-height: 100vh; min-height: 100svh;
+    display: grid; align-items: center;
+    /* the DOM version of the act's backdrop: night ink and a soft light behind the word */
+    background:
+      radial-gradient(ellipse 42% 38% at var(--glow-x, 72%) 46%, color-mix(in srgb, var(--color-area-translation) 9%, transparent), transparent 72%),
+      var(--color-bg);
+  }
+  :global([dir='rtl']) .thero__sticky { --glow-x: 28%; }
+  :global(.js) .thero { height: 230vh; height: 230lvh; }
+  :global(.js) .thero__sticky { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+  .thero__stage { z-index: 0; }
+
+  /* where the word stands (the act frames it here; the stills fill it). Wide: the side opposite the text. */
+  .thero__word {
+    position: absolute; z-index: 1; pointer-events: none;
+    inset-block-start: 22%; inset-inline-end: 3%; width: 50%; height: 46%;
+  }
+  .thero__still {
+    position: absolute; inset: 0; opacity: 0;
+    background: linear-gradient(105deg, color-mix(in srgb, var(--color-accent) 70%, var(--color-ink)) 0%, var(--color-ink) 42%, color-mix(in srgb, var(--color-focus) 55%, var(--color-ink)) 70%, var(--color-area-translation) 100%);
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-size: contain; mask-size: contain;
+    transition: opacity 1.2s var(--ease-out);
+  }
+  .thero__still:first-child { opacity: 1; -webkit-mask-image: var(--m); mask-image: var(--m); }
+  /* css tier: the greeting changes script slowly (the same four words the canvas would fly through) */
+  :global(html[data-tier='css']) .thero__still {
+    -webkit-mask-image: var(--m); mask-image: var(--m);
+    animation: thero-still 16s linear infinite; animation-delay: calc(var(--k) * 4s);
+  }
+  /* one word at a time: in, rest, out — the next one starts only when this one is gone */
+  @keyframes thero-still { 0% { opacity: 0; } 5%, 20% { opacity: 1; } 25%, 100% { opacity: 0; } }
+  .thero__stage:global(.is-drawing) ~ .thero__word .thero__still { opacity: 0; animation: none; transition-duration: 0.9s; }
+
+  /* text on the reading side, over a soft pool of night */
+  .thero__scrim {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 82%, transparent) 0%, color-mix(in srgb, var(--color-bg) 46%, transparent) 46%, transparent 64%);
+  }
+  :global([dir='rtl']) .thero__scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 82%, transparent) 0%, color-mix(in srgb, var(--color-bg) 46%, transparent) 46%, transparent 64%); }
+  .thero__content { position: relative; z-index: 3; padding-block: calc(76px + var(--space-6)) var(--space-8); }
+  .thero__text { max-width: 40rem; }
+  .thero__crumb { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: color-mix(in srgb, var(--color-ink) 80%, transparent); }
+  .thero__crumb a { text-decoration: none; }
+  .thero__crumb a:hover { color: var(--color-link); }
+  .thero__title {
+    margin-block-start: var(--space-5);
+    font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.4; color: var(--color-link);
+  }
+  .thero__slogan {
+    margin-block-start: var(--space-3);
+    font-family: var(--font-display); font-weight: var(--weight-bold);
+    font-size: clamp(2.4rem, 1.2rem + 4vw, 5rem); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance;
+  }
+  :global([dir='rtl']) .thero__slogan { letter-spacing: 0; line-height: 1.38; }
+  .thero__lead { margin-block-start: var(--space-5); max-width: 54ch; font-size: var(--text-base); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+  .thero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-6); }
+
+  .thero__cue { position: absolute; z-index: 3; inset-block-end: var(--space-5); inset-inline-start: 50%; translate: -50% 0; width: 44px; height: 56px; display: grid; justify-items: center; }
+  :global([dir='rtl']) .thero__cue { translate: 50% 0; }
+  .thero__cue span { position: relative; width: 1px; height: 100%; overflow: hidden; background: color-mix(in srgb, var(--color-ink) 18%, transparent); }
+  .thero__cue span::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent, var(--color-accent), transparent); animation: thero-cue 2.4s var(--ease-in-out) infinite; }
+  @keyframes thero-cue { from { translate: 0 -100%; } to { translate: 0 100%; } }
+  :global(html:not(.js)) .thero__cue { display: none; }
+
+  /* portrait / small screens: the word on top, the text under it */
+  @media (max-width: 1023px), (orientation: portrait) {
+    .thero__sticky { align-items: end; --glow-x: 50%; }
+    :global([dir='rtl']) .thero__sticky { --glow-x: 50%; }
+    .thero__word { inset-block-start: calc(76px + 2vh); inset-inline: 6%; width: auto; height: 27%; }
+    .thero__scrim, :global([dir='rtl']) .thero__scrim {
+      background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 90%, transparent) 0%, color-mix(in srgb, var(--color-bg) 60%, transparent) 55%, transparent 72%);
+    }
+    .thero__content { padding-block: 0 calc(100lvh - 100svh + var(--space-7)); }
+    .thero__title { margin-block-start: var(--space-3); font-size: var(--text-lg); }
+    .thero__slogan { font-size: clamp(2rem, 1rem + 5vw, 3.4rem); }
+    .thero__lead { margin-block-start: var(--space-4); }
+    .thero__actions { margin-block-start: var(--space-5); }
+    .thero__cue { display: none; }
+  }
+  @media (max-width: 639px) {
+    .thero__lead { font-size: var(--text-sm); line-height: 1.8; }
+    .thero__actions .btn { flex: 1 1 auto; }
+  }
+  :global(html:not(.js)) .thero__content { padding-block-end: var(--space-7); }
+</style>

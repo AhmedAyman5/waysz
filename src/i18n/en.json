@@ -20,7 +20,8 @@
       "legal": "Legal consultations and case follow-up",
       "travel": "Immigration, residency, study abroad and visas",
       "events": "Complete international conferences and exhibitions",
-      "software": "Website design and development, and custom systems"
+      "software": "Website design and development, and custom systems",
+      "translation": "Certified translation of documents, and interpreting for conferences and meetings"
     },
     "about": "About us",
     "contact": "Contact",
@@ -44,7 +45,8 @@
     "legal": "Legal Services",
     "travel": "Immigration, Study & Visas",
     "events": "International Exhibitions & Conferences",
-    "software": "Software & Technology"
+    "software": "Software & Technology",
+    "translation": "Certified Translation & Interpreting"
   },
   "service": {
     "audience": "Who it's for",
@@ -113,6 +115,10 @@
     "events": {
       "title": "International Exhibitions & Conferences | WaysZ",
       "description": "We organize complete international exhibitions and conferences, from the idea and the planning to opening day and beyond: the venue, the setup, the delegations, registration and simultaneous interpretation."
+    },
+    "translation": {
+      "title": "Certified Translation & Interpreting | WaysZ",
+      "description": "Certified translation of official, legal and commercial documents, and interpreting for conferences and meetings — from and into Arabic, English and all languages."
     }
   },
   "explore": {

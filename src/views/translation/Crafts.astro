@@ -1,0 +1,74 @@
+---
+/**
+ * Translation page · 2 «حرفتان.. ومعيار واحد». Scene: motion/scenes/translation-crafts.ts.
+ * Two crafts side by side — the written word (a nib draws a line of ink) and the spoken word (a voice in waves) — and
+ * between them ONE line with one seal: the same standard. Once in view: the heading rises by words, the two crafts
+ * arrive from their own sides, the line draws from each toward the seal in the middle, the seal sets.
+ * Without JS: the two crafts, the line drawn.
+ */
+import type { Lang } from '../../i18n';
+import { CRAFTS } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const icons: Record<string, string> = {
+  // a nib writing a line
+  certified: '<path class="nib" d="M30 6 42 18 24 36l-9 3 3-9L30 6Z"/><path class="nib" d="m27 9 12 12M18 30l6 6"/><path class="ink" d="M4 44c6-3 10 2 15-1s9-2 14-1"/>',
+  // a voice: a mouth of sound and the waves it sends
+  interpreting: '<path d="M10 18v12M16 13v22M22 19v10"/><path class="wave" d="M30 16c3 2 3 14 0 16"/><path class="wave" d="M35 11c5 4 5 22 0 26"/><path class="wave" d="M40 6c7 6 7 30 0 36"/>',
+};
+---
+<section class="tcraft" id="crafts" data-scene="translation-crafts" data-waypoint aria-labelledby="tcraft-title">
+  <div class="container">
+    <h2 class="tcraft__title t-h2" id="tcraft-title">{CRAFTS.title[lang]}</h2>
+    <div class="tcraft__pair">
+      {CRAFTS.items.map((c, i) => (
+        <article class:list={['craft', `craft--${c.key}`]} data-side={i === 0 ? 'start' : 'end'}>
+          <svg class="craft__icon" viewBox="0 0 48 48" width="72" height="72" aria-hidden="true" set:html={icons[c.key]} />
+          <h3 class="craft__name">{c.name[lang]}</h3>
+          <p class="craft__text">{c.text[lang]}</p>
+        </article>
+      ))}
+      <div class="tcraft__bond" aria-hidden="true">
+        <svg class="tcraft__line" viewBox="0 0 100 2" preserveAspectRatio="none"><path class="tcraft__half" d="M0 1H50"/><path class="tcraft__half tcraft__half--end" d="M100 1H50"/></svg>
+        <span class="tcraft__seal"><svg viewBox="0 0 48 48" width="56" height="56"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="15" stroke-dasharray="2 3"/><path d="m16.5 24.5 5 5 10-11"/></svg></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tcraft { position: relative; padding-block: var(--section-y); background: var(--color-bg); }
+  .tcraft__title { max-width: 18ch; }
+  .tcraft__pair {
+    position: relative; margin-block-start: var(--space-8);
+    display: grid; grid-template-columns: 1fr 1fr; gap: clamp(var(--space-6), 9vw, 10rem);
+  }
+  .craft { position: relative; z-index: 1; padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-bg-alt); border: 1px solid var(--color-border); }
+  .craft__icon { width: 64px; height: auto; overflow: visible; fill: none; stroke: var(--color-area-translation); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .craft--certified .craft__icon { stroke: var(--color-accent); }
+  .craft__name { margin-block: var(--space-5) var(--space-3); font-size: var(--text-2xl); font-weight: var(--weight-bold); line-height: 1.3; }
+  .craft__text { font-size: var(--text-base); line-height: 1.9; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+  /* alive while on screen: the ink keeps flowing, the waves keep travelling */
+  .tcraft:global(.is-live) .craft--interpreting .wave { animation: tcraft-wave 2.4s var(--ease-in-out) infinite; }
+  .tcraft:global(.is-live) .craft--interpreting .wave:nth-of-type(2) { animation-delay: 0.25s; }
+  .tcraft:global(.is-live) .craft--interpreting .wave:nth-of-type(3) { animation-delay: 0.5s; }
+  @keyframes tcraft-wave { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+  .tcraft__bond { position: absolute; inset-inline: 25%; inset-block-start: 50%; height: 0; display: grid; place-items: center; }
+  .tcraft__line { position: absolute; inset-inline: 0; top: -1px; width: 100%; height: 2px; overflow: visible; fill: none; stroke: var(--color-accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  :global([dir='rtl']) .tcraft__line { scale: -1 1; }
+  .tcraft__seal {
+    position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+    background: var(--color-bg); color: var(--color-accent);
+  }
+  .tcraft__seal svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media (max-width: 1023px) {
+    .tcraft__pair { grid-template-columns: 1fr; gap: var(--space-8); }
+    .tcraft__bond { inset-inline: auto; inset-inline-start: 50%; inset-block: 0; width: 0; height: auto; }
+    .tcraft__line { display: none; }
+    .tcraft__bond::before { content: ''; position: absolute; inset-block: 10%; width: 2px; background: color-mix(in srgb, var(--color-accent) 50%, transparent); }
+    :global([dir='rtl']) .tcraft__bond { translate: 0 0; }
+  }
+</style>

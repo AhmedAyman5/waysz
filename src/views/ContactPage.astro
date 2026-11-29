@@ -6,7 +6,7 @@
  * Layout: wide screens → the form and the contact column side by side; phones → the form first.
  * Form: src/lib/forms.ts → public/contact.php (simulated on localhost / *.vercel.app). Scene: contact-form
  * (a small paper plane takes off once on success; the status appears calmly — no shake).
- * Query: ?service=legal|travel|events|software|hotels pre-selects the service; ?destination=<ISO> (from the
+ * Query: ?service=legal|travel|events|software|translation|hotels pre-selects the service; ?destination=<ISO> (from the
  * Immigration globe) pre-selects Immigration and starts the message with the country (src/lib/countries.ts).
  * Address / phone / WhatsApp / hours show «قريبًا» until src/lib/site.ts has them; quick-call buttons (§5.6)
  * render only when the numbers exist.
@@ -37,7 +37,7 @@ const copy = {
     },
     services: [
       ['legal', 'الخدمات القانونية'], ['travel', 'الهجرة والدراسة والتأشيرات'], ['events', 'المعارض والمؤتمرات الدولية'],
-      ['software', 'البرمجيات والتقنية'], ['hotels', 'إدارة وتشغيل الفنادق'], ['other', 'أخرى'],
+      ['software', 'البرمجيات والتقنية'], ['translation', 'الترجمة المعتمدة والفورية'], ['hotels', 'إدارة وتشغيل الفنادق'], ['other', 'أخرى'],
     ],
     methods: [['call', 'مكالمة هاتفية'], ['whatsapp', 'واتساب'], ['email', 'بريد إلكتروني']],
     emailTitle: 'راسلنا مباشرة',
@@ -67,7 +67,7 @@ const copy = {
     },
     services: [
       ['legal', 'Legal Services'], ['travel', 'Immigration, Study & Visas'], ['events', 'International Exhibitions & Conferences'],
-      ['software', 'Software & Technology'], ['hotels', 'Hotel Management & Operation'], ['other', 'Other'],
+      ['software', 'Software & Technology'], ['translation', 'Certified Translation & Interpreting'], ['hotels', 'Hotel Management & Operation'], ['other', 'Other'],
     ],
     methods: [['call', 'Phone call'], ['whatsapp', 'WhatsApp'], ['email', 'Email']],
     emailTitle: 'Email us directly',

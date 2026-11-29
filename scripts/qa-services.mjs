@@ -95,7 +95,7 @@ for (const run of runs) {
       await shot(`t-${area}-b`);
       const state = await page.evaluate(() => ({
         url: location.search,
-        shown: [...document.querySelectorAll('.area')].filter((a) => !a.hidden).map((a) => a.dataset.area).join(','),
+        shown: [...document.querySelectorAll('.area[data-area]')].filter((a) => !a.hidden).map((a) => a.dataset.area).join(','),
         selected: document.querySelector('.tab[aria-selected="true"]')?.dataset.area,
       }));
       const want = area === 'all' ? 'legal,travel,events,software' : area;
@@ -122,7 +122,7 @@ for (const run of runs) {
     await page.goto(`${base}${run.path}${run.path.includes('?') ? '&' : '?'}area=events`, { waitUntil: 'load' });
     await page.waitForTimeout(2200);
     await shot('q-area-events');
-    const q = await page.evaluate(() => [...document.querySelectorAll('.area')].filter((a) => !a.hidden).map((a) => a.dataset.area).join(','));
+    const q = await page.evaluate(() => [...document.querySelectorAll('.area[data-area]')].filter((a) => !a.hidden).map((a) => a.dataset.area).join(','));
     if (q !== 'events') problems.push(`${run.name}: ?area=events → ${q}`);
   }
   await context.close();

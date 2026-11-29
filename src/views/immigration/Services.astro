@@ -4,7 +4,8 @@
  * Each service is a sheet of the visitor's file: wide screens hold the screen (CSS sticky, not a pin) and
  * scrolling slides the sheets past, each one settling upright as it reaches the middle while its icon draws
  * itself. Small screens / no JS: a plain list of the same sheets.
- * A sheet links to /services/<slug>/ ONLY when that service file exists (src/content/services); the visa
+ * A sheet links to /services/<slug>/ ONLY when that page exists (a service file in src/content/services, or a
+ * static page of its own: `page`, e.g. certified-translation); the visa
  * sheet goes to WaysZ Visa; every other button goes to the consultation call at the end of the page.
  */
 import { getCollection } from 'astro:content';
@@ -15,6 +16,7 @@ export interface ServiceItem {
   slug: string;                 // = file name in src/content/services when the service has a detail page
   icon: string;
   external?: boolean;           // the visa sheet → site.visaSite
+  page?: boolean;               // a static page of its own at /services/<slug>/ (src/data/services.ts `route`)
   name: string;
   text: string;
 }
@@ -37,7 +39,7 @@ const icons: Record<string, string> = {
 };
 const button = (s: ServiceItem) =>
   s.external ? { href: site.visaSite, label: t.cta.visitVisa, rel: 'noopener' }
-  : existing.has(s.slug) ? { href: localizePath(`/services/${s.slug}/`, lang), label: t.cta.details }
+  : existing.has(s.slug) || s.page ? { href: localizePath(`/services/${s.slug}/`, lang), label: t.cta.details }
   : { href: '#consult', label: t.cta.consult };
 ---
 <section class="dossier theme-dark" id="services" data-scene="dossier" data-waypoint aria-labelledby="dossier-title">

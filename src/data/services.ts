@@ -9,6 +9,9 @@
  */
 import { getCollection } from 'astro:content';
 import type { Lang } from '../i18n';
+import ar from '../i18n/ar.json';
+import en from '../i18n/en.json';
+import { EMBLEM } from '../views/services/emblems';
 
 export type Area = 'legal' | 'travel' | 'events' | 'software';
 export const AREAS: Area[] = ['legal', 'travel', 'events', 'software'];
@@ -20,6 +23,29 @@ export const GROUP_PAGE: Record<Area, string> = {
   events: '/services/exhibitions-conferences/',
   software: '/services/software-technology/',
 };
+
+/**
+ * The MAIN services of WaysZ, as equals: the four areas + the services that stand on their own beside them
+ * (Certified Translation & Interpreting now; Hotel Management & Operation will be the sixth — add ONE entry here,
+ * its i18n name + line (`areas.<key>`, `nav.areaLine.<key>`), its emblem and its `--color-area-<key>` token).
+ * Read by the header's services panel and Home §1.3. AREAS (the four) still drives the Services page tabs and its sky.
+ */
+export type MainKey = Area | 'translation';
+export interface MainService {
+  key: MainKey;
+  href: string;                          // Arabic path: localizePath(href, lang)
+  name: Record<Lang, string>;
+  line: Record<Lang, string>;            // one line for the header panel
+  emblem: string;                        // line icon, 48 × 48, stroke only
+}
+const MAIN_PAGE: Record<MainKey, string> = { ...GROUP_PAGE, translation: '/services/certified-translation/' };
+export const MAIN_SERVICES: MainService[] = ([...AREAS, 'translation'] as MainKey[]).map((key) => ({
+  key,
+  href: MAIN_PAGE[key],
+  name: { ar: ar.areas[key], en: en.areas[key] },
+  line: { ar: ar.nav.areaLine[key], en: en.nav.areaLine[key] },
+  emblem: EMBLEM[key],
+}));
 
 /** the intro paragraph of each area, whole (brief §2.1–§2.4) — the Services page and the group-page heroes */
 export const AREA_INTRO: Record<Area, Record<Lang, string>> = {
@@ -48,6 +74,7 @@ interface Def {
   card?: Record<Lang, Card>;             // only for services without a detail file
   cardName?: Record<Lang, string>;       // the brief's card name, when the detail page uses a longer title
   external?: true;                       // the card goes to WaysZ Visa (site.visaSite)
+  route?: true;                          // a static page of its own at /services/<slug>/ (no detail file)
 }
 
 const card = (ar: [string, string], en: [string, string]): Record<Lang, Card> => ({
@@ -76,9 +103,10 @@ const SERVICES: Def[] = [
   { slug: 'visa-services', area: 'travel', external: true, card: card(
     ['خدمات التأشيرات', 'استشارات متخصصة لتأشيرات الدراسة والأعمال والمؤتمرات والإقامة والزيارات العائلية، عبر منصتنا WaysZ Visa.'],
     ['Visa Services', 'Specialized consultations for study, business, conference, residency and family-visit visas, through our platform WaysZ Visa.']) },
-  { slug: 'certified-translation', area: 'travel', card: card(
-    ['الترجمة المعتمدة', 'ترجمة الوثائق الرسمية والشخصية والقانونية إلى جميع اللغات، عبر مكاتب ترجمة معتمدة لدى الجهات الرسمية والسفارات.'],
-    ['Certified Translation', 'Translation of official, personal and legal documents into all languages, through translation offices accredited by official bodies and embassies.']) },
+  // a main service with its own page (src/views/TranslationPage.astro); card text = docs/copy/translation.md (name + short line)
+  { slug: 'certified-translation', area: 'travel', route: true, card: card(
+    ['الترجمة المعتمدة والفورية', 'ترجمة معتمدة للوثائق الرسمية والقانونية والتجارية، وترجمة فورية للمؤتمرات والاجتماعات، من العربية والإنجليزية وإليهما وإلى جميع اللغات.'],
+    ['Certified Translation & Interpreting', 'Certified translation of official, legal and commercial documents, and interpreting for conferences and meetings — from and into Arabic, English and all languages.']) },
   { slug: 'embassy-consultations', area: 'travel', card: card(
     ['استشارات السفارات', 'إرشادك إلى متطلبات السفارات وإجراءاتها، ومراجعة ملفك قبل التقديم لتفادي الأخطاء الشائعة.'],
     ['Embassy Consultations', 'Guiding you through embassy requirements and procedures, and reviewing your file before you apply to avoid common mistakes.']) },
@@ -129,7 +157,7 @@ export interface ServiceCard {
   area: Area;
   name: string;
   text: string;
-  page: boolean;          // a detail page exists: /services/<slug>/
+  page: boolean;          // a page exists at /services/<slug>/ (a detail file, or a static page of its own)
   external: boolean;      // the card goes to WaysZ Visa
 }
 
@@ -143,7 +171,7 @@ export async function serviceCards(lang: Lang, area?: Area): Promise<ServiceCard
     return {
       slug: s.slug, area: s.area,
       name: s.cardName?.[lang] ?? text.name, text: text.summary,
-      page: !!file, external: !!s.external,
+      page: !!file || !!s.route, external: !!s.external,
     };
   });
 }

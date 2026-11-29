@@ -1,0 +1,53 @@
+---
+/**
+ * Translation page · 7 More services. Scene: translation-more.ts. Three services, each with a small drawn moment
+ * (our own inline SVG, played once on arrival and again on hover / focus): review — a reviewer's pen marks a line and
+ * ticks it · localization — a window whose letter turns from «A» into «أ» · subtitles — a screen whose caption lines
+ * write themselves. Without JS: the three, drawn.
+ */
+import type { Lang } from '../../i18n';
+import { MORE } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const art: Record<string, string> = {
+  review: '<rect x="8" y="10" width="64" height="44" rx="5" class="frame"/><path class="bar" d="M18 24h40"/><path class="bar" d="M18 33h26"/><path class="bar" d="M18 42h34"/><path class="pen" d="M46 31c2 3 6 3 8 0"/><path class="tick" d="m58 40 4 4 8-9"/>',
+  localize: '<rect x="8" y="10" width="64" height="44" rx="5" class="frame"/><path class="frame" d="M8 19h64"/><circle cx="14" cy="14.5" r="1.4" class="dot"/><circle cx="19" cy="14.5" r="1.4" class="dot"/><text x="40" y="45" class="glyph glyph--a" text-anchor="middle">A</text><text x="40" y="45" class="glyph glyph--b" text-anchor="middle" lang="ar">أ</text>',
+  subtitle: '<rect x="8" y="10" width="64" height="44" rx="5" class="frame"/><path class="play" d="m35 22 12 7-12 7Z"/><path class="cap" d="M20 44h40"/><path class="cap" d="M27 49h26"/>',
+};
+---
+<section class="tmore" id="more" data-scene="translation-more" aria-labelledby="tmore-title">
+  <div class="container">
+    <h2 class="tmore__title" id="tmore-title">{MORE.title[lang]}</h2>
+    <ul class="tmore__list" role="list">
+      {MORE.items.map((m) => (
+        <li class="more" data-art={m.key}>
+          <svg class="more__art" viewBox="0 0 80 64" width="160" height="128" aria-hidden="true" set:html={art[m.key]} />
+          <h3 class="more__name">{m.name[lang]}</h3>
+          <p class="more__text">{m.text[lang]}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tmore { position: relative; padding-block: calc(var(--section-y) * 0.8) var(--section-y); background: var(--color-bg); }
+  .tmore__title { font-size: var(--text-2xl); font-weight: var(--weight-bold); }
+  .tmore__list { margin-block-start: var(--space-7); display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .more { display: grid; align-content: start; gap: var(--space-3); padding-block-start: var(--space-5); border-block-start: 1px solid var(--color-border); }
+  .more__art { width: 120px; height: auto; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .more__art :global(.frame) { stroke: color-mix(in srgb, var(--color-ink) 40%, transparent); stroke-width: 1.4; }
+  .more__art :global(.dot) { fill: color-mix(in srgb, var(--color-ink) 40%, transparent); }
+  .more__art :global(.bar) { stroke: color-mix(in srgb, var(--color-ink) 70%, transparent); stroke-width: 2.4; }
+  .more__art :global(.pen) { stroke: var(--color-error); stroke-width: 2; }
+  .more__art :global(.tick) { stroke: var(--color-accent); stroke-width: 2.6; }
+  .more__art :global(.glyph) { fill: var(--color-area-translation); font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 26px; }
+  .more__art :global(.glyph--b) { opacity: 0; }
+  :global(html:not(.js)) .more__art :global(.glyph--a) { opacity: 0; }
+  :global(html:not(.js)) .more__art :global(.glyph--b) { opacity: 1; }
+  .more__art :global(.play) { fill: var(--color-accent); stroke: none; }
+  .more__art :global(.cap) { stroke: var(--color-ink); stroke-width: 3; }
+  .more__name { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; }
+  .more__text { font-size: var(--text-base); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+</style>

@@ -25,6 +25,7 @@ const pages = [
   ['legal', 'services/legal-services/'],
   ['events', 'services/exhibitions-conferences/'],
   ['services', 'services/'],
+  ['translation', 'services/certified-translation/'],
   ['about', 'about/', { canvas: false }],     // no WebGL on these two pages (editorial / calm by design)
   ['contact', 'contact/', { canvas: false, scroll: false }],   // calm: no scroll scene, only the form's success moment
 ];

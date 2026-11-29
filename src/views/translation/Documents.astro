@@ -1,0 +1,166 @@
+---
+/**
+ * Translation page · 3 «وثائق نعرف قيمتها» — "The document that translates itself". Scene: translation-docs.ts.
+ * Each of the three groups (official · commercial · legal) has a sheet of paper (a crisp 2.5D layered sheet, a light
+ * island, decorative: aria-hidden) with an Arabic layout. A thin scan light passes over it with the scroll; behind the
+ * light every row becomes its English translation — the Arabic leaves by whole words, the English arrives with a
+ * scramble (Latin only) — names and numbers are highlighted as checked, then an embossed «معتمد» / "Certified" seal
+ * presses down with a soft ink ring and a tiny shake.
+ * Wide screens: one sticky screen (CSS sticky, not a pin), the groups take turns (opacity), sheets pile up and leave.
+ * Small screens: the groups in a column, each sheet scanned while it crosses the screen. No JS: the list + the sheets,
+ * Arabic side up (the content is the text beside each sheet, never the sheet).
+ * The sheets are OUR samples (fictional names, no real record) — views/translation/copy.ts SHEETS.
+ */
+import type { Lang } from '../../i18n';
+import { DOCS, SEAL, SHEETS } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+/** a row → its units: whole words, or a {marked} name / number kept as one unit */
+const units = (row: string) =>
+  row.split(/(\{[^}]+\})/).filter(Boolean).flatMap((part) =>
+    part.startsWith('{') ? [{ text: part.slice(1, -1), mark: true }] : part.split(/\s+/).filter(Boolean).map((text) => ({ text, mark: false })));
+const icons: Record<string, string> = {
+  official: '<path d="M12 4h18l8 8v32H12Z"/><path d="M30 4v8h8"/><circle cx="25" cy="22" r="5"/><path d="M17 34h16M19 39h12"/>',
+  commercial: '<path d="M10 4h28v40l-5-3-5 3-4-3-4 3-5-3-5 3Z"/><path d="M16 14h16M16 21h16M16 28h9"/><path d="M28 34h4"/>',
+  legal: '<path d="M10 6h20l8 8v30H10Z"/><path d="M30 6v8h8"/><path d="M15 20h18M15 26h18M15 32h10"/><path d="M27 41c2-3 4-3 5 0s3 3 5 0"/>',
+};
+---
+<section class="tdocs" id="documents" data-scene="translation-docs" data-waypoint aria-labelledby="tdocs-title" style={`--n: ${DOCS.groups.length}`}>
+  <div class="tdocs__view">
+    <header class="tdocs__head container">
+      <h2 class="t-h2 tdocs__title" id="tdocs-title">{DOCS.title[lang]}</h2>
+      <p class="t-lead tdocs__intro">{DOCS.intro[lang]}</p>
+    </header>
+    <div class="tdocs__stack container">
+      {DOCS.groups.map((g) => {
+        const sheet = SHEETS[g.key as keyof typeof SHEETS];
+        return (
+          <article class="dgroup" data-group={g.key}>
+            <div class="dgroup__text">
+              <svg class="dgroup__icon" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" set:html={icons[g.key]} />
+              <h3 class="dgroup__name">{g.name[lang]}</h3>
+              <p class="dgroup__list">{g.text[lang]}</p>
+            </div>
+            <div class="dgroup__desk" aria-hidden="true">
+              <div class="sheet theme-light">
+                <div class="sheet__paper" dir="ltr">
+                  <div class="sheet__band"></div>
+                  <p class="sheet__head row">
+                    <span class="row__ar" lang="ar" dir="rtl"><span class="aw">{sheet.head[0]}</span></span>
+                    <span class="row__en" lang="en"><span class="ew">{sheet.head[1]}</span></span>
+                  </p>
+                  <ul class="sheet__rows" role="list">
+                    {sheet.rows.map(([ar, en]) => (
+                      <li class="row">
+                        <span class="row__ar" lang="ar" dir="rtl">{units(ar).map((u) => u.mark ? <mark class="aw">{u.text}</mark> : <span class="aw">{u.text}</span>)}</span>
+                        <span class="row__en" lang="en">{units(en).map((u) => u.mark ? <mark class="ew">{u.text}</mark> : <span class="ew">{u.text}</span>)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="sheet__sign"><i></i><i></i></div>
+                  <div class="sheet__scan"></div>
+                  <div class="seal">
+                    <span class="seal__ink"></span>
+                    <svg class="seal__mark" viewBox="0 0 120 120" width="120" height="120">
+                      <circle cx="60" cy="60" r="54" />
+                      <circle cx="60" cy="60" r="46" stroke-dasharray="1.5 4" />
+                      <path d="M38 76h44" />
+                      <text x="60" y="64" text-anchor="middle" lang={lang} direction={lang === 'ar' ? 'rtl' : 'ltr'}>{SEAL[lang]}</text>
+                      <path d="m52 88 5 5 11-11" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+    <div class="tdocs__ticks container" aria-hidden="true">{DOCS.groups.map(() => <span></span>)}</div>
+  </div>
+</section>
+
+<style>
+  .tdocs { position: relative; background: var(--color-bg-alt); padding-block: var(--section-y); }
+  .tdocs__head { display: grid; gap: var(--space-4); }
+  .tdocs__stack { display: grid; gap: var(--space-9); margin-block-start: var(--space-8); }
+  .dgroup { display: grid; gap: var(--space-6); align-items: center; }
+  .dgroup__text { max-width: 34rem; }
+  .dgroup__icon { width: 44px; height: auto; fill: none; stroke: var(--color-area-translation); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .dgroup__name { margin-block: var(--space-4) var(--space-3); font-size: var(--text-2xl); font-weight: var(--weight-bold); line-height: 1.3; }
+  .dgroup__list { font-size: var(--text-base); line-height: 1.95; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+  .tdocs__ticks { display: none; }
+
+  /* ---------- the sheet (decorative) ---------- */
+  .dgroup__desk { display: grid; place-items: center; perspective: 1400px; }
+  .sheet { width: min(100%, 27rem); filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.35)); }
+  .sheet__paper {
+    position: relative; overflow: hidden; aspect-ratio: 0.78;
+    padding: 12% 10% 10%; border-radius: 6px;
+    background:
+      radial-gradient(ellipse 80% 60% at 30% 0%, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent 70%),
+      var(--color-surface);
+    color: var(--color-ink);
+    font-size: clamp(0.72rem, 0.6rem + 0.45vw, 0.95rem);
+    display: grid; grid-template-rows: auto auto 1fr; gap: 1.4em;
+  }
+  .sheet__band { position: absolute; inset: 0 0 auto; height: 0.6em; background: color-mix(in srgb, var(--color-area-translation) 55%, var(--color-ink)); opacity: 0.85; }
+  .row { display: grid; min-height: 1.9em; align-items: center; }
+  .row > span { grid-area: 1 / 1; display: flex; flex-wrap: wrap; gap: 0.32em; }
+  .row__ar { justify-self: end; justify-content: flex-end; text-align: right; }
+  .row__en { justify-self: start; text-align: left; opacity: 0; }
+  .sheet__head { justify-items: center; text-align: center; }
+  .sheet__head > span { justify-self: center; }
+  .sheet__head .aw, .sheet__head .ew { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 2.1em; letter-spacing: 0.01em; }
+  .sheet__rows { display: grid; align-content: start; gap: 0.95em; padding-block-start: 0.6em; border-block-start: 1px solid var(--color-border); }
+  .sheet__rows .row { border-block-end: 1px dashed color-mix(in srgb, var(--color-ink) 14%, transparent); padding-block-end: 0.5em; }
+  .aw, .ew { display: inline-block; white-space: nowrap; }
+  .row mark { position: relative; padding-inline: 0.2em; border-radius: 3px; background: none; color: inherit; font-weight: var(--weight-bold); transition: background-color 0.5s var(--ease-out); }
+  .row mark.is-checked { background: color-mix(in srgb, var(--color-accent) 26%, transparent); }
+  .row mark.is-checked::after {
+    content: ''; position: absolute; inset-block-start: -0.35em; inset-inline-end: -0.45em; width: 0.7em; height: 0.7em; border-radius: 50%;
+    background: var(--color-success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='m2.5 5.2 1.8 1.8 3.4-3.6' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+  }
+  .sheet__sign { align-self: end; display: flex; justify-content: space-between; }
+  .sheet__sign i { width: 34%; height: 1px; background: color-mix(in srgb, var(--color-ink) 30%, transparent); }
+  .sheet__scan {
+    position: absolute; inset-inline: -10%; top: 0; height: 18%; pointer-events: none; opacity: 0;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-focus) 16%, transparent) 70%, color-mix(in srgb, var(--color-focus) 70%, var(--color-surface)) 98%, transparent);
+    mix-blend-mode: multiply;
+  }
+  .seal { position: absolute; inset-block-end: 7%; inset-inline-start: 8%; width: 30%; aspect-ratio: 1; display: grid; place-items: center; }
+  .seal__mark { width: 100%; height: auto; rotate: -9deg; fill: none; stroke: color-mix(in srgb, var(--color-area-translation) 70%, var(--color-ink)); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0.88; }
+  .seal__mark text { fill: color-mix(in srgb, var(--color-area-translation) 70%, var(--color-ink)); stroke: none; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 22px; }
+  .seal__ink { position: absolute; inset: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--color-area-translation) 60%, transparent); opacity: 0; }
+  :global(.js) .tdocs .seal { opacity: 0; }
+
+  /* ---------- wide: one sticky screen, the groups take turns ---------- */
+  .tdocs:global(.is-scrub) {
+    --unit: 120vh; padding-block: 0;
+    height: calc(100vh + var(--n) * var(--unit)); height: calc(100lvh + var(--n) * var(--unit));
+  }
+  .tdocs:global(.is-scrub) .tdocs__view {
+    position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden;
+    display: grid; grid-template-rows: auto 1fr; padding-block: calc(76px + var(--space-5)) var(--space-6);
+  }
+  .tdocs:global(.is-scrub) .tdocs__title { font-size: clamp(2.2rem, 1.2rem + 2.6vw, 4rem); }
+  .tdocs:global(.is-scrub) .tdocs__intro { max-width: 52ch; font-size: var(--text-base); }
+  .tdocs:global(.is-scrub) .tdocs__stack { position: relative; margin: var(--space-5) auto 0; }
+  .tdocs:global(.is-scrub) .dgroup { position: absolute; inset: 0; grid-template-columns: 1fr minmax(0, 1.05fr); gap: var(--space-8); }
+  .tdocs:global(.is-scrub) .dgroup__text { opacity: 0; pointer-events: none; }
+  .tdocs:global(.is-scrub) .dgroup:global(.is-active) .dgroup__text { pointer-events: auto; }
+  .tdocs:global(.is-scrub) .dgroup__desk { height: 100%; }
+  .tdocs:global(.is-scrub) .sheet { width: auto; height: min(100%, 36rem); }
+  .tdocs:global(.is-scrub) .sheet__paper { height: 100%; }
+  .tdocs:global(.is-scrub) .tdocs__ticks {
+    position: absolute; inset-inline: 0; inset-block-end: var(--space-5); display: flex; gap: var(--space-2);
+  }
+  .tdocs__ticks span { width: 28px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 26%, transparent); transition: background-color var(--dur-base) var(--ease-out); }
+  .tdocs__ticks :global(span.is-on) { background: var(--color-accent); }
+
+  @media (min-width: 1024px) {
+    .dgroup { grid-template-columns: 1fr minmax(0, 1.05fr); gap: var(--space-8); }
+  }
+</style>

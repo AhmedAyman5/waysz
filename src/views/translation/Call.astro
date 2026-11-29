@@ -1,0 +1,47 @@
+---
+/**
+ * Translation page · 11 «كلماتك تستحق من يفهمها». Scene: translation-call.ts · act `words` (its own host).
+ * The particle word from the hero returns: scattered ink gathers, with the scroll, into one last glowing word above
+ * the buttons — the visitor's own greeting («مرحبًا» / "Welcome"). css tier / no JS: the still of that word.
+ */
+import { site } from '../../lib/site';
+import { localizePath, type Lang } from '../../i18n';
+import { CALL } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const word = lang === 'ar' ? 0 : 1;                        // acts/words.ts FINAL_WORD
+---
+<section class="tcall" id="consult" data-scene="translation-call" data-word={word} data-waypoint aria-labelledby="tcall-title">
+  <div class="tcall__stage stage-host" aria-hidden="true"></div>
+  <div class="tcall__in container">
+    <div class="tcall__word" aria-hidden="true"><i class="tcall__still" style={`--m: url(/media/words/word-${word}.webp)`}></i></div>
+    <h2 class="t-h2 tcall__title" id="tcall-title">{CALL.title[lang]}</h2>
+    <p class="t-lead tcall__text">{CALL.text[lang]}</p>
+    <div class="tcall__actions">
+      <a class="btn btn--accent" href={`${localizePath('/contact/', lang)}?service=translation`} data-magnetic>{CALL.request[lang]}</a>
+      <a class="btn btn--ghost" href={`mailto:${site.emails.info}`}>{CALL.email[lang]} <bdi class="tcall__mail">{site.emails.info}</bdi></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tcall {
+    position: relative; overflow: clip; padding-block: var(--space-9) var(--section-y);
+    background: radial-gradient(ellipse 50% 36% at 50% 30%, color-mix(in srgb, var(--color-area-translation) 9%, transparent), transparent 72%), var(--color-bg);
+  }
+  .tcall__stage { z-index: 0; }
+  .tcall__in { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: var(--space-5); }
+  .tcall__word { width: min(100%, 44rem); aspect-ratio: 2.6; }
+  .tcall__still {
+    display: block; width: 100%; height: 100%;
+    background: linear-gradient(105deg, color-mix(in srgb, var(--color-accent) 70%, var(--color-ink)) 0%, var(--color-ink) 42%, color-mix(in srgb, var(--color-focus) 55%, var(--color-ink)) 70%, var(--color-area-translation) 100%);
+    -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+    transition: opacity 0.9s var(--ease-out);
+  }
+  .tcall__stage:global(.is-drawing) ~ .tcall__in .tcall__still { opacity: 0; }
+  .tcall__text { max-width: 52ch; }
+  .tcall__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-block-start: var(--space-3); }
+  .tcall__mail { font-weight: var(--weight-regular); opacity: 0.8; }
+  @media (max-width: 639px) { .tcall__mail { display: none; } }
+</style>

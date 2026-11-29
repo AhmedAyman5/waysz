@@ -4,6 +4,8 @@
  *   style 1  liquid          a displaced, rippling front sweeps sideways
  *   style 2  light sweep     a diagonal band of warm light carries the next photo in
  *   style 3  iris            the next photo opens from the pointer side outward
+ *   style 4  ink             a drop of ink spreads through paper from the pen point: fibres stretch the front and
+ *                            a dark wet rim leads it (Certified Translation & Interpreting)
  * Display (sRGB) space: photo in → photo out. Defines: OCT (noise octaves).
  */
 export { vertex } from './flight.glsl';
@@ -70,13 +72,20 @@ void main() {
   if (uStyle < 0.5)      { field = mix(n, 1.0 - uv.y, 0.35) * 0.8 + n2 * 0.2; soft = 0.16; }
   else if (uStyle < 1.5) { field = x * 0.72 + n * 0.28;                       soft = 0.07; }
   else if (uStyle < 2.5) { field = (x + (1.0 - uv.y) * 0.6) / 1.6 * 0.88 + n * 0.12; soft = 0.1; }
-  else                   { field = length(cuv - vec2(uMouse.x * 0.25, -0.1)) / length(vec2(aspect, 1.0) * 0.62) * 0.8 + n * 0.2; soft = 0.08; }
+  else if (uStyle < 3.5) { field = length(cuv - vec2(uMouse.x * 0.25, -0.1)) / length(vec2(aspect, 1.0) * 0.62) * 0.8 + n * 0.2; soft = 0.08; }
+  else {
+    // paper fibres: noise stretched along the sheet, so the ink runs further along them than across
+    float fibre = noise(vec2(cuv.x * 46.0 + n * 6.0, cuv.y * 5.0 + n2 * 2.0));
+    vec2 d = (uv - vec2(0.47, 0.47)) * vec2(aspect, 1.0);
+    field = length(d * vec2(0.86, 1.18)) / length(vec2(aspect, 1.0) * 0.6) * 0.74 + n * 0.17 + fibre * 0.09;
+    soft = 0.045;
+  }
   float edge = uT * (1.0 + 2.0 * soft) - soft;
   float a = smoothstep(edge - soft, edge + soft, field);      // 1 = still the old plate
   float band = 1.0 - abs(a * 2.0 - 1.0);                      // peaks on the front
 
   // both plates are pushed around near the front (liquid / heat-haze), strongest in style 1
-  float amount = uStyle < 0.5 ? 0.05 : (uStyle < 1.5 ? 0.16 : 0.07);
+  float amount = uStyle < 0.5 ? 0.05 : (uStyle < 1.5 ? 0.16 : (uStyle > 3.5 ? 0.035 : 0.07));
   vec2 disp = (vec2(n, n2) - 0.5) * band * amount;
   float zoom = 1.06 + uHold * 0.05;
   vec3 from = plate(uFrom, uFromSize, uFocus.x, uv + disp * uT, zoom + uT * 0.07);
@@ -94,8 +103,13 @@ void main() {
   vec3 col = mix(to, from, a);
   // the front itself: lit cloud (style 0) or a warm light band
   float lit = band * band * sin(3.14159 * uT);
-  col = uStyle < 0.5 ? mix(col, mix(uCloudLit, uPage, 0.5), band * (1.0 - uT) * 0.85)
-                     : col + uAmber * lit * (uStyle < 2.5 && uStyle > 1.5 ? 0.55 : 0.28);
+  if (uStyle < 0.5) col = mix(col, mix(uCloudLit, uPage, 0.5), band * (1.0 - uT) * 0.85);
+  else if (uStyle > 3.5) {
+    // the wet rim of the ink: darker where it is still spreading, a faint sheen just inside it
+    float rim = pow(band, 1.6) * sin(3.14159 * uT);
+    col = mix(col, uNavy * 0.55, rim * 0.8) + uAmber * pow(band, 6.0) * sin(3.14159 * uT) * 0.1;
+  }
+  else col += uAmber * lit * (uStyle < 2.5 && uStyle > 1.5 ? 0.55 : 0.28);
 
   gl_FragColor = vec4(col, 1.0);
 }`;

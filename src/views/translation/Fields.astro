@@ -1,0 +1,71 @@
+---
+/**
+ * Translation page · 5 «لكل مجال لغته» — a dictionary index. Scene: translation-fields.ts.
+ * The nine fields are chips with a thumb-index tab (the field's initial — decorative, aria-hidden). When the section
+ * arrives the chips light up one after another like a finger running down a dictionary's edge. Hover / focus (or a
+ * tap) opens a chip's short sample term pair — our own harmless examples, e.g. "contract ↔ عقد" — which screen readers
+ * read with the field name. Without JS: the chips, the pairs show on hover / focus.
+ */
+import type { Lang } from '../../i18n';
+import { FIELDS } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+// the thumb-index letter: the first letter of the field's name (Arabic: after the article «ال»), shown alone
+const initial = (s: string) => (lang === 'ar' ? s.replace(/^ال/, '') : s).charAt(0);
+---
+<section class="tfields" id="fields" data-scene="translation-fields" data-waypoint aria-labelledby="tfields-title">
+  <div class="container tfields__in">
+    <div class="tfields__head">
+      <h2 class="t-h2" id="tfields-title">{FIELDS.title[lang]}</h2>
+      <p class="t-lead">{FIELDS.intro[lang]}</p>
+    </div>
+    <ul class="tfields__list" role="list">
+      {FIELDS.items.map((f, i) => (
+        <li class="chip" tabindex="0" style={`--i: ${i}`}>
+          <span class="chip__tab" aria-hidden="true">{initial(f.name[lang])}</span>
+          <span class="chip__name">{f.name[lang]}</span>
+          <span class="chip__pair"><bdi lang="en">{f.pair[0]}</bdi> <span aria-hidden="true">↔</span> <bdi lang="ar">{f.pair[1]}</bdi></span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tfields { position: relative; padding-block: var(--section-y); background: var(--color-bg-alt); }
+  .tfields__in { display: grid; gap: var(--space-8); }
+  .tfields__head { display: grid; gap: var(--space-4); max-width: 46rem; }
+  .tfields__list { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); }
+  .chip {
+    position: relative; display: inline-flex; align-items: center; gap: var(--space-3);
+    padding-block: var(--space-2); padding-inline: var(--space-2) var(--space-5);
+    border-radius: var(--radius-pill); border: 1px solid var(--color-border); background: var(--color-bg);
+    font-size: var(--text-lg); font-weight: var(--weight-bold); cursor: default; outline-offset: 4px;
+    transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out);
+  }
+  .chip__tab {
+    display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 50%; flex: none;
+    font-size: 0.78em; color: var(--color-ink-muted); background: var(--color-bg-alt);
+    transition: color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+  }
+  .chip:global(.is-lit), .chip:hover, .chip:focus-visible, .chip:focus-within {
+    border-color: color-mix(in srgb, var(--color-area-translation) 70%, transparent);
+    background: color-mix(in srgb, var(--color-area-translation) 12%, var(--color-bg));
+  }
+  .chip:global(.is-lit) .chip__tab, .chip:hover .chip__tab, .chip:focus-visible .chip__tab {
+    color: var(--color-on-accent); background: var(--color-area-translation);
+  }
+  .chip__pair {
+    position: absolute; inset-block-end: calc(100% + 10px); inset-inline-start: var(--space-4); z-index: 3;
+    padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); white-space: nowrap;
+    background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: var(--shadow-md);
+    font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--color-ink);
+    opacity: 0; translate: 0 6px; pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out), translate var(--dur-base) var(--ease-out);
+  }
+  .chip__pair bdi { font-weight: var(--weight-bold); }
+  .chip__pair > span { color: var(--color-accent); padding-inline: var(--space-1); }
+  .chip:hover .chip__pair, .chip:focus .chip__pair { opacity: 1; translate: 0 0; }
+  @media (max-width: 639px) { .chip { font-size: var(--text-base); } }
+</style>

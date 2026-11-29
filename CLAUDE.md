@@ -106,8 +106,8 @@ waysz/
 ├─ .claude/skills/waysz-media/    SKILL.md (sources, licenses, ffmpeg recipes, budgets, credits)
 ├─ docs/brief/                    the approved brief (PDF)
 ├─ docs/home-creative-treatment.md  Home concept + storyboard v2 (§1.1–1.8)
-├─ scripts/                       Playwright QA: qa-shots · qa-policy · qa-immigration · qa-software · qa-legal · qa-events · qa-services · qa-weight · qa-fps (+ qa-browser: shared launch)
-│                                 data/media builds: build-borders (globe borders) · render-globe-still · render-scales-still · render-gala-still · render-sky-still
+├─ scripts/                       Playwright QA: qa-shots · qa-policy · qa-immigration · qa-software · qa-legal · qa-events · qa-services · qa-translation · qa-weight · qa-fps (+ qa-browser: shared launch)
+│                                 data/media builds: build-borders (globe borders) · build-word-clouds (greeting point clouds) · render-globe-still · render-scales-still · render-gala-still · render-sky-still · render-words-still
 ├─ docs/media-credits.md          one row per media file we ship (source, author, license)
 ├─ media-inbox/                   RAW downloads before optimizing — gitignored, never shipped
 ├─ public/
@@ -116,6 +116,7 @@ waysz/
 │  ├─ media/lottie/               Lottie JSON files
 │  ├─ media/img/                  images loaded by JS only (e.g. cloud layers of the css tier)
 │  ├─ media/geo/                  country borders of the globe (TopoJSON, built by scripts/build-borders.mjs)
+│  ├─ media/words/                pre-baked greeting point clouds (scripts/build-word-clouds.mjs) + their css-tier stills
 │  └─ .htaccess · contact.php (the form → info@waysz.org) · favicon.svg · robots.txt
 └─ src/
    ├─ assets/media/               photos (optimized by Astro <Image>)
@@ -125,23 +126,25 @@ waysz/
    ├─ content/services/*.json     one file per service (AR + EN)
    ├─ content.config.ts           schema of a service
    ├─ data/countries.json         selectable countries of the globe (built with the borders)
-   ├─ data/services.ts            the 30 services' cards (order, card text of services without a detail file) + area intros — read by Services + group pages
+   ├─ data/services.ts            the services' cards (order, card text of services without a detail file) + area intros — read by Services + group pages;
+   │                              AREAS (the four) + MAIN_SERVICES (header panel, footer, Home §1.3) — see "Content model"
    ├─ i18n/                       ar.json · en.json (same keys) · index.ts helpers
    ├─ layouts/BaseLayout.astro    <html lang dir>, SEO, boot script, header/footer, cursor, motion init
    ├─ lib/                        forms.ts · site.ts (client data) · borders.ts (decodes the borders, country at a point) · countries.ts (destination names)
    ├─ motion/                     index.ts · config.ts · smooth-scroll.ts · globals/ · scenes/
    │  ├─ code-glyphs.ts           decorative code blocks: split into characters, measure where each one sits
-   │  └─ stage/                   3D layer: stage.ts (renderer + render scale) · tier.ts (WebGL or css) · bridge.ts · acts/ (flight · wipe · globe · explore · glyphs · justice · gala · sky) · shaders/
+   │  └─ stage/                   3D layer: stage.ts (renderer + render scale) · tier.ts (WebGL or css) · bridge.ts · acts/ (flight · wipe · globe · explore · glyphs · justice · gala · sky · words) · shaders/
    ├─ pages/                      THIN wrappers only (AR at /, EN under /en/)
    ├─ styles/                     tokens.css · base.css
-   └─ views/                      real page content (HomePage, ServicesPage, …, MotionLab)
+   └─ views/                      real page content (HomePage, ServicesPage, TranslationPage, …, MotionLab)
       ├─ home/                    one file per Home section: Areas · Why · How · Cta · Visa (markup + copy + styles)
       ├─ immigration/             sections of the Immigration group page: Hero · Journey · Services · Explore
       ├─ software/                sections of the Software group page: Hero · Services · Process · Missing (+ Code: a block of decorative code)
       ├─ legal/                   sections of the Legal group page: Hero · Services · Help · Why · How · Faq · Consult
       ├─ events/                  sections of the Exhibitions & Conferences group page: Hero · Services · Expo · Arrivals · Register · Interpret · Types · Roof · How · Faq · Consult
       ├─ services/                sections of the Services page: Hero · Directory (tabs + four areas + 30 cards) · Unite (+ emblems.ts)
-      └─ about/                   sections of the About page: Hero · Story · Vision · Values · Areas · Hotels · Leader · Moments · Visa · Call (+ copy.ts)
+      ├─ about/                   sections of the About page: Hero · Story · Vision · Values · Areas · Hotels · Leader · Moments · Visa · Call (+ copy.ts)
+      └─ translation/             sections of the Certified Translation & Interpreting page (a main service): Hero · Crafts · Documents · Voice · Fields · Languages · More · How · Why · Faq · Call (+ copy.ts, page.css)
 ```
 
 ## Pages & languages
@@ -163,7 +166,17 @@ waysz/
   `/services/immigration-study-visa/` (`src/views/ImmigrationPage.astro`), `/services/exhibitions-conferences/`
   (`src/views/EventsPage.astro`) and `/services/software-technology/` (`src/views/SoftwarePage.astro`) are static
   routes and win over `[slug]`; never name a service file like a group page.
-  Its cards link to `/services/<slug>/` only when that service file exists.
+  Its cards link to `/services/<slug>/` only when that service file exists (or the service has a static page: `route`).
+- `AREAS` (src/data/services.ts) = the four brief areas. They drive the Services page tabs and the sky constellations —
+  never add to it. `MAIN_SERVICES` = the four areas + the main services with their own page (translation now, hotel
+  management later); it drives the header mega panel, the footer list and Home §1.3. On the Services page a main
+  service appears as a card only (no star in the sky).
+- **Adding a main service** (e.g. hotels): one entry in `MAIN_SERVICES` + one in `DEST` in `src/views/home/Areas.astro`
+  (photo + `side`/`focus` + its own transition: a style in `shaders/wipe.glsl.ts` and a css-tier wipe in
+  `scenes/areas.ts`) + i18n name and line (`areas.<key>`, `nav.areaLine.<key>`) + a colour token
+  (`--color-area-<key>`) + an emblem in `src/views/services/emblems.ts` + its own static route + view
+  (`/services/<slug>/`) + a contact option (form select, `contact.php` allow-list, email subject) + a row in
+  `scripts/qa-policy.mjs`.
 
 ## Media (real footage, photos, Lottie)
 

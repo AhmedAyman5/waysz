@@ -1,0 +1,101 @@
+---
+/**
+ * Translation page · 8 «من وثيقتك.. إلى ترجمتها المعتمدة». Scene: translation-how.ts.
+ * One sheet of paper travels along the four steps (request → offer → translation & review → certified & delivered),
+ * gets a check mark at each one, and at the end slides into an envelope whose flap closes under a wax seal.
+ * Wide + tall screens: a sticky screen (CSS, not a pin), the steps in a row (in the reading direction); small screens:
+ * the steps in a column and the sheet travels down the line while the section scrolls. No JS: the four steps.
+ * The sheet and the envelope are decorative (aria-hidden); the steps are an ordered list (a real sequence).
+ */
+import type { Lang } from '../../i18n';
+import { HOW } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const num = (i: number) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en').format(i);
+---
+<section class="thow" id="how" data-scene="translation-how" data-waypoint aria-labelledby="thow-title" style={`--n: ${HOW.steps.length}`}>
+  <div class="thow__view container">
+    <h2 class="t-h2 thow__title" id="thow-title">{HOW.title[lang]}</h2>
+    <div class="thow__track">
+      <div class="thow__line" aria-hidden="true"><i class="thow__fill"></i></div>
+      <ol class="thow__steps" role="list">
+        {HOW.steps.map((s, i) => (
+          <li class="tstep">
+            <span class="tstep__node" aria-hidden="true">{num(i + 1)}</span>
+            <h3 class="tstep__name">{s.name[lang]}</h3>
+            <p class="tstep__text">{s.text[lang]}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="env" aria-hidden="true">
+        <span class="env__back"></span>
+        <span class="env__pocket"></span>
+        <span class="env__flap"></span>
+        <span class="env__seal"><svg viewBox="0 0 24 24" width="22" height="22"><path d="m6.5 12.5 3.5 3.5 7.5-8" /></svg></span>
+      </div>
+      <div class="paper" aria-hidden="true">
+        <i class="paper__line"></i><i class="paper__line"></i><i class="paper__line"></i>
+        <svg class="paper__checks" viewBox="0 0 40 12">{HOW.steps.map((_, i) => <path d={`m${2 + i * 10} 6 2.2 2.4 4.2-5`} />)}</svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .thow { position: relative; padding-block: var(--section-y); background: var(--color-bg-alt); }
+  .thow__title { max-width: 22ch; }
+  .thow__track { position: relative; margin-block-start: var(--space-8); }
+  .thow__steps { position: relative; z-index: 1; display: grid; gap: var(--space-7); padding-inline-start: 72px; }
+  .tstep { position: relative; display: grid; gap: var(--space-2); }
+  .tstep__node {
+    position: absolute; inset-inline-start: -72px; inset-block-start: -4px; width: 48px; height: 48px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: var(--weight-bold); font-size: var(--text-sm);
+    background: var(--color-bg); border: 1.5px solid var(--color-border); color: var(--color-ink-muted);
+    transition: border-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+  }
+  .tstep:global(.is-active) .tstep__node { border-color: var(--color-accent); color: var(--color-on-accent); background: var(--color-accent); }
+  .tstep__name { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; }
+  .tstep__text { font-size: var(--text-base); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); max-width: 34rem; }
+  :global(.js) .thow .tstep { opacity: 0.62; transition: opacity var(--dur-base) var(--ease-out); }
+  :global(.js) .thow .tstep:global(.is-active) { opacity: 1; }
+
+  .thow__line { position: absolute; inset-inline-start: 23px; inset-block: 20px 60px; width: 2px; background: color-mix(in srgb, var(--color-ink) 16%, transparent); }
+  .thow__fill { position: absolute; inset: 0; background: var(--color-accent); transform-origin: 50% 0; }
+
+  /* the envelope (end of the line) and the travelling sheet */
+  .env { position: relative; width: 96px; height: 64px; margin-block-start: var(--space-7); margin-inline-start: -24px; }
+  .env > span { position: absolute; inset: 0; }
+  .env__back { z-index: 1; border-radius: 6px; background: color-mix(in srgb, var(--color-ink) 82%, var(--color-accent)); }
+  .env__pocket { z-index: 3; border-radius: 0 0 6px 6px; background: color-mix(in srgb, var(--color-ink) 92%, var(--color-accent)); clip-path: polygon(0 18%, 50% 62%, 100% 18%, 100% 100%, 0 100%); }
+  .env__flap {
+    z-index: 4; inset-block-end: auto !important; height: 62%; background: color-mix(in srgb, var(--color-ink) 74%, var(--color-accent));
+    clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0;
+  }
+  .env__seal {
+    z-index: 5; inset: 40% auto auto 50% !important; width: 26px; height: 26px; margin: -13px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--color-velvet); color: var(--color-ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-velvet) 40%, transparent); opacity: 0;
+  }
+  .env__seal svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  :global(html:not(.js)) .env__seal { opacity: 1; }
+  .paper {
+    position: absolute; inset: 0 auto auto 0; z-index: 2; width: 40px; height: 52px; padding: 9px 7px; border-radius: 3px;
+    display: grid; align-content: start; gap: 5px; background: var(--color-ink); box-shadow: 0 8px 18px rgb(0 0 0 / 0.35);
+  }
+  :global(html:not(.js)) .paper { display: none; }
+  .paper__line { height: 2px; background: color-mix(in srgb, var(--color-bg) 50%, transparent); }
+  .paper__line:nth-child(2) { width: 70%; }
+  .paper__checks { width: 100%; margin-block-start: 6px; overflow: visible; fill: none; stroke: var(--color-success); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- wide: a sticky screen, the steps in a row ---------- */
+  .thow:global(.is-scrub) { --unit: 70vh; padding-block: 0; height: calc(100vh + (var(--n) + 1) * var(--unit)); height: calc(100lvh + (var(--n) + 1) * var(--unit)); }
+  .thow:global(.is-scrub) .thow__view { position: sticky; top: 0; height: 100vh; height: 100lvh; display: grid; align-content: center; gap: var(--space-8); }
+  .thow:global(.is-scrub) .thow__track { margin: 0; display: grid; grid-template-columns: 1fr auto; align-items: start; gap: var(--space-6); }
+  .thow:global(.is-scrub) .thow__steps { grid-template-columns: repeat(var(--n), 1fr); gap: var(--space-6); padding: 72px 0 0; }
+  .thow:global(.is-scrub) .tstep__node { inset-block-start: -72px; inset-inline-start: 0; }
+  .thow:global(.is-scrub) .thow__line { inset-block-start: 23px; inset-inline: 24px 60px; width: auto; height: 2px; }
+  .thow:global(.is-scrub) .thow__fill { transform-origin: 0 50%; }
+  :global([dir='rtl']) .thow:global(.is-scrub) .thow__fill { transform-origin: 100% 50%; }
+  .thow:global(.is-scrub) .env { margin: 0; align-self: start; }
+</style>

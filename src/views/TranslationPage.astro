@@ -1,0 +1,49 @@
+---
+/**
+ * «الترجمة المعتمدة والفورية» / "Certified Translation & Interpreting" — a MAIN service of WaysZ, next to the four
+ * areas (header panel, Home §1.3). Copy: docs/copy/translation.md (v2), verbatim, in views/translation/copy.ts.
+ * Idea: "The Living Word" — language itself as a living, flying material; words cross borders here.
+ *   1 hero: one greeting floats as thousands of glowing particles and re-forms in other scripts (stage act `words`)
+ *   2 two crafts, one standard · 3 the document that translates itself (three sheets: scan light, AR → EN, the seal)
+ *   4 voice to voice (two waveforms, live captions, a headset dial of four channels) · 5 fields (a dictionary index)
+ *   6 the ring of tongues (the word "translation" on a turning cylinder of kinetic type) · 7 more services
+ *   8 one sheet travels through the four steps into a sealed envelope · 9 why (magnifier, envelope, calendar, roof)
+ *   10 FAQ · 11 the call: the particle word returns and settles into the visitor's own greeting.
+ * Two stage hosts (hero, call), each its own `words` act through the ONE shared renderer; the sections between them
+ * are DOM / SVG / CSS 3D moments. No pins: sticky screens + scrubbed timelines. css tier / no JS: our own stills of
+ * the particle word (scripts/render-words-still.mjs), every section complete as HTML.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from './translation/Hero.astro';
+import Crafts from './translation/Crafts.astro';
+import Documents from './translation/Documents.astro';
+import Voice from './translation/Voice.astro';
+import Fields from './translation/Fields.astro';
+import Languages from './translation/Languages.astro';
+import More from './translation/More.astro';
+import How from './translation/How.astro';
+import Why from './translation/Why.astro';
+import Faq from './translation/Faq.astro';
+import Call from './translation/Call.astro';
+import { useTranslations, type Lang } from '../i18n';
+import './translation/page.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+<BaseLayout lang={lang} title={t.pages.translation.title} description={t.pages.translation.description} headerOverlay>
+  <div class="tpage theme-dark">
+    <Hero lang={lang} />
+    <Crafts lang={lang} />
+    <Documents lang={lang} />
+    <Voice lang={lang} />
+    <Fields lang={lang} />
+    <Languages lang={lang} />
+    <More lang={lang} />
+    <How lang={lang} />
+    <Why lang={lang} />
+    <Faq lang={lang} />
+    <Call lang={lang} />
+  </div>
+</BaseLayout>

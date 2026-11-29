@@ -1,6 +1,6 @@
 /**
- * Act "wipe" — Home §1.3: the four area photos inside the WebGL stage, with a different shader transition
- * into each one. Reads scroll state from ../bridge (written by scenes/areas.ts). The textures are the
+ * Act "wipe" — Home §1.3: the photo of each main service inside the WebGL stage, with its own shader transition
+ * into each one (`styles[i]` = the transition INTO photo i, see wipe.glsl.ts). Reads scroll state from ../bridge (written by scenes/areas.ts). The textures are the
  * section's own <img> elements (no second download); until they are decoded the DOM version shows.
  */
 import { gsap } from 'gsap';
@@ -12,7 +12,7 @@ import { token } from './util';
 
 const OCT = 5;                                            // the full shader on every device (quality policy)
 
-export function createWipeAct(host: HTMLElement, images: HTMLImageElement[], dir: 1 | -1, desktop: boolean): Act {
+export function createWipeAct(host: HTMLElement, images: HTMLImageElement[], styles: number[], dir: 1 | -1, desktop: boolean): Act {
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const page = document.documentElement;
@@ -89,7 +89,7 @@ export function createWipeAct(host: HTMLElement, images: HTMLImageElement[], dir
       const to = Math.min(Math.floor(p) + 1, last);         // photo index 1…n that is arriving
       const from = to - 1;                                  // 0 = intro
       uniforms.uT.value = to === last && p >= last ? 1 : p - from;
-      uniforms.uStyle.value = from % 4;
+      uniforms.uStyle.value = styles[to - 1] ?? 0;
       uniforms.uFromOn.value = from > 0 ? 1 : 0;
       uniforms.uHold.value = areas.hold;
       uniforms.uTime.value = time;

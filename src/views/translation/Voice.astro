@@ -1,0 +1,151 @@
+---
+/**
+ * Translation page · 4 «حين يجب أن يُسمع صوتك» — "Voice to voice". Scene: translation-voice.ts.
+ * Two waveforms of light — one speaks Arabic, the other answers in English — linked by a glowing bridge, with live
+ * captions under each (decorative, aria-hidden: our own sentence, whole Arabic words). The four kinds of interpreting
+ * are the four channels of a conference headset dial; each changes the rhythm: simultaneous (both at once),
+ * consecutive (speak · pause · answer), before official bodies (turn by turn, both ways), remote (the bridge becomes a
+ * signal, a little latency).
+ * Wide + tall screens: one sticky screen (CSS, not a pin): the scroll turns the dial, the kinds take turns (opacity);
+ * a dial button scrolls to its channel. Small screens: the voices stay at the top (CSS sticky) while the four kinds
+ * scroll under them; the one in the middle sets the channel. No JS: the list of the four kinds.
+ */
+import type { Lang } from '../../i18n';
+import { CAPTION, VOICE, VOICE_LABELS } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+// the dial turns with the reading direction: clockwise in English, counter-clockwise in Arabic (a physical dial)
+const marks: Record<string, string> = {
+  simultaneous: '<path d="M6 16h28M6 24h28"/><path d="m28 10 6 6-6 6"/>',
+  consecutive: '<path d="M8 20h10M26 20h10"/><path d="M21 13v14M23 13v14"/>',
+  official: '<path d="M6 32h32M10 32V17M17 32V17M27 32V17M34 32V17M5 15l17-9 17 9Z"/>',
+  remote: '<path d="M22 30a2 2 0 1 0 0 .1"/><path d="M15 24a10 10 0 0 1 14 0M10 19a17 17 0 0 1 24 0"/>',
+};
+---
+<section class="tvoice" id="interpreting" data-scene="translation-voice" data-waypoint aria-labelledby="tvoice-title" style={`--n: ${VOICE.kinds.length}`}>
+  <div class="tvoice__view">
+    <h2 class="t-h2 tvoice__title container" id="tvoice-title">{VOICE.title[lang]}</h2>
+
+    <div class="tvoice__stage container" aria-hidden="true">
+      <div class="voice voice--a">
+        <span class="voice__who">{VOICE_LABELS.speaker[lang]} · <bdi>العربية</bdi></span>
+        <svg class="voice__wave" viewBox="0 0 320 90" preserveAspectRatio="none"><path class="voice__glow" d="M0 45H320"/><path class="voice__line" d="M0 45H320"/></svg>
+        <p class="voice__cap" lang="ar" dir="rtl">{CAPTION.ar.map((w) => <span>{w}</span>)}</p>
+      </div>
+      <svg class="tvoice__bridge" viewBox="0 0 200 60" preserveAspectRatio="none">
+        <path class="bridge__base" d="M0 46C60 4 140 4 200 46" />
+        <path class="bridge__flow bridge__flow--ab" d="M0 46C60 4 140 4 200 46" />
+        <path class="bridge__flow bridge__flow--ba" d="M200 46C140 4 60 4 0 46" />
+      </svg>
+      <div class="voice voice--b">
+        <span class="voice__who">{VOICE_LABELS.interpreter[lang]} · <bdi>English</bdi></span>
+        <svg class="voice__wave" viewBox="0 0 320 90" preserveAspectRatio="none"><path class="voice__glow" d="M0 45H320"/><path class="voice__line" d="M0 45H320"/></svg>
+        <p class="voice__cap" lang="en" dir="ltr">{CAPTION.en.map((w) => <span>{w}</span>)}</p>
+      </div>
+    </div>
+
+    <div class="tvoice__panel container">
+      <div class="dial" role="group" aria-label={VOICE.title[lang]}>
+        <svg class="dial__face" viewBox="0 0 160 160" aria-hidden="true">
+          <circle cx="80" cy="80" r="70" class="dial__ring" />
+          <circle cx="80" cy="80" r="50" class="dial__inner" />
+          <g class="dial__knob"><path d="M80 80V38" /><circle cx="80" cy="38" r="5" /></g>
+          <circle cx="80" cy="80" r="8" class="dial__hub" />
+        </svg>
+        {VOICE.kinds.map((k, i) => (
+          <button type="button" class="dial__ch" data-ch={i} style={`--a: ${(-135 + i * 90) * (lang === 'ar' ? -1 : 1)}deg`} aria-label={k.name[lang]}>
+            <svg viewBox="0 0 44 40" width="26" height="24" aria-hidden="true" set:html={marks[k.key]} />
+          </button>
+        ))}
+      </div>
+      <ol class="tvoice__kinds" role="list">
+        {VOICE.kinds.map((k, i) => (
+          <li class="kind" data-kind={k.key} data-ch={i}>
+            <span class="kind__ch" aria-hidden="true"><svg viewBox="0 0 44 40" width="26" height="24" set:html={marks[k.key]} /></span>
+            <h3 class="kind__name">{k.name[lang]}</h3>
+            <p class="kind__text">{k.text[lang]}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tvoice { position: relative; padding-block: var(--section-y); background: var(--color-bg); }
+  .tvoice__title { max-width: 20ch; margin-inline: auto; }
+  .tvoice__stage {
+    margin-block-start: var(--space-7);
+    display: grid; grid-template-columns: 1fr minmax(80px, 0.7fr) 1fr; align-items: center; gap: var(--space-4);
+  }
+  .voice { display: grid; gap: var(--space-3); }
+  .voice__who { font-size: var(--text-xs); color: var(--color-ink-muted); letter-spacing: 0.02em; }
+  .voice__wave { width: 100%; height: clamp(64px, 9vw, 110px); overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .voice__glow { stroke-width: 10; opacity: 0.16; vector-effect: non-scaling-stroke; }
+  .voice__line { stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .voice--a .voice__wave { stroke: var(--color-accent); }
+  .voice--b .voice__wave { stroke: var(--color-area-translation); }
+  .voice__cap { min-height: 3.6em; display: flex; flex-wrap: wrap; gap: 0.3em; align-content: start; font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: 1.6; }
+  .voice__cap span { opacity: 0.12; transition: opacity 0.35s var(--ease-out); }
+  .voice__cap span:global(.is-on) { opacity: 1; }
+  :global(html:not(.js)) .voice__cap span { opacity: 1; }
+  .tvoice__bridge { width: 100%; height: 70px; overflow: visible; fill: none; stroke-linecap: round; align-self: start; margin-block-start: 1.6rem; }
+  :global([dir='rtl']) .tvoice__bridge { scale: -1 1; }   /* the voice flows from the speaker (reading start) to the interpreter */
+  .bridge__base { stroke: color-mix(in srgb, var(--color-ink) 18%, transparent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .bridge__flow { stroke-width: 3; stroke-dasharray: 2 16; vector-effect: non-scaling-stroke; opacity: 0; }
+  .bridge__flow--ab { stroke: var(--color-accent); }
+  .bridge__flow--ba { stroke: var(--color-area-translation); }
+  .tvoice:global([data-mode='remote']) .bridge__base { stroke-dasharray: 6 6; }
+
+  .tvoice__panel { margin-block-start: var(--space-7); display: grid; gap: var(--space-7); }
+  .dial { display: none; }
+  .tvoice__kinds { display: grid; gap: var(--space-6); }
+  .kind { display: grid; gap: var(--space-2); max-width: 46rem; }
+  .kind__ch { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--color-border); color: var(--color-area-translation); }
+  .kind__ch svg, .dial__ch svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .kind__name { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; }
+  .kind__text { font-size: var(--text-base); line-height: 1.9; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+
+  /* small screens with JS: the voices hold the top of the screen, the kinds scroll under them */
+  :global(.js) .tvoice:not(:global(.is-scrub)) .tvoice__stage {
+    position: sticky; top: 76px; z-index: 2; padding-block: var(--space-4);
+    background: linear-gradient(to bottom, var(--color-bg) 86%, transparent);
+    grid-template-columns: 1fr 64px 1fr; gap: var(--space-2);
+  }
+  :global(.js) .tvoice:not(:global(.is-scrub)) .voice__cap { font-size: var(--text-sm); min-height: 4.8em; }
+  :global(.js) .tvoice:not(:global(.is-scrub)) .kind { opacity: 0.55; transition: opacity var(--dur-base) var(--ease-out); padding-block: var(--space-5); }
+  :global(.js) .tvoice:not(:global(.is-scrub)) .kind:global(.is-active) { opacity: 1; }
+
+  /* ---------- wide: one sticky screen, the dial turns ---------- */
+  .tvoice:global(.is-scrub) {
+    --unit: 85vh; padding-block: 0;
+    height: calc(100vh + var(--n) * var(--unit)); height: calc(100lvh + var(--n) * var(--unit));
+  }
+  .tvoice:global(.is-scrub) .tvoice__view {
+    position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden;
+    display: grid; grid-template-rows: auto auto 1fr; align-content: start; padding-block: calc(76px + var(--space-5)) var(--space-6);
+  }
+  .tvoice:global(.is-scrub) .tvoice__title { font-size: clamp(2.2rem, 1.2rem + 2.6vw, 4rem); text-align: center; max-width: none; }
+  .tvoice:global(.is-scrub) .tvoice__stage { margin-block-start: var(--space-6); }
+  .tvoice:global(.is-scrub) .tvoice__panel { grid-template-columns: auto 1fr; align-items: center; gap: var(--space-8); margin-block-start: var(--space-5); }
+  .tvoice:global(.is-scrub) .dial { display: block; position: relative; width: 220px; height: 220px; }
+  .tvoice:global(.is-scrub) .tvoice__kinds { display: grid; }
+  .tvoice:global(.is-scrub) .kind { grid-area: 1 / 1; opacity: 0; pointer-events: none; }
+  .tvoice:global(.is-scrub) .kind:global(.is-active) { pointer-events: auto; }
+  .tvoice:global(.is-scrub) .kind__ch { display: none; }
+  .dial__face { position: absolute; inset: 30px; width: 160px; height: 160px; overflow: visible; fill: none; stroke-linecap: round; }
+  .dial__ring { stroke: color-mix(in srgb, var(--color-ink) 22%, transparent); stroke-width: 1.5; }
+  .dial__inner { fill: var(--color-bg-alt); stroke: var(--color-border); }
+  .dial__knob { stroke: var(--color-accent); stroke-width: 3; transform-origin: 80px 80px; }
+  .dial__knob circle { fill: var(--color-accent); }
+  .dial__hub { fill: var(--color-bg); stroke: var(--color-accent); stroke-width: 2; }
+  .dial__ch {
+    position: absolute; inset-inline-start: 50%; inset-block-start: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--color-ink-muted); background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    transform: rotate(var(--a)) translateY(-104px) rotate(calc(-1 * var(--a)));
+    transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  .dial__ch:hover, .dial__ch:focus-visible, .dial__ch:global(.is-active) { color: var(--color-area-translation); border-color: var(--color-area-translation); }
+</style>

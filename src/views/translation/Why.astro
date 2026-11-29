@@ -1,0 +1,125 @@
+---
+/**
+ * Translation page · 9 «لماذا تترجم مع WaysZ؟». Scene: translation-why.ts. Four reasons, each with its own small
+ * drawn moment (decorative, aria-hidden):
+ *   accuracy      a magnifier passes over a name and a date (with the scroll); each gets its check when the glass
+ *                 has read it — the glass shows them larger (a scaled copy of the same line)
+ *   confidential  a document folds in two and goes into an envelope; the flap closes under a seal
+ *   deadlines     a month (no numbers) and one day ringed, then ticked
+ *   roof          WaysZ's four areas gather under one roof line, translation in the middle
+ * Without JS: the reasons with their drawings at rest.
+ */
+import type { Lang } from '../../i18n';
+import { EMBLEM } from '../services/emblems';
+import { LENS, WHY } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const k = lang === 'ar' ? 0 : 1;
+const line = (
+  `<span class="acc__row"><span class="acc__k">${lang === 'ar' ? 'الاسم' : 'Name'}</span><mark class="acc__v" data-at="0.42">${LENS.name[k]}</mark></span>` +
+  `<span class="acc__row"><span class="acc__k">${lang === 'ar' ? 'التاريخ' : 'Date'}</span><mark class="acc__v" data-at="0.8"><bdi>${LENS.date[k]}</bdi></mark></span>`
+);
+const roof = ['legal', 'travel', 'translation', 'events', 'software'] as const;
+---
+<section class="twhy" id="why" data-scene="translation-why" data-waypoint aria-labelledby="twhy-title">
+  <div class="container">
+    <h2 class="t-h2 twhy__title" id="twhy-title">{WHY.title[lang]}</h2>
+    <ul class="twhy__grid" role="list">
+      {WHY.items.map((w) => (
+        <li class="why" data-why={w.key}>
+          <div class="why__art" aria-hidden="true">
+            {w.key === 'accuracy' && (
+              <div class="acc">
+                <div class="acc__doc" set:html={line} />
+                <div class="acc__lens"><div class="acc__zoom" set:html={line} /></div>
+              </div>
+            )}
+            {w.key === 'confidential' && (
+              <div class="conf">
+                <div class="conf__env"><span class="conf__back"></span><span class="conf__pocket"></span><span class="conf__flap"></span><span class="conf__seal"></span></div>
+                <div class="conf__sheet"><span class="conf__half conf__half--top"><i></i><i></i></span><span class="conf__half conf__half--bottom"><i></i><i></i></span></div>
+              </div>
+            )}
+            {w.key === 'deadlines' && (
+              <svg class="cal" viewBox="0 0 140 100">
+                <rect x="4" y="4" width="132" height="92" rx="8" class="cal__frame" />
+                <path d="M4 24h132" class="cal__frame" />
+                {Array.from({ length: 28 }, (_, i) => <rect x={14 + (i % 7) * 17} y={32 + Math.floor(i / 7) * 15} width="10" height="7" rx="2" class="cal__day" />)}
+                <circle cx={14 + 4 * 17 + 5} cy={32 + 2 * 15 + 3.5} r="10" class="cal__ring" />
+                <path d={`m${14 + 4 * 17 + 1} ${32 + 2 * 15 + 3.5} 3 3 6-6.5`} class="cal__tick" />
+              </svg>
+            )}
+            {w.key === 'roof' && (
+              <svg class="roof" viewBox="0 0 220 100">
+                <path d="M10 44 110 8l100 36" class="roof__line" />
+                {roof.map((r, i) => (
+                  <g transform={`translate(${18 + i * 38} 54) scale(0.6)`}><g class:list={['roof__mark', { 'roof__mark--mid': r === 'translation' }]} set:html={EMBLEM[r]} /></g>
+                ))}
+              </svg>
+            )}
+          </div>
+          <h3 class="why__name">{w.name[lang]}</h3>
+          <p class="why__text">{w.text[lang]}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .twhy { position: relative; padding-block: var(--section-y); background: var(--color-bg); }
+  .twhy__grid { margin-block-start: var(--space-8); display: grid; gap: var(--space-6); }
+  @media (min-width: 760px) { .twhy__grid { grid-template-columns: 1fr 1fr; } }
+  .why { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-bg-alt); border: 1px solid var(--color-border); }
+  .why__art { height: 150px; display: grid; place-items: center; margin-block-end: var(--space-3); }
+  .why__name { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; }
+  .why__text { font-size: var(--text-base); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+
+  /* accuracy: the line under the magnifier */
+  .acc { position: relative; width: min(100%, 300px); padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); background: var(--color-surface); }
+  .acc :global(.acc__row) { display: flex; gap: var(--space-3); align-items: baseline; font-size: var(--text-sm); line-height: 2.2; white-space: nowrap; }
+  .acc :global(.acc__k) { color: var(--color-ink-muted); }
+  .acc :global(.acc__v) { position: relative; padding-inline: 0.25em; border-radius: 3px; background: none; color: var(--color-ink); font-weight: var(--weight-bold); transition: background-color 0.4s var(--ease-out); }
+  .acc :global(.acc__v.is-checked) { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+  .acc :global(.acc__v.is-checked)::after {
+    content: ''; position: absolute; inset-block-start: 0.1em; inset-inline-end: -1.1em; width: 0.85em; height: 0.85em; border-radius: 50%;
+    background: var(--color-success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='m2.5 5.2 1.8 1.8 3.4-3.6' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+  }
+  .acc__lens {
+    position: absolute; inset: 0 auto auto 0; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; pointer-events: none;
+    border: 3px solid var(--color-accent); background: var(--color-surface);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.35), inset 0 0 18px color-mix(in srgb, var(--color-focus) 25%, transparent);
+  }
+  .acc__lens::after { content: ''; position: absolute; inset-block-end: -26px; inset-inline-end: -16px; width: 10px; height: 34px; border-radius: 5px; background: var(--color-accent); rotate: -45deg; }
+  .acc__zoom { position: absolute; inset: 0 auto auto 0; padding: var(--space-4) var(--space-5); transform-origin: 0 0; }
+  :global(html:not(.js)) .acc__lens { display: none; }
+
+  /* confidential: the document folds into an envelope */
+  .conf { position: relative; width: 140px; height: 130px; perspective: 600px; }
+  .conf__env { position: absolute; inset-inline: 10px; inset-block-end: 6px; height: 64px; }
+  .conf__env > span { position: absolute; inset: 0; border-radius: 6px; }
+  .conf__back { background: color-mix(in srgb, var(--color-ink) 82%, var(--color-accent)); }
+  .conf__pocket { z-index: 3; background: color-mix(in srgb, var(--color-ink) 92%, var(--color-accent)); clip-path: polygon(0 18%, 50% 62%, 100% 18%, 100% 100%, 0 100%); }
+  .conf__flap { z-index: 4; inset-block-end: auto !important; height: 62% !important; background: color-mix(in srgb, var(--color-ink) 74%, var(--color-accent)); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; }
+  .conf__seal { z-index: 5; inset: 40% auto auto 50% !important; width: 20px; height: 20px; margin: -10px; border-radius: 50% !important; background: var(--color-velvet); }
+  .conf__sheet { position: absolute; z-index: 2; inset-block-start: 0; inset-inline-start: 34px; width: 72px; height: 92px; transform-style: preserve-3d; }
+  .conf__half { position: absolute; inset-inline: 0; height: 50%; padding: 8px; display: grid; align-content: start; gap: 6px; background: var(--color-surface); }
+  .conf__half i { height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 30%, transparent); }
+  .conf__half--top { inset-block-start: 0; border-radius: 3px 3px 0 0; }
+  .conf__half--bottom { inset-block-start: 50%; border-radius: 0 0 3px 3px; transform-origin: 50% 0; backface-visibility: hidden; }
+  :global(html:not(.js)) .conf__sheet { display: none; }
+
+  /* deadlines: a calendar, one day ringed */
+  .cal { width: min(100%, 220px); height: auto; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .cal__frame { stroke: color-mix(in srgb, var(--color-ink) 45%, transparent); stroke-width: 1.5; }
+  .cal__day { fill: color-mix(in srgb, var(--color-ink) 16%, transparent); }
+  .cal__ring { stroke: var(--color-accent); stroke-width: 2.2; }
+  .cal__tick { stroke: var(--color-accent); stroke-width: 2.2; }
+
+  /* roof: the areas under one roof */
+  .roof { width: min(100%, 300px); height: auto; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .roof__line { stroke: var(--color-accent); stroke-width: 2.4; }
+  .roof__mark { stroke: color-mix(in srgb, var(--color-ink) 70%, transparent); stroke-width: 2.6; }
+  .roof__mark--mid { stroke: var(--color-area-translation); }
+</style>

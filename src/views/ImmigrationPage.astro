@@ -43,7 +43,7 @@ const icons: Record<string, string> = {
   'embassy-consultations': 'embassy', 'flight-booking': 'tickets', 'document-legalization': 'legalization', 'egyptian-citizenship-by-investment': 'citizenship',
 };
 const items: ServiceItem[] = (await serviceCards(lang, 'travel')).map((s) => ({
-  slug: s.slug, icon: icons[s.slug], name: s.name, text: s.text, ...(s.external ? { external: true } : {}),
+  slug: s.slug, icon: icons[s.slug], name: s.name, text: s.text, page: s.page, ...(s.external ? { external: true } : {}),
 }));
 ---
 <BaseLayout lang={lang} title={t.pages.immigration.title} description={t.pages.immigration.description} headerOverlay>
