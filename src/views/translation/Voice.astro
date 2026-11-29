@@ -109,8 +109,8 @@ const marks: Record<string, string> = {
 
   /* small screens with JS: the voices hold the top of the screen, the kinds scroll under them */
   :global(.js) .tvoice:not(:global(.is-scrub)) .tvoice__stage {
-    position: sticky; top: 76px; z-index: 2; padding-block: var(--space-4);
-    background: linear-gradient(to bottom, var(--color-bg) 86%, transparent);
+    position: sticky; top: 76px; z-index: 2; padding-block: var(--space-4) var(--space-7);
+    background: linear-gradient(to bottom, var(--color-bg) calc(100% - var(--space-6)), transparent);
     grid-template-columns: 1fr 64px 1fr; gap: var(--space-2);
   }
   :global(.js) .tvoice:not(:global(.is-scrub)) .voice__cap { font-size: var(--text-sm); min-height: 4.8em; }

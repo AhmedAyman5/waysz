@@ -42,7 +42,8 @@ const scene: Scene = (root, env) => {
     r.on = on;
     gsap.killTweensOf([...r.ar, ...r.en, r.el.querySelector('.row__en')]);
     if (on) {
-      gsap.to(r.ar, { opacity: 0, y: -8, duration: 0.35, stagger: 0.04, ease: 'power2.in' });          // whole Arabic words leave
+      // force3D: false — dozens of small words: a layer each (translate3d) made the browser re-layerize every frame
+      gsap.to(r.ar, { opacity: 0, y: -8, duration: 0.35, stagger: 0.04, ease: 'power2.in', force3D: false });   // whole Arabic words leave
       gsap.set(r.el.querySelector('.row__en'), { opacity: 1 });
       r.en.forEach((e, i) => {
         gsap.fromTo(e, { opacity: 0 }, {
@@ -55,7 +56,7 @@ const scene: Scene = (root, env) => {
       r.marks.forEach((m) => m.classList.remove('is-checked'));
       gsap.to(r.el.querySelector('.row__en'), { opacity: 0, duration: 0.25 });
       r.en.forEach((e, i) => { e.textContent = r.text[i]; });
-      gsap.to(r.ar, { opacity: 1, y: 0, duration: 0.4, stagger: 0.03, ease: 'power2.out' });
+      gsap.to(r.ar, { opacity: 1, y: 0, duration: 0.4, stagger: 0.03, ease: 'power2.out', force3D: false });
     }
   };
   const scanTo = (s: Sheet, t: number) => s.rows.forEach((r) => flip(r, t > r.at));

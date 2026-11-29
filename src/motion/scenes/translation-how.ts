@@ -40,8 +40,8 @@ const scene: Scene = (root) => {
     const t = track.getBoundingClientRect();
     const pw = paper.offsetWidth, ph = paper.offsetHeight;
     const at = (el: HTMLElement, dy = 0) => { const r = el.getBoundingClientRect(); return { x: r.left - t.left + r.width / 2 - pw / 2, y: r.top - t.top + r.height / 2 - ph / 2 + dy }; };
-    stops = [...nodes.map((el) => at(el, wide ? -46 : 0)), at(env, -26)];
-    if (!wide) stops = stops.map((s, i) => (i < n ? { ...s, x: s.x + 46 } : s));
+    // wide: above each node; small: on the line just under each node (centred on it, so the same in RTL and LTR)
+    stops = [...nodes.map((el) => at(el, wide ? -46 : el.offsetHeight / 2 + ph / 2 + 8)), at(env, wide ? -26 : -20)];
   };
 
   let lastActive = -2;

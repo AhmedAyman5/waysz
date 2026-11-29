@@ -145,6 +145,7 @@ export async function createWordsAct(host: HTMLElement, state: WordsState, opts:
 
   // ---------- state over time ----------
   let auto = 0, prev = -1, head = 0, lastPush = 0, tapSeen = state.tap.n, rippleAge = 9;
+  let w = 1, h = 1;                                       // host size (CSS px), from resize(): no layout read per frame
   const last = { x: -9999, y: -9999 };
   const lean = new Vector2();
   const wrap = (i: number) => ((i % count) + count) % count;
@@ -155,7 +156,6 @@ export async function createWordsAct(host: HTMLElement, state: WordsState, opts:
     camera,
     ready: () => true,
     update(time) {
-      const w = host.clientWidth || 1, h = host.clientHeight || 1;
       const dt = prev < 0 ? 0 : Math.min(Math.max(time - prev, 0), 0.1);
       prev = time;
       const t = poster >= 0 ? 2 : time;
@@ -223,7 +223,7 @@ export async function createWordsAct(host: HTMLElement, state: WordsState, opts:
       shared.uLean.value.copy(lean);
     },
     resize(width, height) {
-      const w = host.clientWidth || 1, h = host.clientHeight || 1;
+      w = host.clientWidth || 1; h = host.clientHeight || 1;
       shared.uPx.value = width / w;
       res.set(width, height);
       camera.left = -w / 2; camera.right = w / 2; camera.top = h / 2; camera.bottom = -h / 2;

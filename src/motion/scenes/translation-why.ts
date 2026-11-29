@@ -21,16 +21,23 @@ const scene: Scene = (root, env) => {
   const zoom = q('.acc__zoom')[0] as HTMLElement;
   const marks = [...acc.querySelectorAll<HTMLElement>('.acc__doc .acc__v')];
   const ZOOM = 1.9;
-  const read = (p: number) => {
-    const w = acc.clientWidth, h = acc.clientHeight, L = lens.offsetWidth;
-    const t = env.dir === 1 ? p : 1 - p;                                     // reads in the reading direction
-    const cx = -L * 0.2 + t * (w + L * 0.4), cy = h * 0.5 + Math.sin(p * Math.PI * 2) * h * 0.18;
-    gsap.set(lens, { x: cx - L / 2, y: cy - L / 2 });
+  const card = acc.closest<HTMLElement>('.why')!;
+  let room = 0, w = 1, h = 1, L = 84;                                       // measured on refresh: no layout read per scroll update
+  const measure = () => {
+    w = acc.clientWidth; h = acc.clientHeight; L = lens.offsetWidth;
+    room = (card.clientWidth - acc.offsetWidth) / 2;                        // card edge → line edge (the line is centred)
     zoom.style.width = `${w}px`;                                            // the same layout as the line under it
+  };
+  measure();
+  const read = (p: number) => {
+    const t = env.dir === 1 ? p : 1 - p;                                     // reads in the reading direction
+    const out = Math.min(L * 0.7, room - 8);                                 // how far the glass may pass the line: inside its card
+    const cx = L / 2 - out + t * (w - L + out * 2), cy = h * 0.5 + Math.sin(p * Math.PI * 2) * h * 0.18;
+    gsap.set(lens, { x: cx - L / 2, y: cy - L / 2 });
     gsap.set(zoom, { x: -cx * ZOOM + L / 2 - 3, y: -cy * ZOOM + L / 2 - 3, scale: ZOOM });   // − the 3px glass rim
     marks.forEach((m) => m.classList.toggle('is-checked', p >= Number(m.dataset.at)));
   };
-  ScrollTrigger.create({ trigger: acc, start: 'top 88%', end: 'bottom 30%', scrub: 0.4, onUpdate: (s) => read(s.progress), onRefresh: (s) => read(s.progress) });
+  ScrollTrigger.create({ trigger: acc, start: 'top 88%', end: 'bottom 30%', scrub: 0.4, onUpdate: (s) => read(s.progress), onRefresh: (s) => { measure(); read(s.progress); } });
 
   // ---------- confidential: fold, into the envelope, sealed ----------
   const conf = q('.conf')[0];

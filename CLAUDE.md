@@ -215,6 +215,17 @@ waysz/
 - Mobile-first. Breakpoints 640 / 1024 / 1440. Always test at 360px.
 - Component CSS in the component `<style>` (scoped). Global CSS only in `src/styles`.
 
+## Mobile is first-class
+
+- Phones get exactly the same care as large screens. Design and build every section for phones (360–430 px portrait)
+  as its own layout, not a shrunk desktop: hierarchy, spacing, tap targets ≥ 44 px, readable text, decorative
+  elements re-positioned for the stacked layout.
+- Anything decorative or absolutely positioned (lines, seals, connectors, dials, labels on 3D) must be checked on
+  phones in BOTH directions (AR RTL and EN LTR). Centring must be direction-neutral (auto margins, grid / flex
+  centring, `inset-inline: 0` + `margin-inline: auto`), never a physical offset that one direction resets.
+- QA for every page / section includes real phone widths 360, 390 and 430 px portrait in AR + EN, and the result is
+  looked at, not only measured: the screenshots are reviewed one by one.
+
 ## Logo
 
 - `src/assets/logo/waysz-mark.svg` is TEMPORARY (traced). Parts are classes: `.mark-wing-left`,

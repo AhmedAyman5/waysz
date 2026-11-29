@@ -1,14 +1,14 @@
 /**
  * Act "wipe" — Home §1.3: the photo of each main service inside the WebGL stage, with its own shader transition
  * into each one (`styles[i]` = the transition INTO photo i, see wipe.glsl.ts). Reads scroll state from ../bridge (written by scenes/areas.ts). The textures are the
- * section's own <img> elements (no second download); until they are decoded the DOM version shows.
+ * section's own <img> files (their chosen srcset candidate, from the cache); until they are decoded the DOM version shows.
  */
 import { gsap } from 'gsap';
-import { LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector2 } from 'three';
+import { LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector2, type WebGLRenderer } from 'three';
 import type { Act } from '../stage';
 import { areas } from '../bridge';
 import { fragment, vertex } from '../shaders/wipe.glsl';
-import { token } from './util';
+import { breathe, token } from './util';
 
 const OCT = 5;                                            // the full shader on every device (quality policy)
 
@@ -22,12 +22,15 @@ export function createWipeAct(host: HTMLElement, images: HTMLImageElement[], sty
   const textures: (Texture | null)[] = images.map(() => null);
   const focus = images.map((img) => parseFloat(img.dataset.focus || '50') / 100);
   let loaded = 0;
-  images.forEach((img, i) => {
+  const loads = images.map((img, i) => {
     img.loading = 'eager';                                // the section is near: do not wait for lazy loading
     // An ImageBitmap carries the file's real pixel size (an <img> reports its layout size, which breaks the
-    // upload on small screens) and is decoded off the main thread.
-    img.decode()
-      .then(() => createImageBitmap(img, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+    // upload on small screens). Made from the file (the same srcset candidate, from the cache), not from the <img>:
+    // with these options a bitmap of an <img> is decoded again ON the main thread (a 120 ms+ stall at CPU 4x).
+    return img.decode()
+      .then(() => fetch(img.currentSrc || img.src))
+      .then((r) => r.blob())
+      .then((blob) => createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
       .then((bmp) => {
         const t = new Texture(bmp);
         t.flipY = false;                                  // already flipped while decoding
@@ -83,6 +86,11 @@ export function createWipeAct(host: HTMLElement, images: HTMLImageElement[], sty
     scene,
     camera,
     ready: () => loaded === images.length,
+    /** every photo on the GPU before the first frame, one per idle moment (not on its first transition) */
+    async prepare(renderer: WebGLRenderer) {
+      await Promise.all(loads);
+      for (const t of textures) if (t) { renderer.initTexture(t); await breathe(); }
+    },
     update(time) {
       const last = images.length;
       const p = Math.min(Math.max(areas.progress, 0), last);

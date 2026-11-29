@@ -21,14 +21,19 @@ const step = Number(arg('step', 0.6));
 const page_ = 'services/certified-translation/';
 mkdirSync(out, { recursive: true });
 
-const desktop = { width: 1440, height: 900 }, phone = { width: 390, height: 844 }, small = { width: 360, height: 740 };
+const desktop = { width: 1440, height: 900 }, phone = { width: 390, height: 844 }, small = { width: 360, height: 740 }, large = { width: 430, height: 932 };
 const runs = [
   { name: 'ar-desktop-full', path: `/${page_}?tier=full`, viewport: desktop },
   { name: 'en-desktop-full', path: `/en/${page_}?tier=full`, viewport: desktop },
   { name: 'ar-phone-full', path: `/${page_}?tier=full`, viewport: phone, mobile: true },
   { name: 'en-phone-full', path: `/en/${page_}?tier=full`, viewport: phone, mobile: true },
   { name: 'ar-small-full', path: `/${page_}?tier=full`, viewport: small, mobile: true },
+  { name: 'en-small-full', path: `/en/${page_}?tier=full`, viewport: small, mobile: true },
+  { name: 'ar-large-full', path: `/${page_}?tier=full`, viewport: large, mobile: true },
+  { name: 'en-large-full', path: `/en/${page_}?tier=full`, viewport: large, mobile: true },
   { name: 'ar-small-css', path: `/${page_}?tier=css`, viewport: small, mobile: true },
+  { name: 'en-phone-css', path: `/en/${page_}?tier=css`, viewport: phone, mobile: true },
+  { name: 'ar-large-css', path: `/${page_}?tier=css`, viewport: large, mobile: true },
   { name: 'en-desktop-css', path: `/en/${page_}?tier=css`, viewport: desktop },
   { name: 'ar-desktop-css', path: `/${page_}?tier=css`, viewport: desktop },
   { name: 'ar-desktop-reduced', path: `/${page_}`, viewport: desktop, reduce: true },

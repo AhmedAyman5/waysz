@@ -7,13 +7,13 @@
 import {
   AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CatmullRomCurve3, CircleGeometry, DoubleSide,
   Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Points, PointsMaterial,
-  RingGeometry, Scene, ShaderMaterial, SphereGeometry, TextureLoader, TubeGeometry, Vector3,
-  type Material, type Texture,
+  RingGeometry, Scene, ShaderMaterial, SphereGeometry, Texture, TubeGeometry, Vector3,
+  type Material, type WebGLRenderer,
 } from 'three';
 import type { Act } from '../stage';
 import { route } from '../bridge';
 import { arcFragment, arcVertex, globeFragment, globeVertex, haloFragment } from '../shaders/globe.glsl';
-import { token } from './util';
+import { breathe, token } from './util';
 
 export const rad = (d: number) => (d * Math.PI) / 180;
 /** lat/lon → point on the unit sphere, matching three's SphereGeometry UVs for an equirectangular map */
@@ -31,7 +31,11 @@ const STOPS: [number, number][] = [[30.0, 31.2], [25.2, 55.3], [13.7, 100.5], [3
 const AMBIENT: [number, number][] = [[48.8, 2.3], [51.5, -0.1], [40.7, -74.0], [-26.2, 28.0], [55.7, 37.6], [-33.9, 151.2], [6.5, 3.4]];
 const FOV = 28;
 
-export function createGlobeAct(host: HTMLElement): Act {
+/**
+ * Built in small steps (geometry between idle frames), its night map decoded off the main thread and uploaded in
+ * `prepare` — the first frame the globe draws does no setup work (it used to stall a frame for half a second).
+ */
+export async function createGlobeAct(host: HTMLElement): Promise<Act> {
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 100);
   const navy = token('--color-bg', host);
@@ -75,19 +79,24 @@ export function createGlobeAct(host: HTMLElement): Act {
 
   let map: Texture | null = null;
   let ready = false;
+  // decoded off the main thread, already flipped: the upload is a plain copy (no decode, no CPU flip on first draw)
+  const mapLoad = fetch('/media/img/earth-night.webp')
+    .then((r) => r.blob())
+    .then((b) => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+    .then((bmp) => {
+      const t = new Texture(bmp);
+      t.flipY = false;
+      t.minFilter = t.magFilter = LinearFilter;
+      t.generateMipmaps = false;
+      t.needsUpdate = true;
+      return t;
+    });
   const segments = 72;
   const sphereGeo = keep(new SphereGeometry(1, segments, segments / 2));
   const globeMat = keep(new ShaderMaterial({
     vertexShader: globeVertex, fragmentShader: globeFragment, ...flat,
     uniforms: { uMap: { value: null }, uAmber: { value: amber }, uNavy: { value: navy }, uSky: { value: sky }, uSunDir: sunDir, uFade: fade },
   }));
-  new TextureLoader().load('/media/img/earth-night.webp', (t) => {
-    t.minFilter = t.magFilter = LinearFilter;
-    t.generateMipmaps = false;
-    map = t;
-    globeMat.uniforms.uMap.value = t;
-    ready = true;
-  });
   const earth = new Mesh(sphereGeo, globeMat);
   earth.renderOrder = 2;
   turn.add(earth);
@@ -100,6 +109,8 @@ export function createGlobeAct(host: HTMLElement): Act {
   halo.scale.setScalar(1.13);
   halo.renderOrder = 1;
   globe.add(halo);
+
+  await breathe();
 
   // arcs
   const arcMat = (alpha: number, pulse: number) => keep(new ShaderMaterial({
@@ -126,6 +137,7 @@ export function createGlobeAct(host: HTMLElement): Act {
     turn.add(glow, core);
     return [core.material, glow.material] as ShaderMaterial[];
   });
+  await breathe();
   AMBIENT.forEach(([lat, lon], i) => {
     const mesh = new Mesh(keep(new TubeGeometry(arcCurve(stops[0], onSphere(lat, lon)), 48, 0.0028, 5)), arcMat(0.3, i + 1));
     mesh.renderOrder = 3;
@@ -184,11 +196,19 @@ export function createGlobeAct(host: HTMLElement): Act {
     center.value.copy(globe.position);
   };
 
+  await breathe();
+
   return {
     host,
     scene,
     camera,
     ready: () => ready,
+    async prepare(renderer: WebGLRenderer) {
+      map = await mapLoad;
+      globeMat.uniforms.uMap.value = map;
+      renderer.initTexture(map);                            // on the GPU before the first frame needs it
+      ready = true;
+    },
     update(t, deltaMs) {
       time.value = t;
       fade.value = Math.min(1, route.enter * 1.4);
@@ -233,6 +253,7 @@ export function createGlobeAct(host: HTMLElement): Act {
     dispose() {
       disposables.forEach((d) => d.dispose());
       (plane.material as Material).dispose();
+      (map?.image as ImageBitmap | undefined)?.close();
       map?.dispose();
     },
   };

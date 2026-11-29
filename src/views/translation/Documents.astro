@@ -95,10 +95,13 @@ const icons: Record<string, string> = {
 
   /* ---------- the sheet (decorative) ---------- */
   .dgroup__desk { display: grid; place-items: center; perspective: 1400px; }
-  .sheet { width: min(100%, 27rem); filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.35)); }
+  .sheet { width: min(100%, 27rem); }
   .sheet__paper {
     position: relative; overflow: hidden; aspect-ratio: 0.78;
     padding: 12% 10% 10%; border-radius: 6px;
+    /* the paper is an opaque rounded rectangle, so a box-shadow is the same shadow as a drop-shadow filter on the sheet,
+       painted once into its layer instead of filtered again every frame while the sheet turns in 3D */
+    box-shadow: 0 30px 40px rgb(0 0 0 / 0.35);
     background:
       radial-gradient(ellipse 80% 60% at 30% 0%, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent 70%),
       var(--color-surface);

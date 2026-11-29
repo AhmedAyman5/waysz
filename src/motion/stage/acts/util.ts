@@ -14,3 +14,9 @@ export function token(name: string, scope: Element, mixWith?: [string, number]) 
   const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
   return new Color().setRGB(r / 255, g / 255, b / 255);
 }
+
+/** lets the browser draw a frame between two pieces of an act's setup (acts are built while the visitor scrolls) */
+export const breathe = () => new Promise<void>((resolve) => {
+  if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 120 });
+  else setTimeout(resolve, 16);
+});

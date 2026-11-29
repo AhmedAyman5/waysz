@@ -60,11 +60,12 @@ const num = (i: number) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en')
   :global(.js) .thow .tstep { opacity: 0.62; transition: opacity var(--dur-base) var(--ease-out); }
   :global(.js) .thow .tstep:global(.is-active) { opacity: 1; }
 
-  .thow__line { position: absolute; inset-inline-start: 23px; inset-block: 20px 60px; width: 2px; background: color-mix(in srgb, var(--color-ink) 16%, transparent); }
+  .thow__line { position: absolute; inset-inline-start: 23px; inset-block: 20px 40px; width: 2px; background: color-mix(in srgb, var(--color-ink) 16%, transparent); }
   .thow__fill { position: absolute; inset: 0; background: var(--color-accent); transform-origin: 50% 0; }
 
   /* the envelope (end of the line) and the travelling sheet */
-  .env { position: relative; width: 96px; height: 64px; margin-block-start: var(--space-7); margin-inline-start: -24px; }
+  /* small: centred on the line (its centre 24px from the start), small enough to stay inside the screen gutter */
+  .env { position: relative; width: 60px; height: 40px; margin-block-start: var(--space-8); margin-inline-start: -6px; }
   .env > span { position: absolute; inset: 0; }
   .env__back { z-index: 1; border-radius: 6px; background: color-mix(in srgb, var(--color-ink) 82%, var(--color-accent)); }
   .env__pocket { z-index: 3; border-radius: 0 0 6px 6px; background: color-mix(in srgb, var(--color-ink) 92%, var(--color-accent)); clip-path: polygon(0 18%, 50% 62%, 100% 18%, 100% 100%, 0 100%); }
@@ -97,5 +98,5 @@ const num = (i: number) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en')
   .thow:global(.is-scrub) .thow__line { inset-block-start: 23px; inset-inline: 24px 60px; width: auto; height: 2px; }
   .thow:global(.is-scrub) .thow__fill { transform-origin: 0 50%; }
   :global([dir='rtl']) .thow:global(.is-scrub) .thow__fill { transform-origin: 100% 50%; }
-  .thow:global(.is-scrub) .env { margin: 0; align-self: start; }
+  .thow:global(.is-scrub) .env { width: 96px; height: 64px; margin: 0; align-self: start; }
 </style>

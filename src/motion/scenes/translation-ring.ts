@@ -27,10 +27,12 @@ const scene: Scene = (root, env) => {
   const size = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     bands = w < 640 ? 3 : 2;                                         // narrow screens: three bands, so words never overlap
-    R = Math.min(w * (bands === 3 ? 0.38 : 0.33), 430);
+    const widest = Math.max(...items.map((el) => el.offsetWidth));       // at the sides a word must still fit the screen
+    R = Math.min(w * (bands === 3 ? 0.38 : 0.33), 430, w / 2 - widest / 2 - 8);
     band = h * (bands === 3 ? 0.2 : 0.13);
   };
   size();
+  document.fonts.ready.then(size);                                   // the words' real widths
   window.addEventListener('resize', size, { passive: true });
 
   const place = () => {

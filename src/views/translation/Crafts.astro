@@ -31,6 +31,7 @@ const icons: Record<string, string> = {
       ))}
       <div class="tcraft__bond" aria-hidden="true">
         <svg class="tcraft__line" viewBox="0 0 100 2" preserveAspectRatio="none"><path class="tcraft__half" d="M0 1H50"/><path class="tcraft__half tcraft__half--end" d="M100 1H50"/></svg>
+        <svg class="tcraft__vline" viewBox="0 0 2 100" preserveAspectRatio="none"><path class="tcraft__half" d="M1 0V50"/><path class="tcraft__half tcraft__half--end" d="M1 100V50"/></svg>
         <span class="tcraft__seal"><svg viewBox="0 0 48 48" width="56" height="56"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="15" stroke-dasharray="2 3"/><path d="m16.5 24.5 5 5 10-11"/></svg></span>
       </div>
     </div>
@@ -64,11 +65,22 @@ const icons: Record<string, string> = {
   }
   .tcraft__seal svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
+  .tcraft__vline { display: none; }
+
+  /* stacked (phones, tablets): the bond is its own row between the two cards — the vertical line runs from the bottom
+     edge of the first card to the top edge of the second, the seal sits on its centre. Centred with auto margins and
+     grid centring only, so it is the same in RTL and LTR. */
   @media (max-width: 1023px) {
-    .tcraft__pair { grid-template-columns: 1fr; gap: var(--space-8); }
-    .tcraft__bond { inset-inline: auto; inset-inline-start: 50%; inset-block: 0; width: 0; height: auto; }
+    .tcraft__pair { grid-template-columns: 1fr; gap: 0; }
+    .craft[data-side='start'] { order: 0; }
+    .tcraft__bond { order: 1; position: relative; inset: auto; height: calc(64px + 2 * var(--space-6)); }
+    .craft[data-side='end'] { order: 2; }
     .tcraft__line { display: none; }
-    .tcraft__bond::before { content: ''; position: absolute; inset-block: 10%; width: 2px; background: color-mix(in srgb, var(--color-accent) 50%, transparent); }
-    :global([dir='rtl']) .tcraft__bond { translate: 0 0; }
+    .tcraft__vline {
+      display: block; position: absolute; inset-block: 0; inset-inline: 0; margin-inline: auto; width: 2px; height: 100%;
+      overflow: visible; fill: none; stroke: var(--color-accent); stroke-width: 2; vector-effect: non-scaling-stroke;
+    }
+    .tcraft__vline path { vector-effect: non-scaling-stroke; }
+    .tcraft__seal { background: radial-gradient(closest-side, var(--color-bg) 73%, transparent 74%); }   /* the line meets the ring */
   }
 </style>

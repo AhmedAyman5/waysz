@@ -44,14 +44,15 @@ const scene: Scene = (root, env) => {
 
   // ---------- scroll → box, flow, scatter ----------
   let base = { x: 0, y: 0, w: 1, h: 1 };                           // the DOM box (without our transform), host px
+  let vw = 1, vh = 1;                                              // the host (measured on refresh: no layout read per scroll update)
   const measure = () => {
     gsap.set(box, { clearProps: 'transform' });
     const r = box.getBoundingClientRect(), hr = host.getBoundingClientRect();
     base = { x: r.left - hr.left, y: r.top - hr.top, w: r.width, h: r.height };
+    vw = host.clientWidth; vh = host.clientHeight;
   };
   let progress = 0;
   const place = () => {
-    const vw = host.clientWidth, vh = host.clientHeight;
     const c = smooth(clamp01((progress - 0.12) / 0.3));            // the word takes the middle of the screen
     const tw = vw * (vw > vh ? 0.72 : 0.9), th = vh * (vw > vh ? 0.5 : 0.36);
     const goal = { x: (vw - tw) / 2, y: (vh - th) / 2 + vh * 0.02, w: tw, h: th };
