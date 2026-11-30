@@ -173,3 +173,33 @@ export const words = {
   call: wordsState(),
   poster: -1,                                // dev only (?words=<index>): one word, formed and still, on black — for the stills
 };
+
+/**
+ * Hotel Management & Operation — "The Night the Hotel Wakes". Written by scenes/hotels-thread.ts (the cut, from the
+ * scroll), hotels-hero.ts, hotels-own.ts and hotels-properties.ts; read by acts/hotel.ts and its worlds
+ * (acts/hotel-model.ts: the drafting table, the maquette, the turntable · acts/hotel-lobby.ts: the lobby of light).
+ * A reel = what ONE act instance draws: world `a`, or a door from `a` to `b` (0 < t < 1). Part 2 gives each new host
+ * its own reel (hotelReel()) and its own worlds; the door works between any two of them.
+ */
+export type HotelWorldKey = 'model' | 'lobby';
+export interface HotelReel {
+  cut: { a: HotelWorldKey; b: HotelWorldKey; t: number; wings: 2 | 4 };   // wings 4 = revolving door · 2 = pivot pane
+}
+export const hotelReel = (a: HotelWorldKey): HotelReel => ({ cut: { a, b: a, t: 0, wings: 4 } });
+export const HOTEL_PROPERTIES = 3;           // hotel tower · serviced apartments · resort villas by the sea
+export const hotel = {
+  story: hotelReel('model'),                 // the sticky host behind chapters 1–3
+  stage: 'hero' as 'hero' | 'properties',    // how the model world is staged: the drafting table · the turntable at night
+  build: 0,                                  // 0…1 the least the build may show (scroll hurries the entrance; the act builds by itself)
+  night: 0,                                  // 0…1 night falls over the maquette
+  wake: 0,                                   // 0…1 its windows light up, room by room
+  walk: 0,                                   // 0…1 the camera's walk into the lobby
+  pillars: 0,                                // 0…3 the three lights of the lobby (the guest · the team · the investment)
+  staged: 0,                                 // 0…1 the staged line: the skylight opens fully
+  property: 0,                               // 0…2 the maquette on its turntable (fractions = one sinks, the next rises)
+  pointer: { x: 0, y: 0, on: false },        // the mouse over the hero (host NDC, -1…1) carries the lamp
+  spin: 0,                                   // a finger turns the maquette (radians; the scene adds the inertia)
+  side: 1 as 1 | -1,                         // 1 = the model stands right of the text (LTR) · -1 = left (RTL)
+  compact: false,                            // portrait / small screens: the model holds the upper part of the screen
+  poster: '' as '' | 'model' | 'lobby' | 'hotel' | 'apartments' | 'resorts',   // dev only (?hotel=…): stills for the css tier
+};

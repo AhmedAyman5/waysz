@@ -1,0 +1,303 @@
+---
+/**
+ * Hotels page · 4 «كل ما يحتاجه فندقك.. تحت إدارة واحدة» — chapter 4: THE ELEVATOR. Scene: hotels-lift.ts.
+ * A brass art-deco elevator: a half-moon floor indicator whose needle sweeps floor by floor with the scroll; at every
+ * floor the doors part (sideways on wide screens, top / bottom on phones) on that department as a small drawn vignette
+ * (a bell and a guest card at the front desk, folded linen, a dish under a cloche, a curve that follows the seasons, a
+ * crest among its contacts, a team, a ledger, a maintenance drawing, a checklist with its seal). The floor names are the
+ * department names; the nine floors are a real sequence, so they are numbered. An operating panel (3 × 3 buttons, links
+ * to each floor) takes you there. One sticky screen + one scrubbed trigger (not a pin); the departments that are not on
+ * screen are faded (opacity), never removed. The elevator is decorative art (aria-hidden, always LTR inside).
+ * No JS: the elevator stands open on the first floor and the nine departments are a plain ordered list.
+ */
+import type { Lang } from '../../i18n';
+import { DEPARTMENTS } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const n = DEPARTMENTS.items.length;
+const num = (i: number) => String(i + 1);
+
+// the half-moon dial: nine stops from −80° to +80° (needle angle of floor i)
+const DIAL = (i: number) => -80 + (i * 160) / (n - 1);
+const tick = (i: number, r0: number, r1: number) => {
+  const a = ((DIAL(i) - 90) * Math.PI) / 180;
+  return `M${(100 + Math.cos(a) * r0).toFixed(1)} ${(100 + Math.sin(a) * r0).toFixed(1)}L${(100 + Math.cos(a) * r1).toFixed(1)} ${(100 + Math.sin(a) * r1).toFixed(1)}`;
+};
+const at = (i: number, r: number) => {
+  const a = ((DIAL(i) - 90) * Math.PI) / 180;
+  return { x: (100 + Math.cos(a) * r).toFixed(1), y: (100 + Math.sin(a) * r + 3.5).toFixed(1) };
+};
+
+// a gear for the maintenance drawing (10 teeth)
+const gear = (() => {
+  const cx = 96, cy = 100, r0 = 22, r1 = 29, teeth = 10, pts: string[] = [];
+  for (let i = 0; i < teeth * 4; i++) {
+    const a = (i / (teeth * 4)) * Math.PI * 2, r = i % 4 < 2 ? r1 : r0;
+    pts.push(`${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`);
+  }
+  return `M${pts.join('L')}Z`;
+})();
+
+/** the nine vignettes (240 × 180, stroke only). [data-pop] pops in, [data-y] moves by that many units, [data-ring] glows */
+const VIG: Record<string, string> = {
+  front: `<path d="M18 142h204M30 142v24M210 142v24"/>
+    <g data-pop><path d="M80 134h62"/><path d="M86 134a25 25 0 0 1 50 0"/><path d="M111 109v-6M104 103h14"/><path d="M95 124a15 15 0 0 1 7-9"/></g>
+    <path data-ring d="M146 100a22 22 0 0 1 9 15M153 88a36 36 0 0 1 15 26"/>
+    <g data-y="-6"><path d="M152 124l40-6 4 26-40 6Z"/><path d="M160 128l16-2"/><circle cx="186" cy="132" r="3"/></g>
+    <path d="M34 142l12-38h34l-12 38"/><path d="M50 118h20M48 127h16"/>`,
+  housekeeping: `<rect x="22" y="70" width="112" height="44" rx="8"/><path d="M14 150v-38h154v38"/><path d="M14 128h154"/>
+    <rect x="32" y="98" width="44" height="15" rx="7"/><rect x="84" y="98" width="44" height="15" rx="7"/>
+    <path d="M178 150v-34h48v34"/>
+    <g data-y="-4"><rect x="181" y="103" width="42" height="12" rx="5"/><rect x="184" y="91" width="36" height="12" rx="5"/><rect x="187" y="79" width="30" height="12" rx="5"/></g>
+    <path data-pop d="M202 79c0-10 5-16 11-18M205 71c-4-2-8-2-10 1M210 65c2-4 6-6 9-5"/>`,
+  food: `<path d="M22 152h196"/><ellipse cx="120" cy="142" rx="64" ry="10"/><ellipse cx="120" cy="141" rx="44" ry="6"/>
+    <path d="M94 138c6-15 46-15 52 0"/><path d="M110 126c4-6 12-6 16 0"/>
+    <path data-pop d="M106 118c-6-8 6-12 0-20M122 114c-6-8 6-12 0-20M138 118c-6-8 6-12 0-20"/>
+    <g data-y="-40"><path d="M64 138a56 48 0 0 1 112 0"/><path d="M58 138h124"/><circle cx="120" cy="84" r="4"/><path d="M120 88v2"/></g>`,
+  revenue: `<path d="M22 146h198M22 146V36"/><path d="M22 74h198M22 110h198" stroke-dasharray="2 7" opacity="0.45"/>
+    <path d="M22 122C50 122 62 72 94 72s44 56 74 38 38-52 52-56"/>
+    <circle data-pop cx="94" cy="72" r="4"/><circle data-pop cx="220" cy="54" r="4"/>
+    <circle cx="50" cy="164" r="5"/><path d="M50 153v-3M50 178v-3M39 164h-3M64 164h-3"/>
+    <path d="M96 172c0-10 8-15 13-15 0 9-5 15-13 15ZM96 172l8-8"/>
+    <path d="M150 156v16M142 164h16M144 158l12 12M156 158l-12 12"/>
+    <circle cx="200" cy="164" r="3"/><circle cx="200" cy="157" r="3.5"/><circle cx="207" cy="164" r="3.5"/><circle cx="200" cy="171" r="3.5"/><circle cx="193" cy="164" r="3.5"/>`,
+  sales: `<path d="M120 52l30 12v28c0 20-14 32-30 38-16-6-30-18-30-38V64Z"/><path d="M104 84h32M108 96h24"/>
+    <path data-ring d="M86 46a50 50 0 0 1 68 0M78 36a64 64 0 0 1 84 0"/>
+    <path d="M30 80V44h26v36M36 52h4M46 52h4M36 60h4M46 60h4M36 68h4M46 68h4"/>
+    <path d="M214 40l-22 8 8 4 4 8 10-20Z"/>
+    <path d="M26 160h36M30 160v-12h28v12M37 148l7-14 7 14"/>
+    <circle cx="196" cy="148" r="13"/><path d="M183 148h26M196 135c-6 6-6 20 0 26M196 135c6 6 6 20 0 26"/>
+    <path d="M60 64l28 12M182 58l-30 16M62 148l32-24M182 142l-32-20" stroke-dasharray="3 4"/>`,
+  people: `<path d="M36 152h168"/>
+    <circle cx="72" cy="86" r="13"/><path d="M48 144c0-24 10-38 24-38s24 14 24 38"/>
+    <circle cx="120" cy="80" r="14"/><path d="M94 144c0-26 11-42 26-42s26 16 26 42"/>
+    <circle cx="168" cy="86" r="13"/><path d="M144 144c0-24 10-38 24-38s24 14 24 38"/>
+    <path data-pop d="M120 34l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z"/>
+    <path d="M212 132V74M203 84l9-10 9 10"/>`,
+  finance: `<path d="M22 148V52c32-8 66-8 98 4 32-12 66-12 98-4v96c-32-8-66-8-98 4-32-12-66-12-98-4Z"/><path d="M120 56v96"/>
+    <path d="M36 74h66M36 90h56M36 106h62M36 122h46M134 74h50M134 90h56M134 106h42M134 122h52"/>
+    <path data-pop d="M192 70l4 4 8-8M192 86l4 4 8-8M192 102l4 4 8-8"/>
+    <g data-y="-6"><path d="M58 172l64-36M118 138l7-4 3 5-7 4Z"/></g>`,
+  engineering: `<rect x="26" y="40" width="188" height="122" rx="4"/>
+    <path d="M26 70h188M26 100h188M26 130h188M72 40v122M118 40v122M164 40v122" opacity="0.35"/>
+    <path d="${gear}"/><circle cx="96" cy="100" r="9"/>
+    <g data-y="-8"><path d="M146 142l34-34"/><path d="M176 94a13 13 0 1 0 16 16l-9-2-5-5Z"/></g>
+    <path d="M44 150h104M44 146v8M148 146v8"/>`,
+  quality: `<rect x="56" y="40" width="104" height="128" rx="8"/><path d="M94 40v-8h28v8"/>
+    <rect x="72" y="64" width="13" height="13" rx="2"/><path d="M94 70h50"/>
+    <rect x="72" y="94" width="13" height="13" rx="2"/><path d="M94 100h44"/>
+    <rect x="72" y="124" width="13" height="13" rx="2"/><path d="M94 130h48"/>
+    <path data-pop d="M74 70l4 4 8-9M74 100l4 4 8-9M74 130l4 4 8-9"/>
+    <g data-y="-14"><circle cx="176" cy="134" r="22"/><circle cx="176" cy="134" r="15"/><path d="M164 152l-8 22 10-6 6 10 4-22M188 152l8 22-10-6-6 10-4-22"/></g>`,
+};
+---
+<section class="hlift" id="departments" data-scene="hotels-lift" data-waypoint aria-labelledby="hlift-title" style={`--n: ${n}`}>
+  <div class="hlift__view">
+    <div class="hlift__in container">
+      <header class="hlift__head">
+        <span class="h-rule" aria-hidden="true"></span>
+        <h2 class="h-h2 hlift__title" id="hlift-title">{DEPARTMENTS.title[lang]}</h2>
+        <p class="h-lead hlift__intro">{DEPARTMENTS.intro[lang]}</p>
+      </header>
+
+      <div class="hlift__stage">
+        <div class="lift" aria-hidden="true" style="--open: 1; --needle: -80">
+          <div class="lift__crown">
+            <svg class="lift__dial" viewBox="0 0 200 112">
+              <path class="dial__arc" d="M18 100a82 82 0 0 1 164 0" />
+              <path class="dial__arc dial__arc--in" d="M30 100a70 70 0 0 1 140 0" />
+              {DEPARTMENTS.items.map((_, i) => (
+                <g class:list={['dial__stop', { 'is-here': i === 0 }]} data-i={i}>
+                  <path d={tick(i, 72, 80)} />
+                  <circle cx={at(i, 89).x} cy={(Number(at(i, 89).y) - 3.5).toFixed(1)} r="2.2" />
+                  <text x={at(i, 61).x} y={at(i, 61).y}>{num(i)}</text>
+                </g>
+              ))}
+              <g class="dial__needle"><path d="M100 100L100 30" /><path d="M96 100a4 4 0 0 0 8 0" /></g>
+              <circle class="dial__hub" cx="100" cy="100" r="7" />
+              <path class="dial__base" d="M10 104h180" />
+            </svg>
+          </div>
+          <div class="lift__frame">
+            <div class="lift__car">
+              {DEPARTMENTS.items.map((d, i) => (
+                <svg class:list={['vig', { 'is-on': i === 0 }]} data-i={i} viewBox="0 0 240 180" set:html={VIG[d.key]} />
+              ))}
+            </div>
+            <div class="lift__door lift__door--a"><i class="door__deco"></i></div>
+            <div class="lift__door lift__door--b"><i class="door__deco"></i></div>
+          </div>
+          <div class="lift__sill"></div>
+        </div>
+
+        <nav class="lift__panel" aria-label={DEPARTMENTS.title[lang]}>
+          {DEPARTMENTS.items.map((d, i) => (
+            <a class:list={['lift__btn', { 'is-here': i === 0 }]} href={`#floor-${d.key}`} data-i={i} aria-label={`${num(i)} · ${d.name[lang]}`}>
+              <span aria-hidden="true">{num(i)}</span>
+            </a>
+          ))}
+        </nav>
+
+        <ol class="hlift__floors" role="list">
+          {DEPARTMENTS.items.map((d, i) => (
+            <li class:list={['floor', { 'is-active': i === 0 }]} id={`floor-${d.key}`} data-i={i}>
+              <span class="floor__no" aria-hidden="true">{num(i).padStart(2, '0')}</span>
+              <h3 class="floor__name">{d.name[lang]}</h3>
+              <p class="floor__text">{d.text[lang]}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hlift {
+    position: relative; padding-block: var(--section-y);
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 60%, color-mix(in srgb, var(--color-area-hotels) 7%, transparent), transparent 70%),
+      var(--color-bg-alt);
+  }
+  .hlift__in { display: grid; gap: var(--space-7); }
+  .hlift__intro { margin-block-start: var(--space-5); }
+  .hlift__stage { display: grid; gap: var(--space-6); justify-items: center; }
+
+  /* ---------- the elevator (decorative, always LTR inside) ---------- */
+  .lift { direction: ltr; position: relative; width: min(100%, 22rem); display: grid; justify-items: center; }
+  .lift__crown { width: 78%; margin-block-end: -2px; }
+  .lift__dial { display: block; width: 100%; overflow: visible; }
+  .dial__arc { fill: none; stroke: var(--color-area-hotels); stroke-width: 1.4; }
+  .dial__arc--in { stroke-width: 0.8; opacity: 0.55; }
+  .dial__base { stroke: var(--color-area-hotels); stroke-width: 2; }
+  .dial__stop path { stroke: var(--color-area-hotels); stroke-width: 1.2; }
+  .dial__stop circle { fill: color-mix(in srgb, var(--color-area-hotels) 30%, var(--color-bg)); transition: fill var(--dur-base) var(--ease-out), filter var(--dur-base) var(--ease-out); }
+  .dial__stop text { fill: color-mix(in srgb, var(--color-area-hotels) 70%, var(--color-ink)); font-size: 10px; font-family: var(--font-body); font-weight: var(--weight-bold); text-anchor: middle; }
+  .dial__stop:global(.is-here) circle { fill: var(--color-area-hotels-soft); filter: drop-shadow(0 0 4px var(--color-area-hotels)); }
+  .dial__needle { transform-origin: 100px 100px; transform: rotate(calc(var(--needle) * 1deg)); }
+  .dial__needle path { fill: none; stroke: var(--color-area-hotels-soft); stroke-width: 2; stroke-linecap: round; }
+  .dial__hub { fill: var(--color-area-hotels); }
+
+  .lift__frame {
+    position: relative; width: 100%; aspect-ratio: 5 / 7; overflow: hidden;
+    border: 10px solid transparent; border-radius: 120px 120px 6px 6px / 70px 70px 6px 6px;
+    background:
+      linear-gradient(var(--color-bg), var(--color-bg)) padding-box,
+      linear-gradient(160deg, var(--color-area-hotels-soft), color-mix(in srgb, var(--color-area-hotels) 60%, var(--color-bg)) 40%, var(--color-area-hotels) 70%, color-mix(in srgb, var(--color-area-hotels) 50%, var(--color-bg))) border-box;
+    box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7), inset 0 0 0 1px color-mix(in srgb, var(--color-area-hotels) 40%, transparent);
+  }
+  .lift__car {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 20%, color-mix(in srgb, var(--color-area-hotels) 30%, transparent), transparent 70%),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-area-hotels) 10%, var(--color-bg)), var(--color-bg) 80%);
+  }
+  .vig {
+    grid-area: 1 / 1; width: 86%; height: auto; overflow: visible; opacity: 0;
+    fill: none; stroke: var(--color-area-hotels-soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .vig:global(.is-on) { opacity: 1; }
+  .lift__door {
+    position: absolute; inset-block: 0; width: 50%;
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 4px),
+      linear-gradient(100deg, color-mix(in srgb, var(--color-area-hotels) 55%, var(--color-bg)), color-mix(in srgb, var(--color-area-hotels) 80%, var(--color-bg)) 45%, color-mix(in srgb, var(--color-area-hotels) 45%, var(--color-bg)));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-area-hotels-soft) 40%, transparent);
+  }
+  .lift__door--a { inset-inline-start: 0; translate: calc(var(--open) * -100%) 0; }
+  .lift__door--b { inset-inline-end: 0; translate: calc(var(--open) * 100%) 0; }
+  /* an art-deco inlay: a sunburst of fine lines inside a framed panel */
+  .door__deco {
+    position: absolute; inset: 12% 14%;
+    border: 1px solid color-mix(in srgb, var(--color-area-hotels-soft) 60%, transparent);
+    background: repeating-conic-gradient(from -45deg at 50% 100%, color-mix(in srgb, var(--color-area-hotels-soft) 35%, transparent) 0 0.6deg, transparent 0.6deg 9deg);
+    mask-image: linear-gradient(to bottom, black, transparent 85%); -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%);
+  }
+  .lift__sill { width: 106%; height: 8px; margin-block-start: 2px; border-radius: 2px; background: linear-gradient(to bottom, var(--color-area-hotels), color-mix(in srgb, var(--color-area-hotels) 40%, var(--color-bg))); }
+
+  /* the operating panel: 3 × 3 brass buttons */
+  .lift__panel {
+    display: grid; grid-template-columns: repeat(3, 44px); gap: var(--space-2); padding: var(--space-3);
+    border-radius: var(--radius-md); border: 1px solid color-mix(in srgb, var(--color-area-hotels) 40%, transparent);
+    background: color-mix(in srgb, var(--color-area-hotels) 6%, var(--color-bg));
+    direction: ltr;
+  }
+  .lift__btn {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; text-decoration: none;
+    font-weight: var(--weight-bold); font-size: var(--text-sm); color: var(--color-ink);
+    border: 1px solid color-mix(in srgb, var(--color-area-hotels) 55%, transparent);
+    transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+  }
+  .lift__btn:hover { border-color: var(--color-area-hotels); }
+  .lift__btn:global(.is-here) { background: var(--color-area-hotels); color: var(--color-on-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--color-area-hotels) 60%, transparent); }
+
+  .hlift__floors { display: grid; gap: var(--space-6); width: 100%; }
+  .floor { display: grid; gap: var(--space-2); padding-block-start: var(--space-4); border-block-start: 1px solid color-mix(in srgb, var(--color-area-hotels) 30%, transparent); }
+  .floor__no { font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-area-hotels); letter-spacing: 0.08em; }
+  .floor__name { font-size: var(--text-2xl); font-weight: var(--weight-bold); line-height: 1.3; }
+  .floor__text { max-width: 46ch; font-size: var(--text-lg); line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+
+  /* ---------- with JS: one sticky screen, the floors take turns ---------- */
+  .hlift:global(.is-scrub) { padding-block: 0; height: calc(100lvh + var(--n) * 62lvh); }
+  .hlift:global(.is-scrub) .hlift__view { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; display: grid; align-items: center; }
+  .hlift:global(.is-scrub) .hlift__in { padding-block: calc(76px + var(--space-4)) var(--space-6); gap: var(--space-5); }
+  .hlift:global(.is-scrub) .hlift__floors { gap: 0; }
+  .hlift:global(.is-scrub) .floor { grid-area: 1 / 1; opacity: 0; translate: 0 14px; transition: opacity 0.5s var(--ease-out), translate 0.7s var(--ease-out); border: 0; padding: 0; }
+  .hlift:global(.is-scrub) .floor:global(.is-active) { opacity: 1; translate: 0 0; }
+
+  @media (min-width: 1024px) {
+    /* text on the reading side · the elevator · its operating panel */
+    .hlift:global(.is-scrub) .hlift__in {
+      grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto auto;
+      column-gap: clamp(2rem, 5vw, 5rem); row-gap: var(--space-6); align-items: center;
+    }
+    .hlift:global(.is-scrub) .hlift__stage { display: contents; }
+    .hlift:global(.is-scrub) .hlift__head { grid-column: 1; grid-row: 1; align-self: end; }
+    .hlift:global(.is-scrub) .hlift__floors { grid-column: 1; grid-row: 2; align-self: start; max-width: 34rem; }
+    .hlift:global(.is-scrub) .lift { grid-column: 2; grid-row: 1 / span 2; width: auto; height: min(74vh, 44rem); grid-template-rows: auto minmax(0, 1fr) auto; }
+    .hlift:global(.is-scrub) .lift__frame { width: auto; height: 100%; }
+    .hlift:global(.is-scrub) .lift__crown { width: calc(min(74vh, 44rem) * 0.36); }
+    .hlift:global(.is-scrub) .hlift__title { font-size: clamp(2rem, 1.1rem + 2.4vw, 3.4rem); }
+    .hlift:global(.is-scrub) .lift__panel { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+    .hlift:global(.is-scrub) .floor__name { font-size: var(--text-2xl); }
+  }
+  @media (max-width: 1023px) {
+    .hlift:global(.is-scrub) .hlift__intro { margin-block-start: var(--space-3); font-size: var(--text-sm); line-height: 1.75; }
+    .hlift:global(.is-scrub) .hlift__title { font-size: clamp(1.8rem, 1.1rem + 3.4vw, 3rem); }
+    .hlift:global(.is-scrub) .hlift__stage { grid-template-columns: auto auto; align-items: end; justify-content: center; column-gap: var(--space-4); row-gap: var(--space-5); }
+    .hlift:global(.is-scrub) .lift { width: auto; height: min(38vh, 22rem); grid-template-rows: auto minmax(0, 1fr) auto; }
+    .hlift:global(.is-scrub) .lift__frame { width: auto; height: 100%; }
+    .hlift:global(.is-scrub) .lift__crown { width: calc(min(38vh, 22rem) * 0.5); }
+    .hlift:global(.is-scrub) .hlift__floors { grid-column: 1 / -1; }
+    .hlift:global(.is-scrub) .floor__name { font-size: var(--text-xl); }
+    .hlift:global(.is-scrub) .floor__text { font-size: var(--text-sm); line-height: 1.75; }
+    /* phones: the doors part top and bottom */
+    .lift__door { inset-inline: 0; width: auto; height: 50%; }
+    .lift__door--a { inset-block: 0 auto; translate: 0 calc(var(--open) * -100%); }
+    .lift__door--b { inset-block: auto 0; translate: 0 calc(var(--open) * 100%); }
+  }
+  /* tablets, portrait (≈ 640–1100px wide): the heading across the top; the department and the operating panel on the
+     reading side; a tall elevator beside them, its doors parting sideways like on desktop */
+  @media (min-width: 640px) and (max-width: 1100px) and (orientation: portrait) {
+    .hlift:global(.is-scrub) .hlift__in {
+      grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto;
+      column-gap: clamp(1.5rem, 4vw, 3.5rem); row-gap: var(--space-6); align-content: center;
+    }
+    .hlift:global(.is-scrub) .hlift__stage { display: contents; }
+    .hlift:global(.is-scrub) .hlift__head { grid-column: 1 / -1; grid-row: 1; }
+    .hlift:global(.is-scrub) .hlift__floors { grid-column: 1; grid-row: 2; align-self: end; }
+    .hlift:global(.is-scrub) .lift__panel { grid-column: 1; grid-row: 3; align-self: start; justify-self: start; grid-template-columns: repeat(3, 52px); }
+    .hlift:global(.is-scrub) .lift__btn { width: 52px; height: 52px; font-size: var(--text-base); }
+    .hlift:global(.is-scrub) .lift { grid-column: 2; grid-row: 2 / span 2; width: auto; height: min(56vh, 46rem); }
+    .hlift:global(.is-scrub) .lift__frame { width: auto; height: 100%; }
+    .hlift:global(.is-scrub) .lift__crown { width: calc(min(56vh, 46rem) * 0.36); }
+    .hlift:global(.is-scrub) .hlift__title { font-size: clamp(2.2rem, 1.2rem + 3vw, 3.4rem); }
+    .hlift:global(.is-scrub) .hlift__intro { font-size: var(--text-base); }
+    .hlift:global(.is-scrub) .floor__name { font-size: var(--text-2xl); }
+    .hlift:global(.is-scrub) .floor__text { font-size: var(--text-base); line-height: 1.8; }
+    .lift__door { inset-block: 0; inset-inline: auto; width: 50%; height: auto; }
+    .lift__door--a { inset-inline-start: 0; translate: calc(var(--open) * -100%) 0; }
+    .lift__door--b { inset-inline-end: 0; translate: calc(var(--open) * 100%) 0; }
+  }
+</style>

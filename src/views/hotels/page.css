@@ -1,0 +1,31 @@
+/* Hotel Management & Operation — the rules its sections share. The page's gold is champagne (--color-area-hotels):
+   the page scope points the accent tokens at it, so buttons, links and the plane cursor wear the hotel's colour. */
+.hpage {
+  position: relative; overflow-x: clip;
+  --color-accent: var(--color-area-hotels);
+  --color-accent-strong: var(--color-area-hotels);
+  --color-link: var(--color-area-hotels-soft);
+}
+.hpage .theme-light { --color-accent-ink: var(--color-area-hotels-ink); --color-link: var(--color-area-hotels-ink); }
+
+/* chapters 1–3: ONE stage host that sticks to the screen while the three sections scroll over it */
+.hstory { position: relative; }
+.hstory__stage { position: sticky; inset: 0 auto auto 0; width: 100%; height: 100vh; height: 100lvh; }
+.hstory__body { position: relative; margin-block-start: -100vh; margin-block-start: -100lvh; }
+/* our stills of the 3D (no JS, css tier, and until the canvas paints): they step aside while it draws */
+.hpage .h-still { transition: opacity 0.9s var(--ease-out); }
+.hstory__stage.is-drawing ~ .hstory__body .h-still { opacity: 0; }
+
+/* section headings: one family, hierarchy by size and weight */
+.hpage .h-h2 { font-size: clamp(2.2rem, 1.25rem + 4.2vw, 5rem); font-weight: var(--weight-bold); line-height: 1.14; text-wrap: balance; }
+[dir='rtl'] .hpage .h-h2 { line-height: 1.36; }
+.hpage .h-lead { max-width: 60ch; font-size: var(--text-lg); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+@media (max-width: 639px) { .hpage .h-lead { font-size: var(--text-base); } }
+/* a fine champagne rule that opens a section (decorative) */
+.hpage .h-rule { display: block; width: 64px; height: 1px; background: var(--color-area-hotels); margin-block-end: var(--space-5); }
+
+/* part 2 hooks: where a section's cinematic moment will be drawn (empty and inert now) */
+.hpage .h-hook { position: absolute; inset: 0; pointer-events: none; }
+
+/* dev: re-rendering the stills (scripts/render-hotel-stills.mjs) — only the stage stays */
+.hpage.is-poster .hstory__body, .hpage.is-poster > :not(.hstory) { visibility: hidden; }

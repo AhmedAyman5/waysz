@@ -26,11 +26,12 @@ export const GROUP_PAGE: Record<Area, string> = {
 
 /**
  * The MAIN services of WaysZ, as equals: the four areas + the services that stand on their own beside them
- * (Certified Translation & Interpreting now; Hotel Management & Operation will be the sixth — add ONE entry here,
- * its i18n name + line (`areas.<key>`, `nav.areaLine.<key>`), its emblem and its `--color-area-<key>` token).
- * Read by the header's services panel and Home §1.3. AREAS (the four) still drives the Services page tabs and its sky.
+ * (Certified Translation & Interpreting, Hotel Management & Operation). Adding one = ONE entry here + its i18n name and
+ * line (`areas.<key>`, `nav.areaLine.<key>`), its emblem and its `--color-area-<key>` token (CLAUDE.md "Adding a main service").
+ * Read by the header's services panel, the footer and Home §1.3. AREAS (the four) still drives the Services page tabs and its sky.
+ * Hotels belongs to no area, so it has no card in SERVICES below.
  */
-export type MainKey = Area | 'translation';
+export type MainKey = Area | 'translation' | 'hotels';
 export interface MainService {
   key: MainKey;
   href: string;                          // Arabic path: localizePath(href, lang)
@@ -38,8 +39,10 @@ export interface MainService {
   line: Record<Lang, string>;            // one line for the header panel
   emblem: string;                        // line icon, 48 × 48, stroke only
 }
-const MAIN_PAGE: Record<MainKey, string> = { ...GROUP_PAGE, translation: '/services/certified-translation/' };
-export const MAIN_SERVICES: MainService[] = ([...AREAS, 'translation'] as MainKey[]).map((key) => ({
+const MAIN_PAGE: Record<MainKey, string> = {
+  ...GROUP_PAGE, translation: '/services/certified-translation/', hotels: '/services/hotel-management/',
+};
+export const MAIN_SERVICES: MainService[] = ([...AREAS, 'translation', 'hotels'] as MainKey[]).map((key) => ({
   key,
   href: MAIN_PAGE[key],
   name: { ar: ar.areas[key], en: en.areas[key] },

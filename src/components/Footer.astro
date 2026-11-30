@@ -9,7 +9,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const year = new Date().getFullYear();
-// «مجالاتنا»: the MAIN services (src/data/services.ts), same order as the header's panel — five now, six with hotels
+// «مجالاتنا»: the MAIN services (src/data/services.ts), same order as the header's panel — six
 const areas = MAIN_SERVICES.map((m) => ({ label: m.name[lang], href: localizePath(m.href, lang) }));
 ---
 <footer class="site-footer theme-dark" data-scene="footer-landing">

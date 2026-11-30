@@ -61,6 +61,7 @@ export function createWipeAct(host: HTMLElement, images: HTMLImageElement[], sty
     uAmber: { value: token('--color-accent', dark) },
     uNavy: { value: token('--color-bg', dark) },
     uCloudLit: { value: token('--color-accent', page, ['--color-surface', 14]) },
+    uBrass: { value: token('--color-area-hotels', dark) },
   };
   const material = new ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment, defines: { OCT } });
   const mesh = new Mesh(new PlaneGeometry(2, 2), material);

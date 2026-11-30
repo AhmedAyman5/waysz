@@ -1,8 +1,9 @@
 ---
 /**
- * About §7 — hotel management and operation (the client's new area; its own page comes later).
+ * About §7 — hotel management and operation (the sixth main service; its page: /services/hotel-management/).
  * The art is ours: three gold arches that draw themselves once (data-draw), echoing the arch of the founder's
- * portrait further down. The button opens the contact form with «إدارة وتشغيل الفنادق» selected.
+ * portrait further down. The button opens the contact form with «إدارة وتشغيل الفنادق» selected; a quieter text
+ * link under it opens the service's own page (docs/copy/hotels.md).
  */
 import { localizePath, type Lang } from '../../i18n';
 import type { AboutCopy } from './copy';
@@ -18,7 +19,13 @@ const { c, lang } = Astro.props;
       <div class="hotels__copy">
         <h2 class="ab-h2" id="hotels-title" data-split="words">{c.hotels.title}</h2>
         <p class="hotels__text" data-reveal="up"><Bidi text={c.hotels.text} lang={lang} /></p>
-        <a class="btn btn--accent hotels__btn" href={`${localizePath('/contact/', lang)}?service=hotels`} data-magnetic>{c.hotels.button}</a>
+        <div class="hotels__actions">
+          <a class="btn btn--accent hotels__btn" href={`${localizePath('/contact/', lang)}?service=hotels`} data-magnetic>{c.hotels.button}</a>
+          <a class="hotels__more link-arrow" href={localizePath('/services/hotel-management/', lang)}>
+            {c.hotels.more}
+            <svg class="icon-dir" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
       </div>
       <svg class="hotels__art" viewBox="0 0 400 470" aria-hidden="true" focusable="false">
         <path data-draw d="M30 460V214a170 170 0 0 1 340 0v246" />
@@ -35,7 +42,10 @@ const { c, lang } = Astro.props;
   .hotels__grid { display: grid; gap: var(--space-8); align-items: center; }
   .hotels__copy { display: grid; gap: var(--space-6); justify-items: start; }
   .hotels__text { max-width: 58ch; font-size: var(--text-lg); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
-  .hotels__btn { margin-block-start: var(--space-3); min-height: 54px; padding-inline: var(--space-7); white-space: normal; text-align: center; }
+  .hotels__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); margin-block-start: var(--space-3); }
+  .hotels__more { min-height: 44px; font-size: var(--text-base); color: var(--color-ink); text-decoration: none; border-block-end: 1px solid color-mix(in srgb, var(--color-area-hotels) 60%, transparent); }
+  .hotels__more:hover { color: var(--color-link); }
+  .hotels__btn { min-height: 54px; padding-inline: var(--space-7); white-space: normal; text-align: center; }
   .hotels__art { width: min(240px, 60%); justify-self: center; overflow: visible; }
   .hotels__art path { fill: none; stroke: var(--color-accent); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
   @media (min-width: 1024px) {

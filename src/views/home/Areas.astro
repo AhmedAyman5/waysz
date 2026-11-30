@@ -1,7 +1,7 @@
 ---
 /**
  * Home §1.3 «مجالات خدماتنا» — one destination per MAIN service (the four areas + Certified Translation &
- * Interpreting; hotels later = one more entry in DEST). Scene: motion/scenes/areas.ts.
+ * Interpreting + Hotel Management & Operation). Scene: motion/scenes/areas.ts.
  * One sticky screen (CSS sticky, not a pin): we come out of the cloud of §1.2b onto the section title, then
  * each area arrives through a different transition. With WebGL the photos are drawn in the shared stage
  * (acts/wipe.ts); the css tier wipes the same <img>s with clip-path.
@@ -16,20 +16,22 @@ import travel from '../../assets/media/travel-terminal.jpg';
 import events from '../../assets/media/events-hall.jpg';
 import software from '../../assets/media/software-code.jpg';
 import translation from '../../assets/media/translation-desk.jpg';
+import hotels from '../../assets/media/hotels-lobby.jpg';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const rtl = lang === 'ar';
 
-// Copy: brief §1.3 (Arabic is the source; English is a faithful translation) + docs/copy/translation.md for the fifth.
+// Copy: brief §1.3 (Arabic is the source; English is a faithful translation) + docs/copy/translation.md for the fifth
+// + docs/copy/hotels.md for the sixth.
 const title = { ar: 'مجالات خدماتنا', en: 'Our service areas' }[lang];
 
 /**
- * One destination per MAIN service (src/data/services.ts), in that order. Adding the sixth (hotels) = one entry here:
+ * One destination per MAIN service (src/data/services.ts), in that order. A new main service = one entry here:
  *   img     the full-screen photo (src/assets/media, credited in docs/media-credits.md)
  *   side    the physical side of the photo that is free for text · focus: horizontal focal point when cropped (%)
- *   style   its WebGL transition in shaders/wipe.glsl.ts (0 cloud · 1 liquid · 2 light sweep · 3 iris · 4 ink)
+ *   style   its WebGL transition in shaders/wipe.glsl.ts (0 cloud · 1 liquid · 2 light sweep · 3 iris · 4 ink · 5 revolving door)
  *   wipe    the clip-path version of that transition for the css tier (WIPES in scenes/areas.ts)
  *   copy    [text, link]  ·  icon: line icon (48 × 48, stroke only), [data-tilt] parts settle into place
  */
@@ -75,6 +77,16 @@ const DEST: Record<MainKey, Dest> = {
       en: ['Certified translation of your official, legal and commercial documents, and interpreting for your conferences and meetings — from and into Arabic, English and every language.', 'Explore translation services'],
     },
     icon: '<path d="M6 13a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v3a6 6 0 0 1-6 6h-5l-5 4v-4.4A6 6 0 0 1 6 16Z"/><path d="M12 14.5h8"/><g data-tilt><path d="M42 32a6 6 0 0 0-6-6h-8a6 6 0 0 0-6 6v3a6 6 0 0 0 6 6h5l5 4v-4.4a6 6 0 0 0 4-5.6Z"/><path d="M28 33.5h8"/></g><path d="M26 17c6 0 10 2 12 6"/>',
+  },
+  // a double-height hotel lobby at night (gold lines, a chandelier); the dark glass wall on the right is free for the text.
+  // It arrives through a revolving door.
+  hotels: {
+    img: hotels, hue: '--hue-hotels', side: 'right', focus: 40, style: 5, wipe: 'door',
+    copy: {
+      ar: ['إدارة وتشغيل الفنادق والشقق الفندقية والقرى السياحية بمعايير الضيافة الراقية، لملّاك المنشآت والمستثمرين في قطاع الضيافة.', 'استكشف إدارة الفنادق'],
+      en: ['Managing and operating hotels, serviced apartments and tourist resorts to the standards of fine hospitality, for property owners and investors.', 'Explore hotel management'],
+    },
+    icon: '<path d="M8 36h32M5 41h38"/><g data-tilt><path d="M10 36a14 14 0 0 1 28 0"/><path d="M15.5 30a9.5 9.5 0 0 1 5-5.5"/></g><path d="M24 22v-4M20 18h8"/>',
   },
 };
 const areas = MAIN_SERVICES.map((m) => ({ key: m.key, name: m.name[lang], href: localizePath(m.href, lang), ...DEST[m.key] }));

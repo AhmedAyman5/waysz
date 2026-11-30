@@ -1,0 +1,58 @@
+---
+/**
+ * Hotels page · 10 FAQ (for owners and investors) — a light island in the night: the hotel's stationery. Scenes:
+ * accordion (the shared open / close) + hotels-faq (heading by words, rows arrive, closed answers `inert`).
+ * Without JS every answer is open.
+ * PART 2 hook (`.h-hook[data-hook=stationery]`): each answer opens as a card of hotel stationery, folded and embossed.
+ */
+import { useTranslations, type Lang } from '../../i18n';
+import { FAQ } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+<section class="hfaq theme-light" id="faq" data-scene="accordion hotels-faq" data-waypoint aria-labelledby="hfaq-title">
+  <div class="h-hook" data-hook="stationery" aria-hidden="true"></div>
+  <div class="container hfaq__in">
+    <header>
+      <span class="h-rule" aria-hidden="true"></span>
+      <h2 class="h-h2 hfaq__title" id="hfaq-title">{t.service.faq}</h2>
+    </header>
+    <div class="hfaq__list">
+      {FAQ.items.map((x, i) => (
+        <div class="faq__item">
+          <h3 class="hfaq__q">
+            <button type="button" aria-expanded="false" aria-controls={`hfaq-${i}`}>
+              <span>{x.q[lang]}</span>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </h3>
+          <div class="faq__panel" id={`hfaq-${i}`}>
+            <p class="hfaq__a">{x.a[lang]}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hfaq { position: relative; padding-block: var(--section-y); background: var(--color-bg); }
+  .hfaq .h-rule { background: var(--color-area-hotels-ink); }
+  .hfaq__in { display: grid; gap: var(--space-7); }
+  @media (min-width: 1024px) { .hfaq__in { grid-template-columns: 0.8fr 1.2fr; align-items: start; } }
+  .hfaq__list { border-block-start: 1px solid var(--color-border); }
+  .hfaq :global(.faq__item) { border-block-end: 1px solid var(--color-border); }
+  .hfaq__q { font: inherit; }
+  .hfaq__q button {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
+    width: 100%; min-height: 44px; padding-block: var(--space-5); text-align: start;
+    font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lg); line-height: 1.5;
+  }
+  .hfaq__q button:hover { color: var(--color-area-hotels-ink); }
+  .hfaq__q svg { flex: none; fill: none; stroke: var(--color-area-hotels-ink); stroke-width: 1.8; stroke-linecap: round; transition: rotate var(--dur-base) var(--ease-out); }
+  .hfaq__q button[aria-expanded='true'] svg { rotate: 45deg; }
+  :global(html:not(.js)) .hfaq__q svg { display: none; }
+  .hfaq__a { padding-block-end: var(--space-5); max-width: 62ch; line-height: 1.85; color: var(--color-ink); }
+</style>

@@ -22,7 +22,7 @@ const links = [
   { href: localizePath('/contact/', lang), label: t.nav.contact },
 ];
 // §1.1 «قائمة خدماتنا»: the MAIN services as equals — the four areas (group pages, brief §2.1–§2.4) + Certified
-// Translation & Interpreting (+ Hotel Management & Operation later): one entry each in MAIN_SERVICES
+// Translation & Interpreting + Hotel Management & Operation: one entry each in MAIN_SERVICES (six tiles, 3 × 2)
 const areas = MAIN_SERVICES.map((m) => ({
   key: m.key, label: m.name[lang], line: m.line[lang], href: localizePath(m.href, lang), emblem: m.emblem,
 }));

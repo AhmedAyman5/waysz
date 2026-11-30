@@ -66,6 +66,8 @@ requests) — open the link once and replace the note with the contributor's nam
 | public/media/words/greetings.bin | our own — baked by scripts/build-word-clouds.mjs | WaysZ | ours (the shapes come from the fonts below, rendered whole) | 2026-11-29 | 13 greetings × 5 000 points (int16), the particle word of the Translation page (act `words`). Only the sampled points ship, never the fonts |
 | (fonts used to bake greetings.bin — not shipped) Noto Naskh Arabic · Noto Serif · Noto Serif SC · Noto Serif JP · Noto Serif KR · Noto Serif Devanagari | https://fonts.google.com/noto (Google Fonts API, `text=` subsets, loaded only in the build browser) | Google / the Noto project authors | SIL Open Font License 1.1 | 2026-11-29 | Each greeting rendered whole with the Noto family of its script (Arabic letters joined by the browser's shaping), then sampled as a shape |
 | public/media/words/word-0.webp · word-1.webp · word-3.webp · word-5.webp | our own render of the act `words` (scripts/render-words-still.mjs) | WaysZ | ours | 2026-11-29 | The css-tier / no-JS stills of the particle word (مرحبًا · Welcome · 欢迎 · स्वागत है), alpha only (used as CSS masks over a token gradient), 1040×400 |
+| src/assets/media/hotels-lobby.jpg | https://unsplash.com/photos/aMFoc0cZENA | Aalo Lens | Unsplash License | 2026-11-30 | Home §1.3, the sixth destination (Hotel Management & Operation): a double-height lobby with gold lines and a chandelier, no people, no name, logo or sign; 2400×1600; **graded from day to night**: the glass wall on the right darkened (geq ramp over the last quarter, so the text sits on dark glass), curves down, navy shadows and warm highlights, vignette. Downloaded with the official Unsplash download endpoint at 2400px |
+| public/media/img/hotels-model.webp · hotels-model-rtl.webp · hotels-model-m.webp · hotels-lobby.webp · hotels-lobby-m.webp · hotels-hotel.webp · hotels-apartments.webp · hotels-resorts.webp | our own render of the act `hotel` (scripts/render-hotel-stills.mjs) | WaysZ | ours | 2026-11-30 | The LCP / css-tier / no-JS stills of the Hotels page: the lit maquette (wide LTR, wide RTL, portrait), the lobby of light (wide, portrait), the turntable with each property (1200×1000). It reuses `dusk-env.hdr` (CC0, above) as environment light |
 
 Astro generates the responsive WebP files of `src/assets/media/*` at build time (`dist/_astro/`).
 
@@ -76,6 +78,11 @@ own inline SVG animated with GSAP. No Lottie file is shipped for them: see the L
 
 | File in media-inbox                                  | Source URL                                                                                          | Decision                                                                                                           |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 15-hotels/unsplash-ywHdIKTPcWI-2400.jpg              | https://unsplash.com/photos/ywHdIKTPcWI                                                             | **Dropped**: a real hotel's name lit on its façade and other hotel brands in the frame. |
+| 15-hotels/unsplash-8UlVGQ1T1ws-2400.jpg              | https://unsplash.com/photos/8UlVGQ1T1ws                                                             | **Dropped**: a building's name, a year and street signs readable on the façade. |
+| 15-hotels/unsplash-Vl0-PSTGOCM-2400.jpg              | https://unsplash.com/photos/Vl0-PSTGOCM                                                             | **Dropped**: a hotel's name over the window, identifiable faces, bottle labels. |
+| 15-hotels/unsplash-pt0nGH-NvoA-2400.jpg              | https://unsplash.com/photos/pt0nGH-NvoA                                                             | Clean (a reception desk, no people or text); kept in reserve — the chosen lobby reads grander at night. |
+| 15-hotels/unsplash-d2biItg6JzA-2400.jpg              | https://unsplash.com/photos/d2biItg6JzA                                                             | A hotel corridor; downloaded for part 2 (key-card doors), not checked frame by frame yet, not shipped. |
 | 02-takeoff/12254086_1920_1080_60fps.mp4              | https://www.pexels.com/video/indira-gandhi-international-airport-airplane-take-off-27890134/        | **Dropped**: readable airline name on the fuselage + tail logo, grey haze, small plane. Replaced by Pexels 3723453. |
 | 03-clouds/pexels-brett-sayles-4095255.jpg            | https://www.pexels.com/photo/black-woods-on-mountain-in-mist-4095255/                               | Clean, not needed in Part 1.                                                                                       |
 | 04-legal-justice/…YFz39MOmxnQ                        | https://unsplash.com/photos/YFz39MOmxnQ                                                             | Clean, re-downloaded at 2400px, not used: white studio background does not grade to the night look.                |
@@ -125,3 +132,11 @@ The Services page ships no photo, footage or model: the night sky, the Milky Way
 the four constellations (scales, a plane on its route, a stage in a spotlight, </>) and the finale's arcs and ring are
 procedural geometry and shaders built in `src/motion/stage/acts/sky.ts` + `shaders/sky.glsl.ts`. The emblems on the tabs
 and cards are our own SVG paths (`src/views/services/emblems.ts`). No real star chart, constellation or logo is copied.
+
+The Hotel Management & Operation page ships one photo (Home §1.3, above) and no footage or model file: the drafting table,
+the sheet of drafting film, the blueprint that draws itself, the maquette (three properties: a tower on a podium, two
+residential slabs, villas round a clubhouse), its ~2 400 windows, the turntable, the moonlit sea, the moon and the lobby
+built from light (columns, arches, skylight, staircase, three pillars of light, dust) are procedural geometry and shaders
+in `src/motion/stage/acts/hotel*.ts` + `shaders/hotel.glsl.ts` + `shaders/door.glsl.ts`. No real building, hotel, plan or
+brand is reproduced; the drawings carry no text, no names and no figures (the sheet's title block is empty). The elevator,
+its nine vignettes, the icons and the key are our own SVG / CSS.

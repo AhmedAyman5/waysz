@@ -1,0 +1,65 @@
+---
+/**
+ * Hotels page · 7 «ماذا تكسب حين تسلّمنا مفتاح فندقك؟» — six gains on fine champagne hairlines (an editorial grid, not
+ * six identical cards: each has its own drawn mark). Reveals: heading by words, marks draw, the items arrive in turn.
+ * PART 2 hook (`.h-hook[data-hook=chandelier]`): a crystal chandelier above the grid; each gain lights one of its tiers.
+ */
+import type { Lang } from '../../i18n';
+import { GAINS } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ICON: Record<string, string> = {
+  peace: '<path d="M28 8a16 16 0 1 0 12 26A14 14 0 0 1 28 8Z"/><path d="m37 9 1.5 3 3 .5-2.2 2 .6 3-2.9-1.6-2.9 1.6.6-3-2.2-2 3-.5Z"/>',
+  transparency: '<rect x="10" y="7" width="28" height="35" rx="2"/><path d="M16 17l8-5M16 26l15-9M20 36l14-8"/>',
+  asset: '<path d="M8 42h32M12 42V26h12v16M28 42V16h8v26"/><path d="M12 20l8-8 4 4 11-9M30 7h5v5"/>',
+  guests: '<path d="M36 13a14 14 0 1 0 4 12"/><path d="M38 5v8h-8"/><circle cx="24" cy="21" r="4"/><path d="M17 33c1-5 4-7 7-7s6 2 7 7"/>',
+  revenue: '<path d="M8 40h32M8 40V8"/><path d="M8 32c8 0 10-12 16-12s8 8 16-10"/><circle cx="24" cy="20" r="2"/>',
+  standards: '<path d="M24 6l14 6v10c0 10-6 16-14 20-8-4-14-10-14-20V12Z"/><path d="m17 24 5 5 9-10"/>',
+};
+const draw = (svg: string) => svg.replace(/<(path|circle|rect|ellipse)/g, '<$1 data-draw');
+---
+<section class="hgains" data-waypoint aria-labelledby="hgains-title">
+  <div class="h-hook" data-hook="chandelier" aria-hidden="true"></div>
+  <div class="container hgains__in">
+    <header class="hgains__head">
+      <span class="h-rule" aria-hidden="true"></span>
+      <h2 class="h-h2" id="hgains-title" data-split="words">{GAINS.title[lang]}</h2>
+    </header>
+    <ul class="hgains__grid" role="list">
+      {GAINS.items.map((g) => (
+        <li class="gain" data-reveal="up">
+          <svg class="gain__mark" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" set:html={draw(ICON[g.key])} />
+          <h3 class="gain__name">{g.name[lang]}</h3>
+          <p class="gain__text">{g.text[lang]}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hgains {
+    --hair: color-mix(in srgb, var(--color-area-hotels) 30%, transparent);
+    position: relative; padding-block: var(--section-y);
+    background: radial-gradient(ellipse 50% 40% at 50% 0%, color-mix(in srgb, var(--color-area-hotels) 10%, transparent), transparent 70%), var(--color-bg);
+  }
+  .hgains__in { display: grid; gap: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .hgains__head { max-width: 48rem; }
+  .hgains__grid { display: grid; border-block-start: 1px solid var(--hair); }
+  .gain { display: grid; gap: var(--space-3); align-content: start; padding-block: var(--space-6); border-block-end: 1px solid var(--hair); }
+  .gain__mark { fill: none; stroke: var(--color-area-hotels); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .gain__name { margin-block-start: var(--space-2); font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; }
+  .gain__text { max-width: 40ch; line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 86%, transparent); }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .hgains__grid { grid-template-columns: repeat(2, 1fr); }
+    .gain:nth-child(odd) { border-inline-end: 1px solid var(--hair); padding-inline-end: var(--space-5); }
+    .gain:nth-child(even) { padding-inline-start: var(--space-5); }
+  }
+  @media (min-width: 1024px) {
+    .hgains__grid { grid-template-columns: repeat(3, 1fr); }
+    .gain { padding: var(--space-7) var(--space-6); }
+    .gain:not(:nth-child(3n)) { border-inline-end: 1px solid var(--hair); }
+    .gain:nth-child(3n + 1) { padding-inline-start: 0; }
+  }
+</style>

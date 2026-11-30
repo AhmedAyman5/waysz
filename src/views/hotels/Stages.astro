@@ -1,0 +1,77 @@
+---
+/**
+ * Hotels page · 5 «نبدأ معك من حيث أنت» — four starting points along one gold line (paper → construction → opening →
+ * a new breath). Not numbered: they are situations, not steps. Reveals: heading by words, the line and the icons draw,
+ * the four arrive in turn (global data-split / data-draw / data-reveal).
+ * PART 2 hook (`.h-hook[data-hook=resort]`): the resort from dawn to night — a new world of the act `hotel` on its own host.
+ */
+import type { Lang } from '../../i18n';
+import { STAGES } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ICON: Record<string, string> = {
+  paper: '<path d="M12 6h18l8 8v28H12Z"/><path d="M30 6v8h8"/><path d="M18 22h14M18 28h14M18 34h8"/>',
+  preopening: '<path d="M8 42h32M14 42V22h14v20"/><path d="M34 42V8M24 8h18M34 13l-9-5"/><path d="M41 8v7"/><path d="M18 28h6M18 34h6"/>',
+  opening: '<path d="M8 42h26M12 42V8h20v34"/><path d="M12 8l11 4v32"/><path d="M19 26h1.5"/><path d="M37 18l4-2M37 26h5M37 34l4 2"/>',
+  repositioning: '<path d="M38 18a16 16 0 1 0 2 10"/><path d="M40 10v8h-8"/><path d="m24 16 2.5 5.5 6 .5-4.5 4 1.5 6-5.5-3-5.5 3 1.5-6-4.5-4 6-.5Z"/>',
+};
+// every stroke of an icon draws itself once (the global data-draw works on single shapes)
+const draw = (svg: string) => svg.replace(/<(path|circle|rect|ellipse)/g, '<$1 data-draw');
+---
+<section class="hstages" data-waypoint aria-labelledby="hstages-title">
+  <div class="h-hook" data-hook="resort" aria-hidden="true"></div>
+  <div class="container hstages__in">
+    <header class="hstages__head">
+      <span class="h-rule" aria-hidden="true"></span>
+      <h2 class="h-h2" id="hstages-title" data-split="words">{STAGES.title[lang]}</h2>
+      <p class="h-lead hstages__intro" data-reveal="up">{STAGES.intro[lang]}</p>
+    </header>
+    <div class="hstages__track">
+      <span class="hstages__line" aria-hidden="true"></span>
+      <ul class="hstages__list" role="list">
+        {STAGES.items.map((s) => (
+          <li class="hstage" data-reveal="up">
+            <span class="hstage__mark" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="40" height="40" set:html={draw(ICON[s.key])} />
+            </span>
+            <h3 class="hstage__name">{s.name[lang]}</h3>
+            <p class="hstage__text">{s.text[lang]}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hstages { position: relative; padding-block: var(--section-y); background: var(--color-bg); overflow: clip; }
+  .hstages__in { position: relative; display: grid; gap: clamp(3rem, 2rem + 4vw, 6rem); }
+  .hstages__intro { margin-block-start: var(--space-5); }
+  .hstages__track { position: relative; }
+  /* the gold line through the four marks (across on wide screens, down the inline-start side on small ones) */
+  .hstages__line {
+    position: absolute; inset-inline: 0; inset-block-start: 32px; height: 1px;
+    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--color-area-hotels) 60%, transparent) 8%, color-mix(in srgb, var(--color-area-hotels) 60%, transparent) 92%, transparent);
+  }
+  .hstages__list { position: relative; display: grid; gap: var(--space-7); }
+  .hstage { display: grid; gap: var(--space-3); align-content: start; }
+  .hstage__mark {
+    display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+    background: var(--color-bg); border: 1px solid color-mix(in srgb, var(--color-area-hotels) 60%, transparent);
+    box-shadow: 0 0 0 8px var(--color-bg);
+  }
+  .hstage__mark svg { fill: none; stroke: var(--color-area-hotels); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .hstage__name { margin-block-start: var(--space-3); font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; color: var(--color-area-hotels-soft); }
+  .hstage__text { line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 86%, transparent); }
+  @media (min-width: 1024px) {
+    .hstages__list { grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
+  }
+  @media (max-width: 1023px) {
+    .hstages__line { inset-inline: 32px auto; inset-block: 32px 32px; width: 1px; height: auto; background: linear-gradient(to bottom, color-mix(in srgb, var(--color-area-hotels) 60%, transparent), transparent); }
+    .hstages__list { gap: var(--space-6); }
+    .hstage { grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--space-5); }
+    .hstage__mark { grid-row: 1 / span 2; }
+    .hstage__name { margin-block-start: var(--space-2); }
+  }
+</style>

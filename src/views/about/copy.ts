@@ -14,7 +14,7 @@ export type AboutCopy = {
   mission: { title: string; text: string };
   values: { title: string; items: [string, string][] };
   areas: { title: string; items: AreaItem[] };
-  hotels: { title: string; text: string; button: string };
+  hotels: { title: string; text: string; button: string; more: string };
   leader: {
     title: string; name: string; role: string; lead: string; bio: string[]; alt: string;
   };
@@ -74,6 +74,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       title: 'إدارة وتشغيل الفنادق',
       text: 'تمتد أنشطة WaysZ إلى قطاع الضيافة، إذ نتولى إدارة وتشغيل الفنادق والشقق الفندقية والقرى السياحية. نؤمن بأن الفندق الناجح ليس مبنى جميلًا فحسب، بل تجربة ضيف تُدار بعناية، وفريق يعمل بانضباط، واستثمار يُصان وتنمو قيمته عامًا بعد عام. ونرحّب بطلبات التعاون من ملّاك المنشآت الفندقية والمستثمرين في قطاع الضيافة.',
       button: 'ناقش مشروعك الفندقي معنا',
+      more: 'تعرّف على إدارة الفنادق في WaysZ',
     },
     leader: {
       title: 'القيادة',
@@ -156,6 +157,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       title: 'Hotel Management & Operation',
       text: 'WaysZ’s activities extend into hospitality: we manage and operate hotels, serviced apartments and tourist resorts. We believe a successful hotel is more than a beautiful building — it is a guest experience run with care, a team that works with discipline, and an investment that is protected and grows in value year after year. We welcome cooperation requests from hotel owners and investors in the hospitality sector.',
       button: 'Discuss your hotel project with us',
+      more: 'Explore hotel management at WaysZ',
     },
     leader: {
       title: 'Leadership',

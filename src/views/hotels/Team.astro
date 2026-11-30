@@ -1,0 +1,72 @@
+---
+/**
+ * Hotels page · 9 «فندقك يستفيد من WaysZ كلها» — five WaysZ teams that serve the hotel, each row a link to that team's
+ * page (Visas & travel → WaysZ Visa, the sister site). An editorial index: the team's emblem in its own colour
+ * (EMBLEM, src/views/services/emblems.ts), its name, the line from the copy file. Reveals: heading by words, rows rise.
+ * PART 2 hook (`.h-hook[data-hook=keyrack]`): the concierge's key rack — one brass key per team, each lifting off its hook.
+ */
+import { localizePath, type Lang } from '../../i18n';
+import { site } from '../../lib/site';
+import { EMBLEM } from '../services/emblems';
+import { TEAM } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const items = TEAM.items.map((x) => ({
+  ...x,
+  href: x.href === 'visa' ? site.visaSite : localizePath(x.href, lang),
+  external: x.href === 'visa',
+}));
+---
+<section class="hteam" data-waypoint aria-labelledby="hteam-title">
+  <div class="h-hook" data-hook="keyrack" aria-hidden="true"></div>
+  <div class="container hteam__in">
+    <header class="hteam__head">
+      <span class="h-rule" aria-hidden="true"></span>
+      <h2 class="h-h2" id="hteam-title" data-split="words">{TEAM.title[lang]}</h2>
+      <p class="h-lead hteam__intro" data-reveal="up">{TEAM.intro[lang]}</p>
+    </header>
+    <ul class="hteam__list" role="list">
+      {items.map((x) => (
+        <li class="tm" style={`--hue: var(--color-area-${x.key})`} data-reveal="up">
+          <svg class="tm__mark" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" set:html={EMBLEM[x.key as keyof typeof EMBLEM]} />
+          <h3 class="tm__name">
+            <a class="tm__link" href={x.href} {...(x.external ? { target: '_blank', rel: 'noopener' } : {})}>{x.name[lang]}</a>
+          </h3>
+          <p class="tm__text">{x.text[lang]}</p>
+          <svg class="tm__arrow icon-dir" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hteam { position: relative; padding-block: var(--section-y); background: var(--color-bg); }
+  .hteam__in { display: grid; gap: clamp(3rem, 2rem + 4vw, 5rem); }
+  .hteam__intro { margin-block-start: var(--space-5); }
+  .hteam__list { border-block-end: 1px solid var(--color-border); }
+  .tm {
+    position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-5); row-gap: var(--space-2);
+    padding-block: var(--space-6); border-block-start: 1px solid var(--color-border);
+    transition: background-color var(--dur-base) var(--ease-out);
+  }
+  .tm::before { content: ''; position: absolute; inset-block-start: -1px; inset-inline-start: 0; width: 48px; height: 1px; background: var(--hue); transition: width var(--dur-slow) var(--ease-out); }
+  .tm:hover::before { width: 100%; }
+  .tm__mark { grid-row: 1 / span 2; fill: none; stroke: var(--hue); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .tm__name { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; }
+  .tm__link { text-decoration: none; }
+  .tm__link::after { content: ''; position: absolute; inset: 0; }   /* the whole row is the link */
+  .tm__link:focus-visible { outline: none; }
+  .tm:has(.tm__link:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 4px; }
+  .tm__text { grid-column: 2; max-width: 62ch; line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 84%, transparent); }
+  .tm__arrow { display: none; fill: none; stroke: var(--color-area-hotels); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  @media (min-width: 1024px) {
+    .tm { grid-template-columns: 56px 5fr 7fr 28px; align-items: center; column-gap: var(--space-7); padding-block: var(--space-7); }
+    .tm__mark { grid-row: auto; }
+    .tm__text { grid-column: auto; }
+    .tm__arrow { display: block; opacity: 0.4; transition: opacity var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out); }
+    .tm:hover .tm__arrow { opacity: 1; translate: 6px 0; }
+    :global([dir='rtl']) .tm:hover .tm__arrow { translate: -6px 0; }
+  }
+</style>

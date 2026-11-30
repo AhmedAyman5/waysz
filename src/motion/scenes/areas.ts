@@ -1,6 +1,6 @@
 /**
  * Home §1.3 — one destination per main service on one sticky screen (views/home/Areas.astro: four areas + Certified
- * Translation & Interpreting). Scroll: section title in the cloud → destination 1 … n, each resting for a moment.
+ * Translation & Interpreting + Hotel Management & Operation). Scroll: section title in the cloud → destination 1 … n, each resting for a moment.
  * Every card says how it arrives: `data-style` (its WebGL transition) and `data-wipe` (its css-tier clip-path). One scrubbed timeline moves
  * the text and the css-tier wipes; the same progress goes to the WebGL stage (bridge.areas → acts/wipe.ts),
  * which draws the photo transitions when it is live. CSS does the sticking — this is not a pin.
@@ -38,6 +38,8 @@ const scene: Scene = (root, env) => {
     rise: ['inset(100% 0% 0% 0%)', 'inset(0% 0% 0% 0%)'],
     iris: ['circle(0% at 50% 62%)', 'circle(125% at 50% 62%)'],
     ink: ['ellipse(0% 0% at 46% 54%)', 'ellipse(150% 135% at 46% 54%)'],      // a drop of ink spreads from the pen
+    // a glass pane turns open on its middle axis: a sliver, then a trapezoid in perspective, then the whole screen
+    door: ['polygon(50% 4%, 50% 96%, 50% 100%, 50% 0%)', 'polygon(0% 0%, 0% 100%, 100% 100%, 100% 0%)'],
   };
   const wipeOf = (card: HTMLElement) => WIPES[card.dataset.wipe ?? ''] ?? WIPES.rise;
 

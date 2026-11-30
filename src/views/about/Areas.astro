@@ -1,20 +1,19 @@
 ---
 /**
  * About §6 «مجالات عملنا» (brief §4.3 + hotel management). An editorial index, not a grid of identical cards:
- * five rows on hairlines, each with its area's colour as a short tick. The four areas open their group pages
- * (GROUP_PAGE in src/data/services.ts); hotel management opens §7 below (its own page comes later).
+ * five rows on hairlines, each with its area's colour as a short tick. Each row opens its main service's page
+ * (MAIN_SERVICES in src/data/services.ts): the four group pages and Hotel Management & Operation.
  */
 import { localizePath, type Lang } from '../../i18n';
-import { GROUP_PAGE } from '../../data/services';
+import { MAIN_SERVICES } from '../../data/services';
 import type { AboutCopy } from './copy';
 
 interface Props { c: AboutCopy; lang: Lang }
 const { c, lang } = Astro.props;
-const hrefOf = (key: string) =>
-  key === 'hotels' ? '#hotels' : localizePath(GROUP_PAGE[key as keyof typeof GROUP_PAGE], lang);
+const hrefOf = (key: string) => localizePath(MAIN_SERVICES.find((m) => m.key === key)!.href, lang);
 const hue: Record<string, string> = {
   legal: 'var(--color-area-legal)', travel: 'var(--color-area-travel)', events: 'var(--color-area-events)',
-  software: 'var(--color-area-software)', hotels: 'var(--color-accent)',
+  software: 'var(--color-area-software)', hotels: 'var(--color-area-hotels)',
 };
 ---
 <section class="areas ab-section theme-light" data-waypoint aria-labelledby="areas-title">

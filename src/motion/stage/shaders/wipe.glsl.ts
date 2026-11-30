@@ -6,8 +6,11 @@
  *   style 3  iris            the next photo opens from the pointer side outward
  *   style 4  ink             a drop of ink spreads through paper from the pen point: fibres stretch the front and
  *                            a dark wet rim leads it (Certified Translation & Interpreting)
+ *   style 5  revolving door  four glass panes turn on a brass axis: the next photo shows through them, refracted, while
+ *                            the edge-on panes mirror the old one (Hotel Management & Operation — door.glsl.ts)
  * Display (sRGB) space: photo in → photo out. Defines: OCT (noise octaves).
  */
+import { doorChunk } from './door.glsl';
 export { vertex } from './flight.glsl';
 
 export const fragment = /* glsl */ `
@@ -31,6 +34,7 @@ uniform vec3 uPage;
 uniform vec3 uAmber;
 uniform vec3 uNavy;
 uniform vec3 uCloudLit;
+uniform vec3 uBrass;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -48,6 +52,7 @@ float fbm(vec2 p) {
   for (int i = 0; i < OCT; i++) { s += a * noise(p); p = p * 2.03 + vec2(17.1, 9.2); a *= 0.5; }
   return s;
 }
+${doorChunk}
 vec2 coverUv(vec2 uv, vec2 tex, float focus) {
   float rs = uRes.x / uRes.y, rt = tex.x / tex.y;
   vec2 s = rs > rt ? vec2(1.0, rt / rs) : vec2(rs / rt, 1.0);
@@ -85,7 +90,7 @@ void main() {
   float band = 1.0 - abs(a * 2.0 - 1.0);                      // peaks on the front
 
   // both plates are pushed around near the front (liquid / heat-haze), strongest in style 1
-  float amount = uStyle < 0.5 ? 0.05 : (uStyle < 1.5 ? 0.16 : (uStyle > 3.5 ? 0.035 : 0.07));
+  float amount = uStyle < 0.5 ? 0.05 : (uStyle < 1.5 ? 0.16 : (uStyle > 4.5 ? 0.0 : (uStyle > 3.5 ? 0.035 : 0.07)));
   vec2 disp = (vec2(n, n2) - 0.5) * band * amount;
   float zoom = 1.06 + uHold * 0.05;
   vec3 from = plate(uFrom, uFromSize, uFocus.x, uv + disp * uT, zoom + uT * 0.07);
@@ -101,10 +106,23 @@ void main() {
   from = mix(uPage, from, uFromOn);
 
   vec3 col = mix(to, from, a);
+  if (uStyle > 4.5) {
+    // the revolving door: the panes show the next photo refracted (red and blue a little apart) and mirror the old one
+    DoorHit d = doorAt(uv, aspect, uT, 4.0, 1.0 / uRes.y);
+    vec2 o = vec2(d.bend, 0.0);
+    float zt = zoom + (1.0 - uT) * 0.09;
+    vec3 b = plate(uTo, uToSize, uFocus.y, uv + o, zt) * vig + uAmber * glow * 0.07 + grain;
+    float bR = plate(uTo, uToSize, uFocus.y, uv + o * 1.08, zt).r * vig;
+    float bB = plate(uTo, uToSize, uFocus.y, uv + o * 0.92, zt).b * vig;
+    vec3 mirror = mix(uPage, plate(uFrom, uFromSize, uFocus.x, uv - o * 2.0, zoom + uT * 0.07) * vig, uFromOn);
+    col = doorShade(d, uT, mirror, from, b, bR, bB, uBrass, uNavy, uTime);
+    gl_FragColor = vec4(col, 1.0);
+    return;
+  }
   // the front itself: lit cloud (style 0) or a warm light band
   float lit = band * band * sin(3.14159 * uT);
   if (uStyle < 0.5) col = mix(col, mix(uCloudLit, uPage, 0.5), band * (1.0 - uT) * 0.85);
-  else if (uStyle > 3.5) {
+  else if (uStyle > 3.5 && uStyle < 4.5) {
     // the wet rim of the ink: darker where it is still spreading, a faint sheen just inside it
     float rim = pow(band, 1.6) * sin(3.14159 * uT);
     col = mix(col, uNavy * 0.55, rim * 0.8) + uAmber * pow(band, 6.0) * sin(3.14159 * uT) * 0.1;

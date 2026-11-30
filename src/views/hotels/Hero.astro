@@ -1,0 +1,125 @@
+---
+/**
+ * Hotels page · 1 Hero — chapter 1 of "The Night the Hotel Wakes". Scene: motion/scenes/hotels-hero.ts; the 3D is the
+ * act `hotel` (world `model`) on the page's sticky host (HotelsPage.astro `.hstory__stage`).
+ * A drafting table under one warm lamp: the blueprint draws itself and stands up into the maquette; the pointer carries
+ * the lamp (a finger turns the model); scrolling brings the night and wakes the windows; then the revolving door.
+ * The H1 (the plain name), the slogan, the lead and the buttons are painted at once and never hidden by JS (LCP); the
+ * entrance only moves them. Behind the text: our still of the lit model (LCP image, eager; phones get a portrait still
+ * that fills the screen). css tier: the still darkens with the scroll (`--night`) — the same night, in CSS.
+ */
+import { localizePath, useTranslations, type Lang } from '../../i18n';
+import { DISCUSS, HERO, NAME, SLOGAN } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const contact = `${localizePath('/contact/', lang)}?service=hotels`;
+// our render of the lit maquette: wide = model on the side opposite the text (it changes with the reading direction)
+const still = lang === 'ar' ? '/media/img/hotels-model-rtl.webp' : '/media/img/hotels-model.webp';
+---
+<section class="hhero" data-scene="hotels-hero" data-shot data-waypoint aria-labelledby="hhero-title">
+  <div class="hhero__sticky">
+    <div class="hhero__media h-still" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 1023px) and (orientation: portrait)" srcset="/media/img/hotels-model-m.webp" width="900" height="1600" />
+        <img class="hhero__img" src={still} width="1680" height="1050" alt="" fetchpriority="high" decoding="async" />
+      </picture>
+      <i class="hhero__night"></i>
+    </div>
+    <div class="hhero__pad" aria-hidden="true"></div>
+    <div class="hhero__scrim" aria-hidden="true"></div>
+
+    <div class="hhero__content container">
+      <div class="hhero__text">
+        <nav class="hhero__crumb" aria-label={t.nav.services}>
+          <a href={localizePath('/services/', lang)}>{t.nav.services}</a>
+          <svg class="icon-dir" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span aria-current="page">{NAME[lang]}</span>
+        </nav>
+        <h1 class="hhero__title" id="hhero-title">{NAME[lang]}</h1>
+        <p class="hhero__slogan">{SLOGAN[lang]}</p>
+        <p class="hhero__lead">{HERO.lead[lang]}</p>
+        <div class="hhero__actions">
+          <a class="btn btn--accent" href={contact} data-magnetic>{DISCUSS[lang]}</a>
+          <a class="btn btn--ghost" href="#how">{HERO.how[lang]}</a>
+        </div>
+      </div>
+    </div>
+    <a class="hhero__cue" href="#own" aria-label={t.a11y.services}><span aria-hidden="true"></span></a>
+  </div>
+</section>
+
+<style>
+  .hhero { position: relative; }
+  .hhero__sticky { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; }
+  :global(.js) .hhero { height: 280vh; height: 280lvh; }
+  :global(.js) .hhero__sticky { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+
+  .hhero__media { position: absolute; inset: 0; z-index: 0; background: var(--color-bg); }
+  .hhero__media picture, .hhero__img { display: block; width: 100%; height: 100%; }
+  .hhero__img { object-fit: cover; object-position: 50% 50%; }
+  /* css tier: the night falls over the still with the scroll (the scene writes --night) */
+  .hhero__night {
+    position: absolute; inset: 0; opacity: var(--night, 0);
+    background: radial-gradient(ellipse 60% 70% at var(--model-x, 68%) 40%, transparent 0%, color-mix(in srgb, var(--color-bg) 70%, transparent) 70%);
+  }
+  :global([dir='rtl']) .hhero__night { --model-x: 32%; }
+
+  /* where a finger turns the model (the half opposite the text; the top on portrait screens) */
+  .hhero__pad { position: absolute; z-index: 1; inset-block: 0; inset-inline-end: 0; width: 50%; touch-action: pan-y; }
+
+  /* text on the reading side, over a soft pool of night */
+  .hhero__scrim {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 86%, transparent) 0%, color-mix(in srgb, var(--color-bg) 55%, transparent) 42%, transparent 62%);
+  }
+  :global([dir='rtl']) .hhero__scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 86%, transparent) 0%, color-mix(in srgb, var(--color-bg) 55%, transparent) 42%, transparent 62%); }
+  .hhero__content { position: relative; z-index: 3; padding-block: calc(76px + var(--space-6)) var(--space-8); pointer-events: none; }
+  .hhero__text { max-width: 38rem; pointer-events: auto; }
+  .hhero__crumb { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: color-mix(in srgb, var(--color-ink) 82%, transparent); }
+  .hhero__crumb a { text-decoration: none; }
+  .hhero__crumb a:hover { color: var(--color-link); }
+  .hhero__title {
+    margin-block-start: var(--space-5);
+    display: inline-flex; align-items: center; gap: var(--space-3);
+    font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: 1.4; color: var(--color-area-hotels);
+  }
+  .hhero__title::before { content: ''; width: 36px; height: 1px; background: currentColor; }
+  .hhero__slogan {
+    margin-block-start: var(--space-4);
+    font-family: var(--font-display); font-weight: var(--weight-bold);
+    font-size: clamp(2.5rem, 1.2rem + 4.3vw, 5.4rem); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance;
+  }
+  :global([dir='rtl']) .hhero__slogan { letter-spacing: 0; line-height: 1.36; }
+  .hhero__lead { margin-block-start: var(--space-5); max-width: 56ch; font-size: var(--text-base); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+  .hhero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-6); }
+
+  .hhero__cue { position: absolute; z-index: 3; inset-block-end: var(--space-5); inset-inline: 0; margin-inline: auto; width: 44px; height: 56px; display: grid; justify-items: center; }
+  .hhero__cue span { position: relative; width: 1px; height: 100%; overflow: hidden; background: color-mix(in srgb, var(--color-ink) 18%, transparent); }
+  .hhero__cue span::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent, var(--color-area-hotels), transparent); animation: hhero-cue 2.4s var(--ease-in-out) infinite; }
+  @keyframes hhero-cue { from { translate: 0 -100%; } to { translate: 0 100%; } }
+  :global(html:not(.js)) .hhero__cue { display: none; }
+
+  /* portrait / small screens: the model on top (the still fills the screen behind the text), the text under it */
+  @media (max-width: 1023px), (orientation: portrait) {
+    .hhero__sticky { align-items: end; }
+    .hhero__night { --model-x: 50%; }
+    :global([dir='rtl']) .hhero__night { --model-x: 50%; }
+    .hhero__pad { inset-inline: 0; inset-block: 0 auto; width: auto; height: 48%; }
+    .hhero__scrim, :global([dir='rtl']) .hhero__scrim {
+      background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 94%, transparent) 0%, color-mix(in srgb, var(--color-bg) 78%, transparent) 46%, transparent 66%);
+    }
+    .hhero__content { padding-block: 0 calc(100lvh - 100svh + var(--space-6)); }
+    .hhero__title { margin-block-start: var(--space-3); font-size: var(--text-base); }
+    .hhero__slogan { font-size: clamp(2.05rem, 1rem + 5.4vw, 3.5rem); }
+    .hhero__lead { margin-block-start: var(--space-4); }
+    .hhero__actions { margin-block-start: var(--space-5); }
+    .hhero__cue { display: none; }
+  }
+  @media (max-width: 639px) {
+    .hhero__lead { font-size: var(--text-sm); line-height: 1.8; }
+    .hhero__actions .btn { flex: 1 1 auto; }
+  }
+  :global(html:not(.js)) .hhero__content { padding-block-end: var(--space-7); }
+</style>

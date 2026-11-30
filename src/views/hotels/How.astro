@@ -1,0 +1,55 @@
+---
+/**
+ * Hotels page · 6 «من أول حديث.. إلى أول ضيف» (id="how": the hero's second button lands here) — five steps, a real
+ * sequence, numbered. Wide: five tall arched bays side by side (the doors of a corridor); small: one bay under another.
+ * Reveals: heading by words, the bays rise in turn, their arches draw (global data-split / data-reveal / data-draw).
+ * PART 2 hook (`.h-hook[data-hook=corridor]`): a corridor of key-card doors that open one by one with the scroll.
+ */
+import type { Lang } from '../../i18n';
+import { HOW } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<section class="hhow" id="how" data-waypoint aria-labelledby="hhow-title">
+  <div class="h-hook" data-hook="corridor" aria-hidden="true"></div>
+  <div class="container hhow__in">
+    <header>
+      <span class="h-rule" aria-hidden="true"></span>
+      <h2 class="h-h2" id="hhow-title" data-split="words">{HOW.title[lang]}</h2>
+    </header>
+    <ol class="hhow__list" role="list">
+      {HOW.steps.map((s, i) => (
+        <li class="bay" data-reveal="up">
+          <svg class="bay__arch" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path data-draw d="M0.5 40V36A49.5 36 0 0 1 99.5 36V40" /></svg>
+          <span class="bay__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="bay__name">{s.name[lang]}</h3>
+          <p class="bay__text">{s.text[lang]}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .hhow { position: relative; padding-block: var(--section-y); background: var(--color-bg-alt); scroll-margin-top: 40px; }
+  .hhow__in { display: grid; gap: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .hhow__list { display: grid; gap: var(--space-9); margin-block-start: var(--space-6); }
+  .bay {
+    --arch: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+    position: relative; display: grid; gap: var(--space-3); align-content: start;
+    padding: var(--space-6) var(--space-5) var(--space-6);
+    border-inline: 1px solid color-mix(in srgb, var(--color-area-hotels) 40%, transparent);
+    border-block-end: 1px solid color-mix(in srgb, var(--color-area-hotels) 40%, transparent);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-area-hotels) 8%, transparent), transparent 70%);
+  }
+  .bay__arch { position: absolute; inset-inline-start: -1px; inset-block-start: calc(-1 * var(--arch)); width: calc(100% + 2px); height: var(--arch); overflow: visible; }
+  .bay__arch path { fill: none; stroke: color-mix(in srgb, var(--color-area-hotels) 60%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .bay__no { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--color-area-hotels); line-height: 1; }
+  .bay__name { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; }
+  .bay__text { line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 86%, transparent); }
+  @media (min-width: 1024px) {
+    .hhow__list { grid-template-columns: repeat(5, 1fr); gap: var(--space-4); margin-block-start: var(--space-8); }
+    .bay { min-height: 24rem; }
+  }
+</style>

@@ -1,0 +1,117 @@
+---
+/**
+ * Hotels page · 3 «منشآت نعرف لغتها» — chapter 3: the maquette on a turntable at night. Scene: hotels-properties.ts; the
+ * 3D is the act `hotel` (world `model`, stage 'properties') on the page's sticky host.
+ * One sticky screen (with JS): the heading and the intro, three buttons and the three properties on the reading side; the
+ * turntable on the other side (on top on portrait screens). Scrolling — or a button — brings one property after the
+ * other: the model sinks into the turntable and the next rises (hotel.property): a hotel tower → serviced apartments →
+ * villas by a sea with the moon on the water. The properties that are not on screen are faded (opacity), not removed.
+ * css tier: our three stills crossfade in `.hprops__figure`. No JS: a heading and three items.
+ */
+import type { Lang } from '../../i18n';
+import { PROPERTIES } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const stills = ['hotel', 'apartments', 'resorts'];
+---
+<section class="hprops" id="properties" data-scene="hotels-properties" data-shot data-waypoint aria-labelledby="hprops-title" style={`--n: ${PROPERTIES.items.length}`}>
+  <div class="hprops__view">
+    <div class="hprops__figure h-still" aria-hidden="true">
+      {stills.map((s, i) => <img class="hprops__still" data-i={i} src={`/media/img/hotels-${s}.webp`} width="1200" height="1000" alt="" loading="lazy" decoding="async" />)}
+    </div>
+    <div class="hprops__scrim" aria-hidden="true"></div>
+    <div class="hprops__in container">
+      <header class="hprops__head">
+        <span class="h-rule" aria-hidden="true"></span>
+        <h2 class="h-h2 hprops__title" id="hprops-title">{PROPERTIES.title[lang]}</h2>
+        <p class="h-lead hprops__intro">{PROPERTIES.intro[lang]}</p>
+      </header>
+      <div class="hprops__pick" role="group" aria-labelledby="hprops-title">
+        {PROPERTIES.items.map((p, i) => (
+          <button type="button" class="hprops__btn" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`hprop-${p.key}`}>{p.name[lang]}</button>
+        ))}
+      </div>
+      <div class="hprops__list">
+        {PROPERTIES.items.map((p, i) => (
+          <article class:list={['hprop', { 'is-active': i === 0 }]} id={`hprop-${p.key}`} data-i={i}>
+            <h3 class="hprop__name">{p.name[lang]}</h3>
+            <p class="hprop__text">{p.text[lang]}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hprops { position: relative; padding-block: var(--section-y); }
+  .hprops__view { position: relative; }
+  .hprops__figure { position: relative; aspect-ratio: 6 / 5; max-width: 40rem; margin-inline: auto; margin-block-end: var(--space-7); overflow: hidden; border-radius: var(--radius-lg); }
+  .hprops__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s var(--ease-out); }
+  .hprops__still:first-child { opacity: 1; }
+  .hprops__scrim { display: none; }
+  .hprops__in { position: relative; z-index: 2; display: grid; gap: var(--space-6); }
+  .hprops__intro { margin-block-start: var(--space-5); }
+  .hprops__pick { display: none; }
+  .hprops__list { display: grid; gap: var(--space-6); }
+  .hprop { padding-block-start: var(--space-5); border-block-start: 1px solid color-mix(in srgb, var(--color-area-hotels) 35%, transparent); }
+  .hprop__name { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--color-area-hotels-soft); }
+  .hprop__text { margin-block-start: var(--space-3); max-width: 50ch; font-size: var(--text-lg); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+
+  /* ---------- with JS: one sticky screen ---------- */
+  .hprops:global(.is-scrub) { padding-block: 0; height: calc(100lvh + var(--n) * 85lvh); }
+  .hprops:global(.is-scrub) .hprops__view { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; display: grid; align-items: center; }
+  .hprops:global(.is-scrub) .hprops__figure {
+    position: absolute; inset-block: 0; inset-inline-end: 0; width: 56%; max-width: none; aspect-ratio: auto; margin: 0; border-radius: 0;
+    mask-image: linear-gradient(to right, transparent, black 22%); -webkit-mask-image: linear-gradient(to right, transparent, black 22%);
+  }
+  :global([dir='rtl']) .hprops:global(.is-scrub) .hprops__figure { mask-image: linear-gradient(to left, transparent, black 22%); -webkit-mask-image: linear-gradient(to left, transparent, black 22%); }
+  .hprops:global(.is-scrub) .hprops__still { opacity: 0; }
+  .hprops:global(.is-scrub) .hprops__still:global(.is-on) { opacity: 1; }
+  .hprops:global(.is-scrub) .hprops__scrim {
+    display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 84%, transparent), color-mix(in srgb, var(--color-bg) 40%, transparent) 46%, transparent 62%);
+  }
+  :global([dir='rtl']) .hprops:global(.is-scrub) .hprops__scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 84%, transparent), color-mix(in srgb, var(--color-bg) 40%, transparent) 46%, transparent 62%); }
+  .hprops:global(.is-scrub) .hprops__in { width: var(--container); max-width: none; padding-block: calc(76px + var(--space-4)) var(--space-6); align-content: center; gap: var(--space-5); }
+  .hprops:global(.is-scrub) .hprops__head,
+  .hprops:global(.is-scrub) .hprops__pick,
+  .hprops:global(.is-scrub) .hprops__list { max-width: 34rem; }
+  .hprops:global(.is-scrub) .hprops__title { font-size: clamp(2rem, 1.1rem + 2.6vw, 3.6rem); }
+  .hprops:global(.is-scrub) .hprops__intro { font-size: var(--text-base); }
+  .hprops:global(.is-scrub) .hprops__pick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .hprops__btn {
+    min-height: 44px; padding-inline: var(--space-4); border-radius: var(--radius-pill);
+    border: 1px solid color-mix(in srgb, var(--color-area-hotels) 40%, transparent);
+    font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-ink);
+    transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  }
+  .hprops__btn:hover { border-color: var(--color-area-hotels); }
+  .hprops__btn[aria-pressed='true'] { background: var(--color-area-hotels); border-color: var(--color-area-hotels); color: var(--color-on-accent); }
+  .hprops:global(.is-scrub) .hprops__list { display: grid; }
+  .hprops:global(.is-scrub) .hprop { grid-area: 1 / 1; opacity: 0; transition: opacity 0.6s var(--ease-out), translate 0.8s var(--ease-out); translate: 0 18px; pointer-events: none; }
+  .hprops:global(.is-scrub) .hprop:global(.is-active) { opacity: 1; translate: 0 0; pointer-events: auto; }
+
+  /* portrait / small screens: the turntable on top, the text in the lower part */
+  @media (max-width: 1023px), (orientation: portrait) {
+    .hprops:global(.is-scrub) .hprops__view { align-items: end; }
+    .hprops:global(.is-scrub) .hprops__figure, :global([dir='rtl']) .hprops:global(.is-scrub) .hprops__figure {
+      inset: 0 0 auto 0; width: auto; height: 50%;
+      mask-image: linear-gradient(to bottom, black 70%, transparent); -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent);
+    }
+    .hprops:global(.is-scrub) .hprops__scrim, :global([dir='rtl']) .hprops:global(.is-scrub) .hprops__scrim {
+      background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 94%, transparent) 0%, color-mix(in srgb, var(--color-bg) 80%, transparent) 50%, transparent 64%);
+    }
+    .hprops:global(.is-scrub) .hprops__in { padding-block: 0 calc(100lvh - 100svh + var(--space-6)); gap: var(--space-4); }
+    .hprops:global(.is-scrub) .hprops__title { font-size: clamp(1.9rem, 1.2rem + 3.4vw, 3rem); }
+    .hprops:global(.is-scrub) .hprops__intro { margin-block-start: var(--space-3); font-size: var(--text-sm); line-height: 1.75; }
+    .hprops:global(.is-scrub) .hprops__figure, :global([dir='rtl']) .hprops:global(.is-scrub) .hprops__figure { height: 44%; }
+    .hprop__text { font-size: var(--text-base); }
+    .hprops:global(.is-scrub) .hprop__name { font-size: var(--text-xl); }
+    .hprops:global(.is-scrub) .hprop__text { font-size: var(--text-sm); line-height: 1.75; margin-block-start: var(--space-2); }
+  }
+  @media (max-width: 639px) {
+    .hprops__btn { flex: 1 1 auto; padding-inline: var(--space-3); }
+  }
+</style>

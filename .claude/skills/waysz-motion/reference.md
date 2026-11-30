@@ -82,9 +82,10 @@ One sticky screen, n + 0.4 "units" of scroll (`--n` on the section): title on th
 cloud) → each destination in turn, resting between transitions. The destinations are `MAIN_SERVICES`
 (`src/data/services.ts`: the four areas + Certified Translation & Interpreting) and their photo / side / focus /
 transition come from `DEST` in `Areas.astro`. Each card says how it arrives: `data-style` = its WebGL transition
-(`wipe.glsl.ts`: 0 cloud wipe · 1 liquid · 2 light sweep · 3 iris · 4 ink spreading through paper from the pen point)
-and `data-wipe` = the css-tier clip-path (`WIPES` in `areas.ts`: side · rise · iris · ink). Hotels later = one entry in
-`MAIN_SERVICES` + one in `DEST` (+ a new style if it deserves one). Photos never mirror — `data-side` says where the
+(`wipe.glsl.ts`: 0 cloud wipe · 1 liquid · 2 light sweep · 3 iris · 4 ink spreading through paper from the pen point ·
+5 revolving door, `door.glsl.ts`) and `data-wipe` = the css-tier clip-path (`WIPES` in `areas.ts`: side · rise · iris · ink ·
+door). Six destinations (the four areas, translation, hotels); a new main service = one entry in `MAIN_SERVICES` + one
+in `DEST` (+ a new style if it deserves one). Photos never mirror — `data-side` says where the
 text goes. No JS: stacked full-screen cards.
 
 ### media-reveal — Home §1.4 (`views/home/Why.astro`)
@@ -323,6 +324,32 @@ Copy: `views/translation/copy.ts` (= docs/copy/translation.md v2). Eleven sectio
 - Point clouds: `node scripts/build-word-clouds.mjs` (Noto fonts via the Google Fonts API, only points ship) · stills:
   `npm run dev` then `node scripts/render-words-still.mjs` · QA: `node scripts/qa-translation.mjs <outDir>`.
 
+### Hotels page — "The Night the Hotel Wakes" (`views/HotelsPage.astro`, `views/hotels/`)
+
+Copy: `views/hotels/copy.ts` (= docs/copy/hotels.md v1). Eleven sections; NO pin: sticky screens + scrub.
+- **hotels-thread** (on `.hstory__stage`, ONE sticky host behind sections 1–3, like `legal-thread`): measures the three
+  `[data-shot]` sections and writes the reel `hotel.story.cut`: `model` → revolving door (wings 4, starts 0.62 screens before
+  the hero lets go, lasts 1.05) → `lobby` (`hotel.walk` = progress through the section) → pivot pane (wings 2, from 0.95
+  screens before the properties) → `model` staged 'properties'. css tier: nothing (each section shows its stills).
+- **hotels-hero** (`Hero.astro`, 280lvh sticky): LCP = H1 + slogan + lead + buttons painted at once (transforms only) over
+  our still `hotels-model(-rtl|-m).webp`. Scroll → `hotel.build` (hurries the act's own 6 s build), `night`, `wake`;
+  mouse → `hotel.pointer` (the lamp); `.hhero__pad` (touch-action: pan-y) → `hotel.spin` with inertia. css tier: `--night`.
+- **hotels-own** (`Own.astro`): heading by words; the pillar list crossing the screen → `hotel.pillars` 0…3 (+ `.is-on` on
+  the DOM pillars); the staged line's words brighten 0.5 → 1 with `hotel.staged` (the skylight opens).
+- **hotels-properties** (`Properties.astro`, sticky `.is-scrub`): progress → `hotel.property` with a rest per property;
+  buttons (`aria-pressed`) glide to a rest; css tier: `.hprops__still.is-on`.
+- **hotels-lift** (`Departments.astro`): the elevator. One trigger, one unit per floor: doors close → the needle sweeps
+  (`--needle` on `.lift`) → the doors part (`--open`; sideways ≥ 1024px, top / bottom on phones, pure CSS) → the floor's
+  vignette (one paused timeline per `.vig`: strokes, `[data-pop]`, `[data-y]`, `[data-ring]`), scrubbed. The panel = links
+  `#floor-<key>`; with JS they glide (stopPropagation: Lenis' anchor handler is on window). LTR art, nothing × env.dir.
+- **hotels-faq** + accordion. Sections 5–9 and 11 use the global data-split / data-reveal / data-draw only.
+- **Part 2 — adding a moment**: each of sections 5–11 has an empty `.h-hook[data-hook=resort|corridor|chandelier|folio|
+  keyrack|stationery|key]`. For a 3D moment: write `acts/hotel-<x>.ts` exporting `create<X>World(kit): HotelWorld`, add the
+  key to `WORLDS` (acts/hotel.ts) and to `HotelWorldKey` (bridge.ts), turn the hook into a `stage-host`, give it its own
+  reel (`hotelReel('<x>')`) and register `createHotelAct(host, reel, ['<x>'])` from the section's scene (`addAct` at
+  `top 250%`). Doors between that host's worlds come free (`reel.cut = { a, b, t, wings }`).
+- Stills: `npm run dev` then `node scripts/render-hotel-stills.mjs` · QA: `node scripts/qa-hotels.mjs <outDir>`.
+
 ### contact-form — Contact page (`views/ContactPage.astro`)
 
 Listens to `waysz:form-success`: the paper plane beside the button takes off once (MotionPath, × env.dir) and returns
@@ -369,6 +396,7 @@ Unchanged (see Motion Lab).
 | 3       | Service template | header photo of the service's area                                      | `data-split` · `route-steps` · `accordion`                            |
 | 4       | About            | no stock media: the founder's portrait (client) + our own SVG arches and seals; no WebGL — editorial, dark/light rhythm | `about-thread` (the A→Z gold hairline, scrubbed, the column rule of Vision and Leadership) · `about-hero` · `about-quote` (words brighten with scroll) · `about-values` · `about-portrait` (curtain + subtle depth) · `data-split` / `data-reveal` / `data-draw` — BUILT |
 | —       | Translation (main service) | no stock media: the particle word (stage act `words`, clouds baked from Noto fonts, 13 greetings) · our own stills (masks) for the css tier · decorative sheets, waves, dial, ring, envelope in DOM / SVG / CSS 3D | `translation-hero` · `translation-crafts` · `translation-docs` · `translation-voice` · `translation-fields` · `translation-ring` · `translation-more` · `translation-how` · `translation-why` · `translation-faq` (+ accordion) · `translation-call` — BUILT |
+| —       | Hotels (main service) | one graded lobby photo for Home §1.3 only; the page ships no stock media: the act `hotel` (drafting table, self-drawing blueprint, maquette with ~2 400 windows, turntable by a moonlit sea, lobby of light) · our own stills for the css tier · the elevator and its nine vignettes in SVG / CSS | `hotels-thread` (revolving door + pivot pane) · `hotels-hero` · `hotels-own` · `hotels-properties` · `hotels-lift` · `hotels-faq` (+ accordion) — PART 1 BUILT (sections 5–11: HTML + reveals; their moments in part 2) |
 | 5       | Contact          | none (calm, text first)                                                 | `contact-form` (a paper plane takes off once on success; status fades in; nothing moves while typing) — BUILT |
 
 Pins: Home may use 3 and uses 1 — `image-sequence` (1.2b). The hero, `areas`, `media-reveal` and `globe-route`
@@ -392,4 +420,7 @@ are CSS sticky + scrub, not pins. Other pages: max 2.
 | Text as particles (any script)         | `acts/words.ts` + `scripts/build-word-clouds.mjs` (bake the shape whole; never split Arabic in the DOM) |
 | A "translates itself" document         | `moment()` + `flip()` in `translation-docs.ts` (scan light, whole-word Arabic, ScrambleText on Latin only) |
 | Kinetic type on a 3D ring              | `translation-ring.ts` (CSS 3D, lean ≤ ±26°, never mirrored)                            |
-| A new main service (hotels)            | one entry in `MAIN_SERVICES` + i18n `areas` / `nav.areaLine` + `--color-area-<key>` + `EMBLEM` + `DEST` in Home `Areas.astro` |
+| A new main service                     | one entry in `MAIN_SERVICES` + i18n `areas` / `nav.areaLine` + `--color-area-<key>` + `EMBLEM` + `DEST` in Home `Areas.astro` (CLAUDE.md checklist) |
+| A transition between two 3D pictures   | `shaders/door.glsl.ts` (`doorAt` + `doorShade`: revolving door / pivot pane, refraction, Fresnel, brass) |
+| Several 3D worlds behind one host      | the reel + worlds of `acts/hotel.ts` (`HotelWorld`, `HotelKit` in `hotel-kit.ts`) |
+| A drawing that draws itself in 3D      | `lineBuffer()` (hotel-kit.ts) + `lineVertex` / `lineFragment` in hotel.glsl.ts (`aOrder` vs `uDraw`, a bright pen tip) |

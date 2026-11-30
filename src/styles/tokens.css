@@ -55,6 +55,7 @@
   --hue-events:   #E2674A;
   --hue-software: #1FA39A;
   --hue-translation: var(--indigo-400);
+  --hue-hotels: var(--champagne-400);
 
   /* Velvet — the stage curtain and the red carpet (Exhibitions & Conferences page) */
   --velvet-900: #3A0710;
@@ -66,6 +67,11 @@
   --cyan-400:   #4FC8D6;
   /* Ink — the fifth main service, Certified Translation & Interpreting (the blue-violet of fountain-pen ink) */
   --indigo-400: #9AA3FF;
+  /* Champagne — the sixth main service, Hotel Management & Operation (pale warm gold of a five-star lobby at night;
+     paler and cooler than the legal bronze, softer than the horizon amber) */
+  --champagne-300: #F2E4C2;
+  --champagne-400: #E4CB92;   /* lines, glows, buttons on navy (11:1 on midnight-900) */
+  --champagne-700: #78601F;   /* champagne as TEXT on light bg (AA 5.6:1 on mist-50) */
 
   /* Feedback */
   --green-700: #167A53;
@@ -99,6 +105,9 @@
   --color-area-events:   var(--velvet-400);
   --color-area-software: var(--cyan-400);
   --color-area-translation: var(--indigo-400);   /* main service: Certified Translation & Interpreting (ink) */
+  --color-area-hotels: var(--champagne-400);     /* main service: Hotel Management & Operation (champagne) */
+  --color-area-hotels-soft: var(--champagne-300);
+  --color-area-hotels-ink: var(--champagne-700); /* the same gold as text on light surfaces (AA) */
 
   --color-success:   var(--green-700);
   --color-error:     var(--red-700);
