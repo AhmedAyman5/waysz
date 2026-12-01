@@ -133,7 +133,7 @@ waysz/
    ├─ lib/                        forms.ts · site.ts (client data) · borders.ts (decodes the borders, country at a point) · countries.ts (destination names)
    ├─ motion/                     index.ts · config.ts · smooth-scroll.ts · globals/ · scenes/
    │  ├─ code-glyphs.ts           decorative code blocks: split into characters, measure where each one sits
-   │  └─ stage/                   3D layer: stage.ts (renderer + render scale) · tier.ts (WebGL or css) · bridge.ts · acts/ (flight · wipe · globe · explore · glyphs · justice · gala · sky · words · hotel = hotel.ts + its worlds hotel-model · hotel-lobby, shared hotel-kit) · shaders/ (door.glsl.ts: the revolving door, shared by wipe + hotel)
+   │  └─ stage/                   3D layer: stage.ts (renderer + render scale) · tier.ts (WebGL or css) · bridge.ts · acts/ (flight · wipe · globe · explore · glyphs · justice · gala · sky · words · hotel = hotel.ts + its worlds hotel-model · hotel-lobby · hotel-resort · hotel-corridor · hotel-chandelier · hotel-key, shared hotel-kit (contract, lens, handheld camera)) · shaders/ (door.glsl.ts: the revolving door, shared by wipe + hotel · hotel.glsl.ts: the hotel lens + worlds of part 1 · hotel-day.glsl.ts: resort sky + sea · hotel-suite.glsl.ts: corridor shell + crystals)
    ├─ pages/                      THIN wrappers only (AR at /, EN under /en/)
    ├─ styles/                     tokens.css · base.css
    └─ views/                      real page content (HomePage, ServicesPage, TranslationPage, …, MotionLab)
@@ -145,7 +145,8 @@ waysz/
       ├─ services/                sections of the Services page: Hero · Directory (tabs + four areas + 30 cards) · Unite (+ emblems.ts)
       ├─ about/                   sections of the About page: Hero · Story · Vision · Values · Areas · Hotels · Leader · Moments · Visa · Call (+ copy.ts)
       ├─ translation/             sections of the Certified Translation & Interpreting page (a main service): Hero · Crafts · Documents · Voice · Fields · Languages · More · How · Why · Faq · Call (+ copy.ts, page.css)
-      └─ hotels/                  sections of the Hotel Management & Operation page (the sixth main service): Hero · Own · Properties · Departments (the elevator) · Stages · How · Gains · Report · Team · Faq · Call (+ copy.ts, page.css)
+      └─ hotels/                  sections of the Hotel Management & Operation page (the sixth main service): Hero · Own · Properties · Departments (the elevator) · Stages (the resort's day) · How (the key-card corridor) · Gains (the crystal chandelier) · Report (the owner's folio) · Team (the concierge's key rack) · Faq (stationery + seal) · Call (the golden key + the reception bell) (+ copy.ts, page.css)
+                                  four stage hosts drawn by act `hotel`: .hstory (1–3) · Stages · .hsuite (6–7) · Call; scenes hotels-* (+ hotels-shared.ts: helpers, not a scene)
 ```
 
 ## Pages & languages

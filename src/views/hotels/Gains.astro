@@ -1,8 +1,11 @@
 ---
 /**
- * Hotels page · 7 «ماذا تكسب حين تسلّمنا مفتاح فندقك؟» — six gains on fine champagne hairlines (an editorial grid, not
- * six identical cards: each has its own drawn mark). Reveals: heading by words, marks draw, the items arrive in turn.
- * PART 2 hook (`.h-hook[data-hook=chandelier]`): a crystal chandelier above the grid; each gain lights one of its tiers.
+ * Hotels page · 7 «ماذا تكسب حين تسلّمنا مفتاح فندقك؟» — chapter 7: THE CRYSTAL CHANDELIER. Scene: hotels-gains.ts; the 3D
+ * is the act `hotel` (world `chandelier`) on the sticky host of `.hsuite` (after a turning glass pane from the corridor).
+ * With JS: one sticky screen (not a pin) — each gain, as it arrives, lights one tier of a great chandelier (the top
+ * first); the gain of the moment is shown with its own drawn mark, the others faded (opacity, still read by screen
+ * readers); six small tiers keep count. The pointer moves through the crystals (touch: drag across the chandelier).
+ * css tier: our still of the lit chandelier. No JS: an editorial grid of the six gains on champagne hairlines.
  */
 import type { Lang } from '../../i18n';
 import { GAINS } from './copy';
@@ -17,24 +20,33 @@ const ICON: Record<string, string> = {
   revenue: '<path d="M8 40h32M8 40V8"/><path d="M8 32c8 0 10-12 16-12s8 8 16-10"/><circle cx="24" cy="20" r="2"/>',
   standards: '<path d="M24 6l14 6v10c0 10-6 16-14 20-8-4-14-10-14-20V12Z"/><path d="m17 24 5 5 9-10"/>',
 };
-const draw = (svg: string) => svg.replace(/<(path|circle|rect|ellipse)/g, '<$1 data-draw');
 ---
-<section class="hgains" data-waypoint aria-labelledby="hgains-title">
-  <div class="h-hook" data-hook="chandelier" aria-hidden="true"></div>
-  <div class="container hgains__in">
-    <header class="hgains__head">
-      <span class="h-rule" aria-hidden="true"></span>
-      <h2 class="h-h2" id="hgains-title" data-split="words">{GAINS.title[lang]}</h2>
-    </header>
-    <ul class="hgains__grid" role="list">
-      {GAINS.items.map((g) => (
-        <li class="gain" data-reveal="up">
-          <svg class="gain__mark" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" set:html={draw(ICON[g.key])} />
-          <h3 class="gain__name">{g.name[lang]}</h3>
-          <p class="gain__text">{g.text[lang]}</p>
-        </li>
-      ))}
-    </ul>
+<section class="hgains" id="gains" data-scene="hotels-gains" data-shot data-waypoint aria-labelledby="hgains-title" style={`--n: ${GAINS.items.length}`}>
+  <div class="hgains__view">
+    <div class="hgains__still h-still" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 1023px) and (orientation: portrait)" srcset="/media/img/hotels-chandelier-m.webp" width="900" height="1600" />
+        <img src="/media/img/hotels-chandelier.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async" />
+      </picture>
+    </div>
+    <div class="hgains__pad" aria-hidden="true"></div>
+    <div class="hgains__scrim" aria-hidden="true"></div>
+    <div class="container hgains__in">
+      <header class="hgains__head">
+        <span class="h-rule" aria-hidden="true"></span>
+        <h2 class="h-h2 hgains__title" id="hgains-title">{GAINS.title[lang]}</h2>
+      </header>
+      <div class="hgains__tiers" aria-hidden="true">{GAINS.items.map(() => <i></i>)}</div>
+      <ul class="hgains__grid" role="list">
+        {GAINS.items.map((g, i) => (
+          <li class="gain" data-i={i}>
+            <svg class="gain__mark" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" set:html={ICON[g.key]} />
+            <h3 class="gain__name">{g.name[lang]}</h3>
+            <p class="gain__text">{g.text[lang]}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -42,9 +54,11 @@ const draw = (svg: string) => svg.replace(/<(path|circle|rect|ellipse)/g, '<$1 d
   .hgains {
     --hair: color-mix(in srgb, var(--color-area-hotels) 30%, transparent);
     position: relative; padding-block: var(--section-y);
-    background: radial-gradient(ellipse 50% 40% at 50% 0%, color-mix(in srgb, var(--color-area-hotels) 10%, transparent), transparent 70%), var(--color-bg);
   }
-  .hgains__in { display: grid; gap: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  :global(html:not(.js)) .hgains { background: radial-gradient(ellipse 50% 40% at 50% 0%, color-mix(in srgb, var(--color-area-hotels) 10%, transparent), transparent 70%), var(--color-bg); }
+  .hgains__view { position: relative; }
+  .hgains__still, .hgains__scrim, .hgains__pad, .hgains__tiers { display: none; }
+  .hgains__in { position: relative; z-index: 2; display: grid; gap: clamp(3rem, 2rem + 4vw, 5.5rem); }
   .hgains__head { max-width: 48rem; }
   .hgains__grid { display: grid; border-block-start: 1px solid var(--hair); }
   .gain { display: grid; gap: var(--space-3); align-content: start; padding-block: var(--space-6); border-block-end: 1px solid var(--hair); }
@@ -61,5 +75,47 @@ const draw = (svg: string) => svg.replace(/<(path|circle|rect|ellipse)/g, '<$1 d
     .gain { padding: var(--space-7) var(--space-6); }
     .gain:not(:nth-child(3n)) { border-inline-end: 1px solid var(--hair); }
     .gain:nth-child(3n + 1) { padding-inline-start: 0; }
+  }
+
+  /* ---------- with JS: one sticky screen — the chandelier lights tier by tier ---------- */
+  .hgains:global(.is-scrub) { padding-block: 0; height: calc(100lvh + var(--n) * 62lvh); }
+  .hgains:global(.is-scrub) .hgains__view { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; display: grid; align-items: center; }
+  .hgains:global(.is-scrub) .hgains__still { display: block; position: absolute; inset: 0; z-index: 0; transition: opacity 0.9s var(--ease-out); }
+  .hgains__still picture, .hgains__still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* where the pointer / a finger moves through the crystals (the chandelier's side; the top on portrait screens) */
+  .hgains:global(.is-scrub) .hgains__pad { display: block; position: absolute; z-index: 1; inset-block: 0; inset-inline-end: 0; width: 55%; touch-action: pan-y; }
+  .hgains:global(.is-scrub) .hgains__scrim {
+    display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 82%, transparent) 0%, color-mix(in srgb, var(--color-bg) 40%, transparent) 40%, transparent 58%);
+  }
+  :global([dir='rtl']) .hgains:global(.is-scrub) .hgains__scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 82%, transparent) 0%, color-mix(in srgb, var(--color-bg) 40%, transparent) 40%, transparent 58%); }
+  .hgains:global(.is-scrub) .hgains__in { width: var(--container); max-width: none; gap: var(--space-5); padding-block: calc(76px + var(--space-4)) var(--space-6); align-content: center; pointer-events: none; }
+  .hgains:global(.is-scrub) .hgains__in > * { pointer-events: auto; max-width: 30rem; }
+  .hgains:global(.is-scrub) .hgains__title { font-size: clamp(2rem, 1.1rem + 2.6vw, 3.4rem); }
+  /* six small tiers, lit with the chandelier's */
+  .hgains:global(.is-scrub) .hgains__tiers { display: grid; gap: 5px; justify-items: start; }
+  .hgains__tiers i { display: block; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--color-area-hotels) 25%, transparent); transition: background-color 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out); }
+  .hgains__tiers i:nth-child(1) { width: 28px; } .hgains__tiers i:nth-child(2) { width: 46px; } .hgains__tiers i:nth-child(3) { width: 64px; }
+  .hgains__tiers i:nth-child(4) { width: 78px; } .hgains__tiers i:nth-child(5) { width: 66px; } .hgains__tiers i:nth-child(6) { width: 44px; }
+  .hgains__tiers i:global(.is-on) { background: var(--color-area-hotels); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--color-area-hotels) 55%, transparent); }
+  .hgains:global(.is-scrub) .hgains__grid { display: grid; grid-template-columns: none; border: 0; }
+  .hgains:global(.is-scrub) .gain {
+    grid-area: 1 / 1; padding: 0; border: 0;
+    opacity: 0; translate: 0 18px; transition: opacity 0.7s var(--ease-out), translate 0.9s var(--ease-out);
+  }
+  .hgains:global(.is-scrub) .gain:global(.is-active) { opacity: 1; translate: 0 0; }
+  .hgains:global(.is-scrub) .gain__name { font-size: var(--text-2xl); }
+  .hgains:global(.is-scrub) .gain__text { font-size: var(--text-lg); }
+
+  @media (max-width: 1023px), (orientation: portrait) {
+    .hgains:global(.is-scrub) .hgains__view { align-items: end; }
+    .hgains:global(.is-scrub) .hgains__pad { inset-inline: 0; inset-block: 0 auto; width: auto; height: 50%; }
+    .hgains:global(.is-scrub) .hgains__scrim, :global([dir='rtl']) .hgains:global(.is-scrub) .hgains__scrim {
+      background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 94%, transparent) 0%, color-mix(in srgb, var(--color-bg) 78%, transparent) 42%, transparent 60%);
+    }
+    .hgains:global(.is-scrub) .hgains__in { padding-block: 0 calc(100lvh - 100svh + var(--space-6)); gap: var(--space-4); }
+    .hgains:global(.is-scrub) .hgains__title { font-size: clamp(1.7rem, 1.1rem + 3vw, 2.8rem); }
+    .hgains:global(.is-scrub) .gain__name { font-size: var(--text-xl); }
+    .hgains:global(.is-scrub) .gain__text { font-size: var(--text-sm); line-height: 1.75; }
   }
 </style>

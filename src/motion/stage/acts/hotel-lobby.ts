@@ -6,20 +6,28 @@
  * mirrors the lights. Three pillars of warm light stand across the hall — the guest, the team, the investment — and
  * come on one after the other with the scroll (hotel.pillars). The staged line (hotel.staged) opens the skylight fully.
  * The lines draw themselves from the door inward the first time the lobby is seen.
+ * Part 2: the floor is polished dark marble (a shader over the mirrored lines: more reflection at grazing angles), a
+ * chandelier of gold lines and candle points hangs in the middle of the hall, each pillar ARRIVES (it pours down from the
+ * ceiling, lands with a ring of light over the marble and a small dip of the camera), and the camera cranes up toward the
+ * skylight and the chandelier with the staged line.
  */
 import {
-  AdditiveBlending, BackSide, BufferAttribute, DoubleSide, BufferGeometry, Group, LineSegments, Mesh, MeshBasicMaterial,
+  AdditiveBlending, BackSide, BufferAttribute, DoubleSide, BufferGeometry, Group, LineSegments, Mesh,
   PerspectiveCamera, PlaneGeometry, Points, Scene, ShaderMaterial, SphereGeometry, Vector3,
 } from 'three';
 import { hotel } from '../bridge';
 import type { HotelKit, HotelView, HotelWorld } from './hotel-kit';
-import { clamp, lineBuffer, mix, seeded, smooth } from './hotel-kit';
-import { dustFragment, dustVertex, glowFragment, glowVertex, lineFragment, lineVertex, skyFragment, skyVertex } from '../shaders/hotel.glsl';
+import { clamp, ease, handheld, lens, lineBuffer, mix, seeded, smooth } from './hotel-kit';
+import {
+  dustFragment, dustVertex, glowFragment, glowVertex, lineFragment, lineVertex, marbleFragment, marbleVertex, skyFragment,
+  skyVertex, sparkFragment, sparkVertex,
+} from '../shaders/hotel.glsl';
 
 const HALL = { x: 4.8, z0: 7, z1: -22, ceil: 10.6 };
 const COLS = [6, 2, -2, -6, -10, -14, -18];
 const SKY = { x: 2.3, z0: -13.5, z1: -1.5 };
 const PILLAR_Z = -7.5, PILLAR_X = [-2.7, 0, 2.7];
+const CH = { y: 8.0, z: -11.5 };                                    // the chandelier: over the hall, before the stairs' window
 
 export function createLobbyWorld(kit: HotelKit): HotelWorld {
   const { own, lin } = kit;
@@ -36,6 +44,7 @@ export function createLobbyWorld(kit: HotelKit): HotelWorld {
     uniforms: {
       uRoom: { value: cNavy.clone().multiplyScalar(0.22) }, uLamp: { value: cWarm }, uLampDir: { value: new Vector3(0, 1, -0.4).normalize() },
       uTop: { value: cNavy }, uLow: { value: cNavy }, uOpen: { value: 0 }, uTime: kit.time,
+      uDusk: { value: 0 }, uNight: { value: 0 }, uHorizon: { value: cNavy }, uCity: { value: cNavy },
     },
   }));
   const sky = new Mesh(own(new SphereGeometry(80, 24, 12)), skyMat);
@@ -116,6 +125,21 @@ export function createLobbyWorld(kit: HotelKit): HotelWorld {
     lb.path([[x - 0.18, 0, PILLAR_Z], [x - 0.18, 6.2, PILLAR_Z], [x + 0.18, 6.2, PILLAR_Z], [x + 0.18, 0, PILLAR_Z]], 0.36, 0.5);
     square(x, PILLAR_Z, 0.5, 0.02, 0.34); square(x, PILLAR_Z, 0.36, 0.25, 0.36);
   }
+  // the chandelier: a stem from the ceiling, three rings of arms, drops of crystal hanging from them
+  lb.seg([0, HALL.ceil, CH.z], [0, CH.y + 0.9, CH.z], 0.7, 0.74);
+  const candles: number[] = [];
+  [[1.6, 0], [1.1, -0.55], [0.6, -1.05]].forEach(([r, dy], ring) => {
+    const y = CH.y + dy, pts: [number, number, number][] = [];
+    const arms = 10 - ring * 2;
+    for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2; pts.push([Math.cos(a) * r, y, CH.z + Math.sin(a) * r]); }
+    lb.path(pts, 0.74 + ring * 0.04, 0.8 + ring * 0.04, true);
+    for (let i = 0; i < arms; i++) {
+      const a = (i / arms) * Math.PI * 2 + ring * 0.3, x = Math.cos(a) * r, z = CH.z + Math.sin(a) * r;
+      lb.seg([0, y + 0.5, CH.z], [x, y, z], 0.76 + ring * 0.04);
+      lb.seg([x, y, z], [x, y - 0.35 - (i % 2) * 0.2, z], 0.82 + ring * 0.04);       // a drop of crystal
+      candles.push(x, y + 0.12, z);
+    }
+  });
   const lineGeo = own(new BufferGeometry());
   lineGeo.setAttribute('position', new BufferAttribute(new Float32Array(lb.pos), 3));
   lineGeo.setAttribute('aOrder', new BufferAttribute(new Float32Array(lb.ord), 1));
@@ -136,7 +160,13 @@ export function createLobbyWorld(kit: HotelKit): HotelWorld {
   mirror.renderOrder = 0;
   scene.add(lines, mirror);
 
-  const floorMat = own(new MeshBasicMaterial({ color: cNavy.clone().multiplyScalar(0.12), transparent: true, opacity: 0.62, depthWrite: false }));
+  const floorMat = own(new ShaderMaterial({
+    vertexShader: marbleVertex, fragmentShader: marbleFragment, transparent: true, depthWrite: false,
+    uniforms: {
+      uBase: { value: cNavy.clone().multiplyScalar(0.1) }, uVein: { value: cCool.clone().multiplyScalar(0.5) },
+      uSheen: { value: cWarm }, uSheenZ: { value: CH.z - 2 }, uSheenOn: { value: 0 },
+    },
+  }));
   const floor = new Mesh(own(new PlaneGeometry(40, 60)), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, -0.005, -6);
@@ -147,9 +177,9 @@ export function createLobbyWorld(kit: HotelKit): HotelWorld {
   const glow = (kind: number, color = cWarm, gain = 1) => own(new ShaderMaterial({
     vertexShader: glowVertex, fragmentShader: glowFragment, transparent: true, blending: AdditiveBlending, depthWrite: false,
     side: DoubleSide, defines: { KIND: kind },
-    uniforms: { uColor: { value: color.clone() }, uGain: { value: gain }, uTime: kit.time, uSeed: { value: 0 } },
+    uniforms: { uColor: { value: color.clone() }, uGain: { value: gain }, uTime: kit.time, uSeed: { value: 0 }, uReveal: { value: 1 } },
   }));
-  const skylightMat = glow(2, cCool, 3.0);
+  const skylightMat = glow(2, cCool.clone().lerp(cWarm, 0.25), 1.2);
   const skylight = new Mesh(own(new PlaneGeometry(SKY.x * 2, Math.abs(SKY.z0 - SKY.z1))), skylightMat);
   skylight.rotation.x = Math.PI / 2;
   skylight.position.set(0, HALL.ceil + 0.05, (SKY.z0 + SKY.z1) / 2);
@@ -177,18 +207,43 @@ export function createLobbyWorld(kit: HotelKit): HotelWorld {
   pool.renderOrder = 2;
   scene.add(pool);
 
-  type Pillar = { col: ShaderMaterial; pool: ShaderMaterial; mirror: ShaderMaterial };
+  type Pillar = { col: ShaderMaterial; pool: ShaderMaterial; mirror: ShaderMaterial; ring: ShaderMaterial; hit: number; armed: boolean };
   const pillars: Pillar[] = PILLAR_X.map((x) => {
-    const col = glow(3, cWarm, 0), pl = glow(1, cWarm, 0), mi = glow(3, cWarm, 0);
+    const col = glow(3, cWarm, 0), pl = glow(1, cWarm, 0), mi = glow(3, cWarm, 0), rg = glow(5, cWarm, 1.6);
     const c = new Mesh(own(new PlaneGeometry(1.6, 6.4)), col);
     c.position.set(x, 3.2, PILLAR_Z); c.renderOrder = 6;
     const m = new Mesh(own(new PlaneGeometry(1.6, 6.4)), mi);
     m.position.set(x, -3.2, PILLAR_Z); m.scale.y = -1; m.renderOrder = 0;
     const p = new Mesh(own(new PlaneGeometry(4.4, 4.4)), pl);
     p.rotation.x = -Math.PI / 2; p.position.set(x, 0.02, PILLAR_Z); p.renderOrder = 2;
-    scene.add(c, m, p);
-    return { col, pool: pl, mirror: mi };
+    const r = new Mesh(own(new PlaneGeometry(9, 9)), rg);
+    r.rotation.x = -Math.PI / 2; r.position.set(x, 0.03, PILLAR_Z); r.renderOrder = 2;
+    rg.uniforms.uReveal.value = 0;
+    scene.add(c, m, p, r);
+    return { col, pool: pl, mirror: mi, ring: rg, hit: -10, armed: true };
   });
+
+  // ---------- the chandelier's light: its heart, its candles, their reflection in the marble ----------
+  const heartMat = glow(4, cWarm, 0);
+  const heart = new Mesh(own(new PlaneGeometry(7, 7)), heartMat);
+  heart.position.set(0, CH.y - 0.2, CH.z); heart.renderOrder = 6;
+  const heartMirrorMat = own(heartMat.clone());
+  const heartMirror = new Mesh(heart.geometry, heartMirrorMat);
+  heartMirror.position.set(0, -(CH.y - 0.2), CH.z); heartMirror.renderOrder = 0;
+  scene.add(heart, heartMirror);
+  const candleGeo = own(new BufferGeometry());
+  const candleSeed = new Float32Array(candles.length / 3).map(() => rnd());
+  candleGeo.setAttribute('position', new BufferAttribute(new Float32Array(candles), 3));
+  candleGeo.setAttribute('aSeed', new BufferAttribute(candleSeed, 1));
+  const candleMat = own(new ShaderMaterial({
+    vertexShader: sparkVertex, fragmentShader: sparkFragment, transparent: true, blending: AdditiveBlending, depthWrite: false,
+    uniforms: { uColor: { value: cWarm.clone().multiplyScalar(2.2) }, uGain: { value: 0 }, uTime: kit.time, uSize: { value: 40 }, uTwinkle: { value: 0.35 } },
+  }));
+  const candlePts = new Points(candleGeo, candleMat);
+  candlePts.frustumCulled = false; candlePts.renderOrder = 7;
+  const candleMirror = new Points(candleGeo, candleMat);
+  candleMirror.scale.y = -1; candleMirror.frustumCulled = false; candleMirror.renderOrder = 0;
+  scene.add(candlePts, candleMirror);
 
   // ---------- dust in the shafts ----------
   const dustCount = 1600;
@@ -213,10 +268,11 @@ export function createLobbyWorld(kit: HotelKit): HotelWorld {
   let seen = -1;                                                       // time the lobby was first drawn
   let firstFrame = true;
   const camPos = new Vector3(), camAim = new Vector3(), goalP = new Vector3(), goalT = new Vector3();
+  const L = lens({ dof: 0.32, focus: 0.45, band: 0.3, warm: 0.62, streak: 0.55 });
   const rayAt = new Vector3(0, HALL.ceil + 0.1, (SKY.z0 + SKY.z1) / 2);
 
   const world: HotelWorld = {
-    scene, camera, rays: { at: rayAt, on: 0 }, bloom: 0.85, exposure: 1.0, envIntensity: 0,
+    scene, camera, rays: { at: rayAt, on: 0 }, bloom: 0.9, exposure: 1.0, envIntensity: 0, lens: L,
 
     update(t, dt, view: HotelView) {
       const poster = hotel.poster === 'lobby';
@@ -226,36 +282,57 @@ export function createLobbyWorld(kit: HotelKit): HotelWorld {
 
       const staged = poster ? 1 : clamp(hotel.staged);
       const light = 0.55 + staged * 0.35;
-      skylightMat.uniforms.uGain.value = 1.5 + staged * 1.1;
+      skylightMat.uniforms.uGain.value = 0.75 + staged * 0.8;
       shaftMats.forEach((m) => { m.uniforms.uGain.value = light; });
       poolMat.uniforms.uGain.value = 0.35 + staged * 0.35;
       dustMat.uniforms.uGain.value = 0.8 + staged * 0.5;
       world.rays!.on = (0.32 + staged * 0.3) * (poster ? 1 : smooth(clamp((t - seen) / 1.6)));
 
+      // the pillars ARRIVE: each one pours down from the ceiling, lands — a ring of light runs out over the marble, the
+      // pool flares and settles, the camera dips a little under the weight
       const lit = poster ? 3 : clamp(hotel.pillars, 0, 3);
+      let dip = 0;
       pillars.forEach((p, i) => {
-        const on = smooth(clamp(lit - i));
-        const flick = on > 0 && on < 1 ? 0.75 + 0.25 * Math.sin(t * 40 + i) : 1;  // a short flicker as it comes on
-        p.col.uniforms.uGain.value = on * 1.35 * flick;
-        p.pool.uniforms.uGain.value = on * 0.45;
-        p.mirror.uniforms.uGain.value = on * 0.35;
+        const pour = poster ? 1 : smooth(clamp((lit - i) / 0.55));
+        if (pour > 0.97 && p.armed) { p.armed = false; p.hit = t; }
+        if (pour < 0.5) p.armed = true;
+        const age = t - p.hit;
+        const flash = age >= 0 && age < 1.6 ? Math.exp(-age * 3.2) : 0;
+        p.col.uniforms.uReveal.value = pour;
+        p.col.uniforms.uGain.value = (pour > 0 ? 1.35 : 0) * (1 + flash * 0.8);
+        p.pool.uniforms.uGain.value = pour >= 0.97 ? 0.45 + flash * 1.4 : 0;
+        p.mirror.uniforms.uGain.value = pour * 0.35;
+        p.mirror.uniforms.uReveal.value = pour;
+        p.ring.uniforms.uReveal.value = age >= 0 && age < 1.2 ? age / 1.2 : 0;
+        dip += age >= 0 && age < 1 ? Math.exp(-age * 5) * Math.sin(age * 22) * 0.05 : 0;
       });
+      // the chandelier glows with the hall: a little at first, fully when the staged line opens the skylight
+      const ch = poster ? 1 : clamp(lit / 3) * 0.6 + staged * 0.4;
+      heartMat.uniforms.uGain.value = 0.25 + ch * 0.75;
+      heartMirrorMat.uniforms.uGain.value = (0.25 + ch * 0.75) * 0.3;
+      candleMat.uniforms.uGain.value = 0.35 + ch * 0.9;
+      floorMat.uniforms.uSheenOn.value = 0.4 + ch * 0.6;
 
       // the walk: in through the door, toward the pillars and the stairs
+      // the walk in through the door, toward the pillars — then, with the staged line, a crane up toward the light
       const w = poster ? 0.55 : clamp(hotel.walk);
+      const crane = poster ? 0.35 : smooth(staged);
       const compact = view.aspect < 0.85;
-      goalP.set(Math.sin(w * Math.PI) * 0.6 * hotel.side, mix(1.75, 2.3, w), mix(compact ? 10.5 : 8.5, compact ? 2.4 : 0.5, smooth(w)));
-      goalT.set(0, mix(4.6, 5.4, w), -20);
-      const k = firstFrame || poster ? 1 : 1 - Math.exp(-dt / 0.4);
+      goalP.set(Math.sin(w * Math.PI) * 0.6 * hotel.side, mix(1.6, 2.2, w) + crane * 2.6, mix(compact ? 11.5 : 9.5, compact ? 2.4 : 0.5, smooth(w)));
+      goalT.set(0, mix(4.4, 5.2, w) + crane * 2.4, -20);
+      const k = firstFrame || poster ? 1 : ease(dt, 0.45);
       firstFrame = false;
       camPos.lerp(goalP, k); camAim.lerp(goalT, k);
-      camera.position.set(camPos.x + Math.sin(t * 0.15) * 0.05, camPos.y + Math.sin(t * 0.11) * 0.03, camPos.z);
+      const hh = handheld(t, poster ? 0 : 1);
+      camera.position.set(camPos.x + hh.x * 0.06, camPos.y + hh.y * 0.04 + dip, camPos.z);
       camera.lookAt(camAim);
+      camera.rotateZ(hh.roll * 0.005);
       camera.fov = compact ? 64 : 50;
       camera.aspect = view.aspect;
       camera.updateProjectionMatrix();
       sky.position.copy(camera.position);
-      dustMat.uniforms.uSize.value = view.height * 0.05;
+      dustMat.uniforms.uSize.value = view.height * 0.016;
+      candleMat.uniforms.uSize.value = view.height * 0.05;
     },
 
     dispose() {},

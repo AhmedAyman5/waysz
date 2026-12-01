@@ -1,9 +1,12 @@
 ---
 /**
- * Hotels page · 9 «فندقك يستفيد من WaysZ كلها» — five WaysZ teams that serve the hotel, each row a link to that team's
- * page (Visas & travel → WaysZ Visa, the sister site). An editorial index: the team's emblem in its own colour
- * (EMBLEM, src/views/services/emblems.ts), its name, the line from the copy file. Reveals: heading by words, rows rise.
- * PART 2 hook (`.h-hook[data-hook=keyrack]`): the concierge's key rack — one brass key per team, each lifting off its hook.
+ * Hotels page · 9 «فندقك يستفيد من WaysZ كلها» — chapter 9: THE CONCIERGE'S KEY RACK. Scene: hotels-keyrack.ts (DOM +
+ * SVG, every tier). Behind a reception desk, a walnut rack of pigeonholes; under five of them hangs a brass key whose tag
+ * names a WaysZ team (legal, events, technology, translation, WaysZ Visa). Hover (a mouse) lifts a key a little; a click,
+ * a tap or the keyboard DRAWS IT OUT — it slides up off its hook, its tag swings, its cubby lights — and the panel below
+ * shows that team's line and the link to its page (WaysZ Visa: the sister site, a new tab).
+ * Accessible as tabs: the keys are `role="tab"` (arrow keys move, Home / End), each panel a `role="tabpanel"`.
+ * No JS: the rack is not shown; the five teams are a plain list of links with their lines.
  */
 import { localizePath, type Lang } from '../../i18n';
 import { site } from '../../lib/site';
@@ -17,56 +20,150 @@ const items = TEAM.items.map((x) => ({
   href: x.href === 'visa' ? site.visaSite : localizePath(x.href, lang),
   external: x.href === 'visa',
 }));
+const CUBBIES = 8;                                            // the rack's width in pigeonholes (decorative ones on the sides)
 ---
-<section class="hteam" data-waypoint aria-labelledby="hteam-title">
-  <div class="h-hook" data-hook="keyrack" aria-hidden="true"></div>
+<section class="hteam" id="team" data-scene="hotels-keyrack" data-waypoint aria-labelledby="hteam-title">
   <div class="container hteam__in">
     <header class="hteam__head">
       <span class="h-rule" aria-hidden="true"></span>
-      <h2 class="h-h2" id="hteam-title" data-split="words">{TEAM.title[lang]}</h2>
-      <p class="h-lead hteam__intro" data-reveal="up">{TEAM.intro[lang]}</p>
+      <h2 class="h-h2 hteam__title" id="hteam-title">{TEAM.title[lang]}</h2>
+      <p class="h-lead hteam__intro">{TEAM.intro[lang]}</p>
     </header>
-    <ul class="hteam__list" role="list">
-      {items.map((x) => (
-        <li class="tm" style={`--hue: var(--color-area-${x.key})`} data-reveal="up">
+
+    <div class="rack">
+      <div class="rack__upper" aria-hidden="true">
+        {Array.from({ length: CUBBIES * 2 }, (_, i) => <span class:list={['rack__hole', { 'has-letter': [2, 5, 9, 12, 14].includes(i) }]}></span>)}
+      </div>
+      <div class="rack__keys" role="tablist" aria-labelledby="hteam-title">
+        {items.map((x, i) => (
+          <button type="button" class="rkey" role="tab" id={`hteam-tab-${x.key}`} aria-controls={`hteam-panel-${x.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--hue: var(--color-area-${x.key})`} data-i={i}>
+            <span class="rkey__hole" aria-hidden="true"></span>
+            <span class="rkey__hook" aria-hidden="true"></span>
+            <span class="rkey__hang">
+              <svg class="rkey__key" viewBox="0 0 40 120" aria-hidden="true">
+                <circle cx="20" cy="16" r="11" /><circle cx="20" cy="16" r="5" />
+                <path d="M20 27v76" /><path d="M16 30h8M16 35h8" /><path d="M20 84h9v6h-5v5h6v8h-10" />
+              </svg>
+              <span class="rkey__tag">
+                <svg class="rkey__mark" viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" set:html={EMBLEM[x.key as keyof typeof EMBLEM]} />
+                <span class="rkey__name">{x.name[lang]}</span>
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <span class="rack__desk" aria-hidden="true"></span>
+    </div>
+
+    <div class="hteam__panels">
+      {items.map((x, i) => (
+        <div class="tm" role="tabpanel" id={`hteam-panel-${x.key}`} aria-labelledby={`hteam-tab-${x.key}`} style={`--hue: var(--color-area-${x.key})`} data-i={i}>
           <svg class="tm__mark" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" set:html={EMBLEM[x.key as keyof typeof EMBLEM]} />
           <h3 class="tm__name">
             <a class="tm__link" href={x.href} {...(x.external ? { target: '_blank', rel: 'noopener' } : {})}>{x.name[lang]}</a>
           </h3>
           <p class="tm__text">{x.text[lang]}</p>
           <svg class="tm__arrow icon-dir" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
-        </li>
+        </div>
       ))}
-    </ul>
+    </div>
   </div>
 </section>
 
 <style>
-  .hteam { position: relative; padding-block: var(--section-y); background: var(--color-bg); }
-  .hteam__in { display: grid; gap: clamp(3rem, 2rem + 4vw, 5rem); }
+  .hteam {
+    position: relative; padding-block: var(--section-y); overflow: clip;
+    background: radial-gradient(ellipse 70% 50% at 50% 30%, color-mix(in srgb, var(--color-area-hotels) 9%, transparent), transparent 70%), var(--color-bg);
+  }
+  .hteam__in { display: grid; gap: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
   .hteam__intro { margin-block-start: var(--space-5); }
-  .hteam__list { border-block-end: 1px solid var(--color-border); }
+
+  /* ---------- the rack (with JS) ---------- */
+  .rack { display: none; }
+  :global(.js) .rack {
+    --wood: color-mix(in srgb, var(--color-bg) 70%, var(--color-area-hotels) 30%);
+    position: relative; display: grid; justify-items: center; padding: clamp(1rem, 0.6rem + 2vw, 2rem) clamp(0.8rem, 0.5rem + 2vw, 2.5rem) 0;
+    border-radius: 10px 10px 0 0;
+    background:
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--wood) 88%, var(--color-bg)) 0 2px, var(--wood) 2px 9px, color-mix(in srgb, var(--wood) 92%, var(--color-area-hotels-soft)) 9px 13px),
+      var(--wood);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-area-hotels) 30%, transparent), 0 40px 80px -40px rgb(0 0 0 / 0.8);
+  }
+  .rack__upper { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; width: 100%; }
+  .rack__hole, .rkey__hole {
+    position: relative; aspect-ratio: 1 / 0.6; border-radius: 3px;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0.35));
+    box-shadow: inset 0 6px 12px rgb(0 0 0 / 0.6), 0 1px 0 color-mix(in srgb, var(--color-area-hotels) 25%, transparent);
+  }
+  .rack__hole.has-letter::after {
+    content: ''; position: absolute; inset: 30% 14% 0; border-radius: 2px 2px 0 0;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 82%, var(--color-area-hotels)), color-mix(in srgb, var(--color-ink) 70%, var(--color-area-hotels)));
+    opacity: 0.85;
+  }
+  .rack__keys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: calc((100% - 7 * 8px) / 8 * 5 + 4 * 8px); margin-block-start: 8px; }
+  .rack__desk {
+    display: block; width: calc(100% + 2 * clamp(0.8rem, 0.5rem + 2vw, 2.5rem)); height: 22px; margin-block-start: var(--space-4);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-area-hotels) 60%, var(--color-bg)), color-mix(in srgb, var(--color-area-hotels) 25%, var(--color-bg)));
+    box-shadow: 0 2px 0 var(--color-area-hotels-soft), 0 20px 30px -10px rgb(0 0 0 / 0.7);
+  }
+
+  /* a key: its cubby, a brass hook, the key with its tag (a button: the whole column is the target, ≥ 44px) */
+  .rkey { position: relative; display: grid; justify-items: center; min-height: 44px; padding: 0 0 var(--space-3); color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .rkey__hole { width: 100%; transition: box-shadow 0.5s var(--ease-out); }
+  .rkey[aria-selected='true'] .rkey__hole { box-shadow: inset 0 6px 12px rgb(0 0 0 / 0.5), inset 0 0 26px 4px color-mix(in srgb, var(--color-area-hotels) 45%, transparent), 0 1px 0 color-mix(in srgb, var(--color-area-hotels) 40%, transparent); }
+  .rkey__hook { width: 10px; height: 12px; margin-block-start: 6px; border: 2px solid var(--color-area-hotels); border-block-start: 0; border-radius: 0 0 6px 6px; }
+  .rkey__hang { display: grid; justify-items: center; margin-block-start: -6px; transform-origin: 50% 0; }
+  .rkey__key { width: clamp(26px, 3.6vw, 44px); height: auto; overflow: visible; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.5)); }
+  .rkey__key :is(circle, path) { fill: none; stroke: var(--color-area-hotels); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .rkey__tag {
+    display: grid; justify-items: center; gap: 4px; margin-block-start: -18px; min-width: 100%; max-width: 9.5rem;
+    padding: 8px 8px 9px; border-radius: 6px 6px 10px 10px; transform-origin: 50% 0;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-area-hotels) 60%, var(--color-area-hotels-soft)), color-mix(in srgb, var(--color-area-hotels) 78%, var(--color-bg)));
+    color: var(--color-on-accent); box-shadow: 0 6px 14px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.5);
+  }
+  .rkey__mark { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rkey__name { font-size: clamp(0.72rem, 0.6rem + 0.35vw, 0.95rem); font-weight: var(--weight-bold); line-height: 1.3; text-align: center; text-wrap: balance; }
+  .rkey:focus-visible { outline: none; }
+  .rkey:focus-visible .rkey__tag { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+
+  /* ---------- the panels ---------- */
+  .hteam__panels { border-block-end: 1px solid var(--color-border); }
   .tm {
     position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-5); row-gap: var(--space-2);
     padding-block: var(--space-6); border-block-start: 1px solid var(--color-border);
-    transition: background-color var(--dur-base) var(--ease-out);
   }
-  .tm::before { content: ''; position: absolute; inset-block-start: -1px; inset-inline-start: 0; width: 48px; height: 1px; background: var(--hue); transition: width var(--dur-slow) var(--ease-out); }
-  .tm:hover::before { width: 100%; }
+  .tm::before { content: ''; position: absolute; inset-block-start: -1px; inset-inline-start: 0; width: 48px; height: 1px; background: var(--hue); }
   .tm__mark { grid-row: 1 / span 2; fill: none; stroke: var(--hue); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .tm__name { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; }
   .tm__link { text-decoration: none; }
-  .tm__link::after { content: ''; position: absolute; inset: 0; }   /* the whole row is the link */
+  .tm__link::after { content: ''; position: absolute; inset: 0; }
   .tm__link:focus-visible { outline: none; }
   .tm:has(.tm__link:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 4px; }
   .tm__text { grid-column: 2; max-width: 62ch; line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 84%, transparent); }
   .tm__arrow { display: none; fill: none; stroke: var(--color-area-hotels); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  :global(.js) .hteam__panels { border: 0; display: grid; }
+  :global(.js) .tm { grid-area: 1 / 1; border: 0; padding: var(--space-6) var(--space-6); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-bg-alt) 80%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-area-hotels) 22%, transparent); }
+  :global(.js) .tm[hidden] { display: grid; visibility: hidden; opacity: 0; }
+  :global(.js) .tm::before { inset-inline-start: var(--space-6); }
   @media (min-width: 1024px) {
     .tm { grid-template-columns: 56px 5fr 7fr 28px; align-items: center; column-gap: var(--space-7); padding-block: var(--space-7); }
     .tm__mark { grid-row: auto; }
     .tm__text { grid-column: auto; }
-    .tm__arrow { display: block; opacity: 0.4; transition: opacity var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out); }
-    .tm:hover .tm__arrow { opacity: 1; translate: 6px 0; }
+    .tm__arrow { display: block; opacity: 0.55; transition: translate var(--dur-base) var(--ease-out); }
+    .tm:hover .tm__arrow { translate: 6px 0; }
     :global([dir='rtl']) .tm:hover .tm__arrow { translate: -6px 0; }
+  }
+
+  /* phones: a narrower rack — six holes across, the five keys in two rows (3 + 2) so the tags can be read */
+  @media (max-width: 639px) {
+    .rack__upper { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .rack__hole:nth-child(n + 7) { display: none; }
+    .rack__keys { grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; gap: 6px; row-gap: var(--space-4); }
+    .rkey { grid-column: span 2; }
+    .rkey:nth-child(4) { grid-column: 2 / span 2; }
+    .rkey__hole { aspect-ratio: 2.4 / 0.6; }
+    .rkey__tag { max-width: none; }
+    :global(.js) .tm { padding: var(--space-5) var(--space-4); column-gap: var(--space-4); grid-template-columns: 40px minmax(0, 1fr); }
+    :global(.js) .tm::before { inset-inline-start: var(--space-4); }
   }
 </style>

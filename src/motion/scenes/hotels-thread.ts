@@ -5,7 +5,8 @@
  * scroll position, so everything reverses:
  *   hero                     world `model` (stage 'hero')
  *   the hero lets go         a REVOLVING DOOR (4 panes) from the model into the lobby — it turns over the last part of the
- *                            hero's sticky screen and the empty top of the lobby section
+ *                            hero's sticky screen and the empty top of the lobby section; the turn has a "push" (slow to
+ *                            start, it glides, it settles) and the camera dollies toward the entrance with it (hotel.dolly)
  *   lobby                    world `lobby` · hotel.walk = how far we are through the section (the camera walks in)
  *   before the properties    a PIVOT PANE (the door's lighter form) from the lobby to the model, now staged 'properties'
  *   properties               world `model` (stage 'properties')
@@ -61,6 +62,8 @@ const scene: Scene = (host, env) => {
     const door = clamp01((y - (heroEnd - DOOR.lead * vh)) / (DOOR.span * vh));
     const pane = clamp01((y - (tops[2] - PANE.lead * vh)) / (PANE.span * vh));
     hotel.walk = clamp01((y - (tops[1] - 0.4 * vh)) / (heights[1] - 0.2 * vh));
+    hotel.dolly = door;
+    const push = door * door * (3 - 2 * door);              // a heavy glass door: it resists, glides, settles
     if (pane > 0) {
       hotel.stage = 'properties';
       if (pane < 1) show('lobby', 'model', pane, 2);
@@ -68,15 +71,14 @@ const scene: Scene = (host, env) => {
     } else {
       hotel.stage = 'hero';
       if (door <= 0) show('model', 'model', 0, 4);
-      else if (door < 1) show('model', 'lobby', door, 4);
+      else if (door < 1) show('model', 'lobby', push, 4);
       else show('lobby', 'lobby', 0, 4);
     }
   };
   ScrollTrigger.create({
     trigger: host.closest('.hstory')!, start: 'top bottom', end: 'bottom top',
-    onUpdate: update, onRefresh: () => { measure(); update(); },
+    onUpdate: update, onRefresh: () => { measure(); update(); },   // (the first refresh measures: no layout read at load)
   });
-  update();
   void addAct(env, async () => (await import('../stage/acts/hotel')).createHotelAct(host, hotel.story, ['model', 'lobby']));
 };
 export default scene;

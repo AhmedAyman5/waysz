@@ -16,6 +16,12 @@
 .hpage .h-still { transition: opacity 0.9s var(--ease-out); }
 .hstory__stage.is-drawing ~ .hstory__body .h-still { opacity: 0; }
 
+/* chapters 6–7: a second sticky host behind «how we work» and «what you gain» (corridor → pane → chandelier) */
+.hsuite { position: relative; }
+.hsuite__stage { position: sticky; inset: 0 auto auto 0; width: 100%; height: 100vh; height: 100lvh; }
+.hsuite__body { position: relative; margin-block-start: -100vh; margin-block-start: -100lvh; }
+.hsuite__stage.is-drawing ~ .hsuite__body .h-still { opacity: 0; }
+
 /* section headings: one family, hierarchy by size and weight */
 .hpage .h-h2 { font-size: clamp(2.2rem, 1.25rem + 4.2vw, 5rem); font-weight: var(--weight-bold); line-height: 1.14; text-wrap: balance; }
 [dir='rtl'] .hpage .h-h2 { line-height: 1.36; }
@@ -24,8 +30,8 @@
 /* a fine champagne rule that opens a section (decorative) */
 .hpage .h-rule { display: block; width: 64px; height: 1px; background: var(--color-area-hotels); margin-block-end: var(--space-5); }
 
-/* part 2 hooks: where a section's cinematic moment will be drawn (empty and inert now) */
-.hpage .h-hook { position: absolute; inset: 0; pointer-events: none; }
 
 /* dev: re-rendering the stills (scripts/render-hotel-stills.mjs) — only the stage stays */
 .hpage.is-poster .hstory__body, .hpage.is-poster > :not(.hstory) { visibility: hidden; }
+/* dev: the stills of chapters 5–11 (posterMode in scenes/hotels-shared.ts) — the section's host alone */
+.hpage .is-poster-host .container, .hpage .is-poster-host [class*='scrim'], .hpage .is-poster-host .h-still { visibility: hidden; }

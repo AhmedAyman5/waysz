@@ -11,6 +11,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import type { Scene } from '../index';
+import { near } from './hotels-shared';
 import { lenis } from '../smooth-scroll';
 
 const clamp01 = gsap.utils.clamp(0, 1);
@@ -28,10 +29,12 @@ const scene: Scene = (root) => {
   const dial = (f: number) => -80 + (f * 160) / (n - 1);
 
   // the heading, once
-  const words = SplitText.create(q('.hlift__title')[0], { type: 'words', mask: 'words', wordsClass: 'w', aria: 'auto' }).words;
-  gsap.timeline({ scrollTrigger: { trigger: root, start: 'top 62%', once: true } })
-    .fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 1.2, stagger: 0.06, ease: 'expo.out' })
-    .fromTo(q('.hlift__intro'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out' }, 0.3);
+  near(root, () => {
+    const words = SplitText.create(q('.hlift__title')[0], { type: 'words', mask: 'words', wordsClass: 'w', aria: 'auto' }).words;
+    gsap.timeline({ scrollTrigger: { trigger: root, start: 'top 62%', once: true } })
+      .fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 1.2, stagger: 0.06, ease: 'expo.out' })
+      .fromTo(q('.hlift__intro'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out' }, 0.3);
+  });
 
   // one moment per vignette, built paused, driven by the scroll — built only when the section is near (drawSVG measures
   // ~150 shapes: nothing of it at page load)

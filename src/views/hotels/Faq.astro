@@ -1,10 +1,12 @@
 ---
 /**
- * Hotels page · 10 FAQ (for owners and investors) — a light island in the night: the hotel's stationery. Scenes:
- * accordion (the shared open / close) + hotels-faq (heading by words, rows arrive, closed answers `inert`).
- * Without JS every answer is open.
- * PART 2 hook (`.h-hook[data-hook=stationery]`): each answer opens as a card of hotel stationery, folded and embossed.
+ * Hotels page · 10 FAQ (for owners and investors) — chapter 10: HOTEL STATIONERY. A light island in the night. Scenes:
+ * accordion (the shared open / close) + hotels-faq (heading by words, the cards arrive, closed answers `inert`, the seal).
+ * Each question is a card of the hotel's writing paper: a cream sheet with a fine grain, a double rule pressed into it
+ * (letterpress), the question printed deep. When a card opens it lifts a little and a brass seal with the WaysZ emblem is
+ * pressed onto its corner; it lifts off again when the card closes. Without JS every answer is open (and sealed).
  */
+import Logo from '../../components/Logo.astro';
 import { useTranslations, type Lang } from '../../i18n';
 import { FAQ } from './copy';
 
@@ -13,7 +15,6 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 <section class="hfaq theme-light" id="faq" data-scene="accordion hotels-faq" data-waypoint aria-labelledby="hfaq-title">
-  <div class="h-hook" data-hook="stationery" aria-hidden="true"></div>
   <div class="container hfaq__in">
     <header>
       <span class="h-rule" aria-hidden="true"></span>
@@ -21,7 +22,8 @@ const t = useTranslations(lang);
     </header>
     <div class="hfaq__list">
       {FAQ.items.map((x, i) => (
-        <div class="faq__item">
+        <div class="faq__item card">
+          <span class="card__seal" aria-hidden="true"><Logo class="card__mark" decorative /></span>
           <h3 class="hfaq__q">
             <button type="button" aria-expanded="false" aria-controls={`hfaq-${i}`}>
               <span>{x.q[lang]}</span>
@@ -38,21 +40,58 @@ const t = useTranslations(lang);
 </section>
 
 <style>
-  .hfaq { position: relative; padding-block: var(--section-y); background: var(--color-bg); }
+  .hfaq {
+    position: relative; padding-block: var(--section-y);
+    background: radial-gradient(ellipse 60% 50% at 70% 20%, color-mix(in srgb, var(--color-area-hotels) 14%, transparent), transparent 70%), var(--color-bg-alt);
+  }
   .hfaq .h-rule { background: var(--color-area-hotels-ink); }
   .hfaq__in { display: grid; gap: var(--space-7); }
   @media (min-width: 1024px) { .hfaq__in { grid-template-columns: 0.8fr 1.2fr; align-items: start; } }
-  .hfaq__list { border-block-start: 1px solid var(--color-border); }
-  .hfaq :global(.faq__item) { border-block-end: 1px solid var(--color-border); }
+  .hfaq__list { display: grid; gap: var(--space-4); }
+
+  /* a card of the hotel's writing paper: cream, a fine grain, a double rule pressed into it */
+  .card {
+    position: relative; border-radius: 6px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23p)'/%3E%3C/svg%3E"),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-area-hotels) 7%, var(--color-bg)), color-mix(in srgb, var(--color-area-hotels) 11%, var(--color-bg)));
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 10px 24px -14px rgb(40 30 10 / 0.35), 0 0 0 1px color-mix(in srgb, var(--color-area-hotels-ink) 16%, transparent);
+    transition: translate 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+  }
+  .card::before {
+    content: ''; position: absolute; inset: 7px; border-radius: 3px; pointer-events: none;
+    border: 1px solid color-mix(in srgb, var(--color-area-hotels-ink) 30%, transparent);
+    box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px color-mix(in srgb, var(--color-area-hotels-ink) 14%, transparent), 0 1px 0 rgb(255 255 255 / 0.8);
+  }
+  .card:has(button[aria-expanded='true']) { translate: 0 -3px; box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 22px 40px -18px rgb(40 30 10 / 0.45), 0 0 0 1px color-mix(in srgb, var(--color-area-hotels-ink) 22%, transparent); }
   .hfaq__q { font: inherit; }
   .hfaq__q button {
-    display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
-    width: 100%; min-height: 44px; padding-block: var(--space-5); text-align: start;
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
+    width: 100%; min-height: 44px; padding: var(--space-5) var(--space-6); text-align: start;
     font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lg); line-height: 1.5;
+    color: var(--color-ink);
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.85);                    /* printed into the paper */
   }
   .hfaq__q button:hover { color: var(--color-area-hotels-ink); }
   .hfaq__q svg { flex: none; fill: none; stroke: var(--color-area-hotels-ink); stroke-width: 1.8; stroke-linecap: round; transition: rotate var(--dur-base) var(--ease-out); }
   .hfaq__q button[aria-expanded='true'] svg { rotate: 45deg; }
   :global(html:not(.js)) .hfaq__q svg { display: none; }
-  .hfaq__a { padding-block-end: var(--space-5); max-width: 62ch; line-height: 1.85; color: var(--color-ink); }
+  .hfaq__a { padding: 0 var(--space-6) var(--space-6); max-width: 62ch; line-height: 1.85; color: var(--color-ink); }
+
+  /* the seal: brass, the emblem raised in it; pressed onto the open card's corner (the scene animates it) */
+  .card__seal {
+    position: absolute; z-index: 1; inset-block-start: -14px; inset-inline-end: 18px; width: 52px; height: 52px; border-radius: 50%;
+    display: grid; place-items: center; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 35% 30%, var(--color-area-hotels-soft), var(--color-area-hotels) 45%, color-mix(in srgb, var(--color-area-hotels) 55%, var(--color-area-hotels-ink)) 100%);
+    box-shadow: 0 4px 10px rgb(40 30 10 / 0.35), inset 0 -2px 4px rgb(80 60 20 / 0.35), inset 0 2px 2px rgb(255 255 255 / 0.5);
+  }
+  .card__seal::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--color-area-hotels-ink) 45%, transparent); }
+  .card__seal :global(.card__mark) { width: 26px; --logo-mark: var(--color-area-hotels-ink); --logo-plane: var(--color-area-hotels-ink); filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.55)); }
+  :global(html:not(.js)) .card__seal { opacity: 1; }
+  @media (max-width: 639px) {
+    .hfaq__q button { padding: var(--space-4) var(--space-5); font-size: var(--text-base); }
+    .hfaq__a { padding: 0 var(--space-5) var(--space-5); }
+    .card__seal { width: 44px; height: 44px; inset-inline-end: 12px; }
+    .card__seal :global(.card__mark) { width: 22px; }
+  }
 </style>

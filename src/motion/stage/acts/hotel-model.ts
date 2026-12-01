@@ -22,7 +22,7 @@ import {
 } from 'three';
 import { hotel, HOTEL_PROPERTIES } from '../bridge';
 import type { HotelKit, HotelView, HotelWorld } from './hotel-kit';
-import { clamp, lineBuffer, mix, seeded, smooth, softDisc } from './hotel-kit';
+import { clamp, ease, handheld, lens, lineBuffer, mix, seeded, smooth, softDisc } from './hotel-kit';
 import {
   lineFragment, lineVertex, moonFragment, moonVertex, skyFragment, skyVertex, waterFragment, waterVertex, windowFragment,
   windowVertex,
@@ -82,7 +82,8 @@ export function createModelWorld(kit: HotelKit): HotelWorld {
   const cBrass = lin('--color-area-hotels', ['--color-accent', 70]);
   const cGold = lin('--color-area-hotels');
   const cNavy = lin('--color-bg');
-  const cWarm = lin('--color-accent', ['--color-area-hotels', 68]);       // lamplight behind the curtains
+  // lamplight behind the curtains: the site's warm amber (read outside the page scope, where the accent is champagne)
+  const cWarm = kit.linRoot('--color-accent', ['--color-area-hotels', 55]);
   const cLampLight = lin('--color-area-hotels-soft', ['--color-accent', 80]);
   const cWood = lin('--color-bg', ['--color-accent', 84]).multiplyScalar(0.42);
   const cFilm = lin('--color-bg', ['--color-focus', 92]).multiplyScalar(0.9);
@@ -95,9 +96,10 @@ export function createModelWorld(kit: HotelKit): HotelWorld {
       uRoom: { value: cNavy.clone().multiplyScalar(0.16) }, uLamp: { value: cLampLight }, uLampDir: { value: new Vector3(0.4, 0.5, 0.3).normalize() },
       uTop: { value: cNavy.clone().multiplyScalar(0.5) }, uLow: { value: cNavy.clone().lerp(lin('--color-focus'), 0.12).multiplyScalar(0.9) },
       uOpen: { value: 0 }, uTime: kit.time,
+      uDusk: { value: 1 }, uNight: { value: 0 }, uHorizon: { value: kit.linRoot('--color-accent', ['--color-area-hotels', 72]) }, uCity: { value: cWarm },
     },
   }));
-  const sky = new Mesh(own(new SphereGeometry(90, 32, 16)), skyMat);
+  const sky = new Mesh(own(new SphereGeometry(90, 48, 24)), skyMat);
   sky.renderOrder = -10;
   sky.frustumCulled = false;
   scene.add(sky);
@@ -166,7 +168,7 @@ export function createModelWorld(kit: HotelKit): HotelWorld {
   // one record per instance: how it grows. kind 0 = a floor (grows from its base) · 1 = appears when its floor is done
   type Inst = { prop: number; order: number; span: number; grow: boolean; pos: Vector3; q: Quaternion; s: Vector3 };
   const cores: Inst[] = [], plates: Inst[] = [], roofs: Inst[] = [], posts: Inst[] = [], wins: Inst[] = [];
-  const winSeed: number[] = [], winLevel: number[] = [];
+  const winSeed: number[] = [], winLevel: number[] = [], winFirst: number[] = [];
   const heights = PROPS.map((blocks) => Math.max(...blocks.map((b) => b.y0 + b.floors * b.fh + (b.delay ?? 0))));
   const rnd = seeded(41);
   const up = new Vector3(0, 1, 0), tmp = new Vector3();
@@ -190,6 +192,8 @@ export function createModelWorld(kit: HotelKit): HotelWorld {
           wins.push({ prop: p, order, span: b.fh, grow: false, pos: at(lx, base + b.fh * 0.5, lz), q: faceQ, s: new Vector3(b.win * 0.62, b.fh * (b.floors <= 2 && b.fh > 0.15 ? 0.66 : 0.56), 1) });
           winSeed.push(rnd());
           winLevel.push((base + b.fh / 2) / heights[p]);
+          // the first light of the night: one room on the tower's front, two thirds up (a held beat before the cascade)
+          winFirst.push(p === 0 && b.crown && nx === 0 && nz === 1 && f === 9 && k === Math.floor(n / 2) - 1 ? 1 : 0);
         }
       }
     }
@@ -212,6 +216,7 @@ export function createModelWorld(kit: HotelKit): HotelWorld {
   const winGeo = own(new PlaneGeometry(1, 1));
   winGeo.setAttribute('aSeed', new InstancedBufferAttribute(new Float32Array(winSeed), 1));
   winGeo.setAttribute('aLevel', new InstancedBufferAttribute(new Float32Array(winLevel), 1));
+  winGeo.setAttribute('aFirst', new InstancedBufferAttribute(new Float32Array(winFirst), 1));
   const winMesh = new InstancedMesh(winGeo, winMat, wins.length);
   for (const m of [coreMesh, plateMesh, roofMesh, postMesh, winMesh]) { m.frustumCulled = false; root.add(m); }
   roofMesh.castShadow = roofMesh.receiveShadow = true;
@@ -340,9 +345,19 @@ export function createModelWorld(kit: HotelKit): HotelWorld {
     goal.shift = mix(A.shift, B.shift, f); goal.rise = mix(A.rise, B.rise, f);
   };
   let spin = 0, turn = 0;
+  const entrance = new Vector3(0, 0.32, 0.95), pj = new Vector3(), rel = new Vector3();
+  /** the operator: turn the camera round its aim (radians), move it nearer (×k), raise or lower it */
+  const orbit = (ang: number, k: number, dy: number) => {
+    rel.copy(goal.p).sub(goal.t);
+    const c = Math.cos(ang), sn = Math.sin(ang);
+    rel.set(rel.x * c + rel.z * sn, rel.y, -rel.x * sn + rel.z * c).multiplyScalar(k);
+    goal.p.copy(goal.t).add(rel);
+    goal.p.y = Math.max(goal.p.y + dy, 0.45);
+  };
+  const L = lens({ warm: 0.72 });
 
   const world: HotelWorld = {
-    scene, camera, rays: null, bloom: 0.9, exposure: 1.05, envIntensity: 0.3,
+    scene, camera, rays: null, bloom: 0.95, exposure: 1.05, envIntensity: 0.3, lens: L,
 
     update(t, dt, view: HotelView) {
       const poster = hotel.poster;
@@ -390,7 +405,7 @@ export function createModelWorld(kit: HotelKit): HotelWorld {
       // ---- light: the lamp follows the pointer; night dims it and brings the moon ----
       const px = hotel.pointer.on ? hotel.pointer.x : Math.sin(t * 0.19) * 0.35;
       const py = hotel.pointer.on ? hotel.pointer.y : Math.cos(t * 0.13) * 0.25;
-      lampGoal.set(2.2 + px * 2.6 * hotel.side, 5.0 - Math.abs(px) * 0.4, 2.3 - py * 2.2);
+      lampGoal.set(2.2 + px * 2.6 * hotel.side, 4.3 - Math.abs(px) * 0.4, 2.3 - py * 2.2);   // low: long, soft shadows
       if (poster) lampGoal.set(2.4, 5.0, 2.5);
       lampAt.lerp(lampGoal, firstFrame || poster ? 1 : 1 - Math.exp(-dt / 0.35));
       lamp.position.copy(lampAt);
@@ -400,6 +415,8 @@ export function createModelWorld(kit: HotelKit): HotelWorld {
       rim.intensity = mix(4, 9, night);
       world.envIntensity = mix(0.16, 0.1, night);
       skyMat.uniforms.uOpen.value = propsStage ? 1 : 0;
+      skyMat.uniforms.uDusk.value = propsStage ? 0 : 1;
+      skyMat.uniforms.uNight.value = night;
       moonMat.uniforms.uGain.value = propsStage ? 1 : 0;
       moon.lookAt(camera.position);
 
@@ -412,17 +429,40 @@ export function createModelWorld(kit: HotelKit): HotelWorld {
         else blend(K.model, K.night, smooth(clamp(hotel.night)));
       }
       if (poster && propsStage) { goal.shift = 0; goal.rise = 0; }     // the property stills are centred (their figure crops them)
+      // the operator (hero, once the model stands): a slow push-in and orbit with the scroll, a drift of its own and the
+      // pointer's parallax; then, while the revolving door turns, a dolly down to the entrance
+      if (!poster && !propsStage) {
+        const built = smooth(clamp((build - 0.6) / 0.4));
+        const push = smooth(clamp(hotel.push)), dolly = smooth(clamp(hotel.dolly));
+        const ppx = hotel.pointer.on ? hotel.pointer.x : 0, ppy = hotel.pointer.on ? hotel.pointer.y : 0;
+        orbit((0.36 * push + Math.sin(t * 0.07) * 0.07 + ppx * 0.1) * built, mix(1, 0.8, push) * mix(1, 0.4, dolly), (-0.55 * push - ppy * 0.3) * built);
+        if (dolly > 0) {
+          goal.t.lerp(entrance, dolly);
+          goal.p.y = mix(goal.p.y, 0.75, dolly * 0.8);
+          goal.shift *= 1 - dolly; goal.rise *= 1 - dolly;
+        }
+      }
       goal.p.x *= hotel.side; goal.t.x *= hotel.side;
-      const kc = firstFrame || poster ? 1 : 1 - Math.exp(-dt / 0.45);
+      const kc = firstFrame || poster ? 1 : ease(dt, 0.5);
       firstFrame = false;
       camPos.lerp(goal.p, kc); camAim.lerp(goal.t, kc);
       cam.shift += (goal.shift - cam.shift) * kc; cam.rise += (goal.rise - cam.rise) * kc;
-      const sway = poster ? 0 : 1;
-      camera.position.set(camPos.x + Math.sin(t * 0.17) * 0.06 * sway, camPos.y + Math.sin(t * 0.13 + 1) * 0.03 * sway, camPos.z);
+      const hh = handheld(t, poster ? 0 : 1);
+      camera.position.set(camPos.x + hh.x * 0.05, camPos.y + hh.y * 0.035, camPos.z);
       camera.lookAt(camAim);
+      camera.rotateZ(hh.roll * 0.006);
       camera.aspect = view.aspect;
       camera.setViewOffset(view.width, view.height, -cam.shift * hotel.side * view.width, cam.rise * view.height, view.width, view.height);
       sky.position.copy(camera.position);
+
+      // ---- the lens: the model sharp in a band, the table and the far room soft (a photograph of a maquette) ----
+      camera.updateMatrixWorld();
+      const yTop = pj.set(0, propsStage ? 1.5 : 2.45, 0).project(camera).y;
+      const yBot = pj.set(0, 0, propsStage ? 0 : 0.95).project(camera).y;
+      L.focus = (yTop + yBot) * 0.25 + 0.5;
+      L.band = Math.abs(yTop - yBot) * 0.27 + 0.04;
+      L.dof = propsStage ? 0.4 : 0.75 * smooth(clamp((build - 0.5) / 0.4));
+      L.streak = mix(0.2, 0.75, night);
     },
 
     dispose() {

@@ -11,6 +11,7 @@
  * doorShade() is the usual shading; it takes the two samples so each caller reads its own textures.
  */
 export const doorChunk = /* glsl */ `
+float doorSq(float x) { return x * x; }
 struct DoorHit { float cover; float facing; float s; float bend; float edge; float layers; };
 
 DoorHit doorAt(vec2 uv, float aspect, float t, float wings, float px) {
@@ -57,14 +58,22 @@ vec3 doorShade(DoorHit d, float t, vec3 a, vec3 aBare, vec3 b, float bR, float b
   // early in the turn the glass mostly mirrors what is in front of it; it clears as we come through (plus Fresnel)
   float fres = 0.05 + 0.95 * pow(1.0 - d.facing, 4.0);
   vec3 glass = mix(behind, a * 0.82, max(fres, 1.0 - smoothstep(0.1, 0.6, t)));
-  // a soft streak of light glides along each pane as it turns
-  float streak = exp(-pow((d.s - 0.35 - 0.4 * sin(t * 3.14159 + 0.6)) * 7.0, 2.0)) * (1.0 - d.facing * 0.6);
-  glass += brass * streak * 0.16;
-  vec3 col = mix(aBare * 0.55, glass, d.cover);      // outside the panes: the frame's shadow over A
+  // a soft streak of light glides along each pane as it turns, and a broad warm reflection of the room's light
+  float streak = exp(-doorSq((d.s - 0.35 - 0.4 * sin(t * 3.14159 + 0.6)) * 7.0)) * (1.0 - d.facing * 0.6);
+  glass += brass * (streak * 0.2 + doorSq(1.0 - d.facing) * 0.06);
+  // the glass is thick: its polished edge catches the light just inside the frame, and the pane's own edge glows green-gold
+  float bevel = exp(-doorSq((d.s - 0.94) * 55.0)) + exp(-doorSq((d.s - 0.06) * 55.0)) * 0.5;
+  glass += mix(brass, aBare, 0.35) * bevel * (0.35 + 0.65 * (1.0 - d.facing));
+  // between the panes: the frame's shadow over A — and, while the door is half way, a whisper of the light behind it
+  float leak = smoothstep(0.18, 0.45, t) * (1.0 - smoothstep(0.55, 0.85, t));
+  float motes = step(0.996, hash(floor(gl_FragCoord.xy / 3.0) + floor(time * 6.0))) * leak;
+  vec3 gap = mix(aBare * 0.55, b * 0.75 + brass * 0.05, leak * 0.65) + brass * motes * 0.5;
+  vec3 col = mix(gap, glass, d.cover);
   col = mix(aBare, col, smoothstep(0.0, 0.16, t));
   col = mix(col, b, smoothstep(0.84, 1.0, t));
   float frame = smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.72, 0.9, t));   // the brass is gone before the door is
-  col = mix(col, brass * (0.9 + 0.25 * sin(time * 0.6 + d.s * 4.0)), d.edge * frame);
+  vec3 metal = brass * (0.85 + 0.35 * sin(time * 0.6 + d.s * 4.0) + 0.25 * pow(1.0 - d.facing, 3.0));
+  col = mix(col, metal, d.edge * frame);
   return col;
 }
 `;

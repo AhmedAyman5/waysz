@@ -1,9 +1,12 @@
 ---
 /**
- * Hotels page · 6 «من أول حديث.. إلى أول ضيف» (id="how": the hero's second button lands here) — five steps, a real
- * sequence, numbered. Wide: five tall arched bays side by side (the doors of a corridor); small: one bay under another.
- * Reveals: heading by words, the bays rise in turn, their arches draw (global data-split / data-reveal / data-draw).
- * PART 2 hook (`.h-hook[data-hook=corridor]`): a corridor of key-card doors that open one by one with the scroll.
+ * Hotels page · 6 «من أول حديث.. إلى أول ضيف» (id="how": the hero's second button lands here) — chapter 6: THE KEY-CARD
+ * CORRIDOR. Scene: hotels-how.ts; the 3D is the act `hotel` (world `corridor`) on the sticky host of `.hsuite`
+ * (HotelsPage.astro), which chapter 7 shares (a turning glass pane between them: hotels-suite.ts).
+ * Five steps, a real sequence, numbered. With JS: one sticky screen (not a pin) — the camera walks a warm hotel corridor;
+ * at each of five doors it turns, the key-card lock goes red → green, the door opens a crack of warm light, and that
+ * step's words land beside it (the others faded, never removed). Five small lock lights keep count (decorative).
+ * css tier: our still of the corridor. No JS: five tall arched bays side by side (one under another on small screens).
  */
 import type { Lang } from '../../i18n';
 import { HOW } from './copy';
@@ -11,29 +14,43 @@ import { HOW } from './copy';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
-<section class="hhow" id="how" data-waypoint aria-labelledby="hhow-title">
-  <div class="h-hook" data-hook="corridor" aria-hidden="true"></div>
-  <div class="container hhow__in">
-    <header>
-      <span class="h-rule" aria-hidden="true"></span>
-      <h2 class="h-h2" id="hhow-title" data-split="words">{HOW.title[lang]}</h2>
-    </header>
-    <ol class="hhow__list" role="list">
-      {HOW.steps.map((s, i) => (
-        <li class="bay" data-reveal="up">
-          <svg class="bay__arch" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path data-draw d="M0.5 40V36A49.5 36 0 0 1 99.5 36V40" /></svg>
-          <span class="bay__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-          <h3 class="bay__name">{s.name[lang]}</h3>
-          <p class="bay__text">{s.text[lang]}</p>
-        </li>
-      ))}
-    </ol>
+<section class="hhow" id="how" data-scene="hotels-how" data-shot data-waypoint aria-labelledby="hhow-title" style={`--n: ${HOW.steps.length}`}>
+  <div class="hhow__view">
+    <div class="hhow__still h-still" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 1023px) and (orientation: portrait)" srcset="/media/img/hotels-corridor-m.webp" width="900" height="1600" />
+        <img src="/media/img/hotels-corridor.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async" />
+      </picture>
+    </div>
+    <div class="hhow__scrim" aria-hidden="true"></div>
+    <div class="container hhow__in">
+      <header class="hhow__head">
+        <span class="h-rule" aria-hidden="true"></span>
+        <h2 class="h-h2 hhow__title" id="hhow-title">{HOW.title[lang]}</h2>
+      </header>
+      <div class="hhow__leds" aria-hidden="true">{HOW.steps.map(() => <i></i>)}</div>
+      <ol class="hhow__list" role="list">
+        {HOW.steps.map((s, i) => (
+          <li class="bay" data-i={i}>
+            <svg class="bay__arch" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 40V36A49.5 36 0 0 1 99.5 36V40" /></svg>
+            <span class="bay__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="bay__name">{s.name[lang]}</h3>
+            <p class="bay__text">{s.text[lang]}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
   </div>
 </section>
 
 <style>
-  .hhow { position: relative; padding-block: var(--section-y); background: var(--color-bg-alt); scroll-margin-top: 40px; }
-  .hhow__in { display: grid; gap: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .hhow { position: relative; padding-block: var(--section-y); scroll-margin-top: 40px; }
+  :global(html:not(.js)) .hhow { background: var(--color-bg-alt); }
+  .hhow__view { position: relative; }
+  .hhow__still { display: none; }
+  .hhow__scrim { display: none; }
+  .hhow__in { position: relative; z-index: 2; display: grid; gap: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .hhow__leds { display: none; }
   .hhow__list { display: grid; gap: var(--space-9); margin-block-start: var(--space-6); }
   .bay {
     --arch: clamp(2.5rem, 1.5rem + 3vw, 4rem);
@@ -51,5 +68,50 @@ const { lang } = Astro.props;
   @media (min-width: 1024px) {
     .hhow__list { grid-template-columns: repeat(5, 1fr); gap: var(--space-4); margin-block-start: var(--space-8); }
     .bay { min-height: 24rem; }
+  }
+
+  /* ---------- with JS: one sticky screen — the corridor walk ---------- */
+  .hhow:global(.is-scrub) { padding-block: 0; height: calc(100lvh + var(--n) * 90lvh); }
+  .hhow:global(.is-scrub) .hhow__view { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; display: grid; align-items: center; }
+  .hhow:global(.is-scrub) .hhow__still { display: block; position: absolute; inset: 0; z-index: 0; transition: opacity 0.9s var(--ease-out); }
+  .hhow__still picture, .hhow__still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hhow:global(.is-scrub) .hhow__scrim {
+    display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 86%, transparent) 0%, color-mix(in srgb, var(--color-bg) 50%, transparent) 38%, transparent 58%);
+  }
+  :global([dir='rtl']) .hhow:global(.is-scrub) .hhow__scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 86%, transparent) 0%, color-mix(in srgb, var(--color-bg) 50%, transparent) 38%, transparent 58%); }
+  .hhow:global(.is-scrub) .hhow__in { width: var(--container); max-width: none; gap: var(--space-5); padding-block: calc(76px + var(--space-4)) var(--space-6); align-content: center; }
+  .hhow:global(.is-scrub) .hhow__head, .hhow:global(.is-scrub) .hhow__list, .hhow:global(.is-scrub) .hhow__leds { max-width: 30rem; }
+  .hhow:global(.is-scrub) .hhow__title { font-size: clamp(2rem, 1.1rem + 2.6vw, 3.6rem); }
+  /* the five lock lights: red until their door is reached, then green */
+  .hhow:global(.is-scrub) .hhow__leds { display: flex; gap: var(--space-3); }
+  .hhow__leds i {
+    width: 22px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--color-error) 70%, var(--color-bg));
+    box-shadow: 0 0 10px 0 color-mix(in srgb, var(--color-error) 40%, transparent);
+    transition: background-color 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+  }
+  .hhow__leds i:global(.is-green) { background: color-mix(in srgb, var(--color-success) 70%, var(--color-ink)); box-shadow: 0 0 12px 2px color-mix(in srgb, var(--color-success) 60%, transparent); }
+  .hhow:global(.is-scrub) .hhow__list { display: grid; margin: 0; }
+  .hhow:global(.is-scrub) .bay {
+    grid-area: 1 / 1; min-height: 0; padding: var(--space-5) 0 0; border: 0; background: none;
+    border-block-start: 1px solid color-mix(in srgb, var(--color-area-hotels) 40%, transparent);
+    opacity: 0; translate: calc(var(--dir, 1) * -28px) 0; transition: opacity 0.7s var(--ease-out), translate 0.9s var(--ease-out);
+  }
+  :global([dir='rtl']) .hhow:global(.is-scrub) .bay { --dir: -1; }
+  .hhow:global(.is-scrub) .bay:global(.is-active) { opacity: 1; translate: 0 0; }
+  .hhow:global(.is-scrub) .bay__arch { display: none; }
+  .hhow:global(.is-scrub) .bay__name { font-size: var(--text-2xl); }
+  .hhow:global(.is-scrub) .bay__text { font-size: var(--text-lg); line-height: 1.8; }
+
+  @media (max-width: 1023px), (orientation: portrait) {
+    .hhow:global(.is-scrub) .hhow__view { align-items: end; }
+    .hhow:global(.is-scrub) .hhow__scrim, :global([dir='rtl']) .hhow:global(.is-scrub) .hhow__scrim {
+      background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 94%, transparent) 0%, color-mix(in srgb, var(--color-bg) 80%, transparent) 44%, transparent 62%);
+    }
+    .hhow:global(.is-scrub) .hhow__in { padding-block: 0 calc(100lvh - 100svh + var(--space-6)); gap: var(--space-4); }
+    .hhow:global(.is-scrub) .hhow__title { font-size: clamp(1.9rem, 1.2rem + 3.4vw, 3rem); }
+    .hhow:global(.is-scrub) .bay__no { font-size: var(--text-xl); }
+    .hhow:global(.is-scrub) .bay__name { font-size: var(--text-xl); }
+    .hhow:global(.is-scrub) .bay__text { font-size: var(--text-sm); line-height: 1.75; }
   }
 </style>

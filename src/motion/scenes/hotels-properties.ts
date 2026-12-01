@@ -8,6 +8,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import type { Scene } from '../index';
+import { near } from './hotels-shared';
 import { lenis } from '../smooth-scroll';
 import { hotel, HOTEL_PROPERTIES } from '../stage/bridge';
 
@@ -24,10 +25,12 @@ const scene: Scene = (root) => {
   const n = HOTEL_PROPERTIES;
   stills[0]?.classList.add('is-on');
 
-  const words = SplitText.create(q('.hprops__title')[0], { type: 'words', mask: 'words', wordsClass: 'w', aria: 'auto' }).words;
-  gsap.timeline({ scrollTrigger: { trigger: root, start: 'top 60%', once: true } })
-    .fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 1.2, stagger: 0.07, ease: 'expo.out' })
-    .fromTo(q('.hprops__intro, .hprops__pick, .hprops__list'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, stagger: 0.1, ease: 'expo.out' }, 0.25);
+  near(root, () => {
+    const words = SplitText.create(q('.hprops__title')[0], { type: 'words', mask: 'words', wordsClass: 'w', aria: 'auto' }).words;
+    gsap.timeline({ scrollTrigger: { trigger: root, start: 'top 60%', once: true } })
+      .fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: 1.2, stagger: 0.07, ease: 'expo.out' })
+      .fromTo(q('.hprops__intro, .hprops__pick, .hprops__list'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, stagger: 0.1, ease: 'expo.out' }, 0.25);
+  });
 
   let active = -1;
   const st = ScrollTrigger.create({

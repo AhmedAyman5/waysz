@@ -6,6 +6,22 @@ import type { Color, PerspectiveCamera, Scene, Vector3 } from 'three';
 
 export interface HotelView { width: number; height: number; aspect: number }
 
+/**
+ * The lens of a world — read by the finish pass every frame (all optional, eased by the frame):
+ *   dof     0…1 depth of field strength (a tilt-shift band: what is far from `focus` softens — a maquette's photograph)
+ *   focus   screen height (0 bottom … 1 top) that stays sharp · band: half height of the sharp band
+ *   warm    0…1 the filmic grade's warmth (navy shadows, champagne highlights)
+ *   streak  0…1 anamorphic streaks on the brightest lights
+ *   ring    a shockwave of warm light (the reception bell): centre (screen 0…1), radius (in screen heights), strength
+ */
+export interface HotelLens {
+  dof: number; focus: number; band: number; warm: number; streak: number;
+  ring: { x: number; y: number; r: number; on: number };
+}
+export const lens = (o: Partial<HotelLens> = {}): HotelLens => ({
+  dof: 0, focus: 0.5, band: 0.22, warm: 0.6, streak: 0.4, ring: { x: 0.5, y: 0.5, r: 0, on: 0 }, ...o,
+});
+
 /** what a world gives the frame */
 export interface HotelWorld {
   scene: Scene;
@@ -16,6 +32,8 @@ export interface HotelWorld {
   exposure: number;
   /** strength of the environment light (the frame loads one HDRI for every world) */
   envIntensity: number;
+  /** the lens (depth of field, grade, streaks, shockwave) — optional: a neutral lens otherwise */
+  lens?: HotelLens;
   /** called only on the frames the world is drawn */
   update(time: number, dt: number, view: HotelView): void;
   dispose(): void;
@@ -28,6 +46,8 @@ export interface HotelKit {
   lin(name: string, mixWith?: [string, number]): Color;
   /** the same token in display space (for the finish pass) */
   srgb(name: string, mixWith?: [string, number]): Color;
+  /** a token read on the page root, outside the hotel page's scope (its accent points at champagne) */
+  linRoot(name: string, mixWith?: [string, number]): Color;
   own<T extends { dispose(): void }>(x: T): T;
   time: { value: number };
 }
@@ -37,6 +57,21 @@ export const smooth = (t: number) => t * t * (3 - 2 * t);
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** seeded random: the same model on every visit */
 export const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+/** frame-rate independent easing toward a goal (tau in seconds) */
+export const ease = (dt: number, tau: number) => 1 - Math.exp(-dt / Math.max(tau, 1e-4));
+
+/**
+ * A camera operator's hands: slow breathing on three incommensurate frequencies (position offset + a hint of roll).
+ * Same on every device; `amount` 0 = locked off (stills).
+ */
+export function handheld(t: number, amount = 1) {
+  const s = (f: number, p: number) => Math.sin(t * f + p);
+  return {
+    x: (s(0.31, 0.2) * 0.6 + s(0.73, 1.7) * 0.3 + s(1.37, 4.1) * 0.1) * amount,
+    y: (s(0.27, 2.4) * 0.6 + s(0.61, 0.3) * 0.3 + s(1.13, 3.3) * 0.1) * amount,
+    roll: (s(0.19, 1.1) * 0.7 + s(0.53, 2.9) * 0.3) * amount,
+  };
+}
 
 /** a soft round shadow (black, alpha falls off) drawn once on a canvas */
 export function softDisc(inner = 0.72) {

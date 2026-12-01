@@ -1,9 +1,12 @@
 ---
 /**
- * Hotels page · 11 «سلّمنا المفتاح.. وسنفتح لفندقك أبوابًا جديدة.» — the call. A brass key (our own line drawing) draws
- * itself above the title, its bow turning toward the owner; the title rises by words; two buttons: the contact form
- * with «إدارة وتشغيل الفنادق» selected, and an email to info@waysz.org (global data-draw / data-split / data-reveal).
- * PART 2 hook (`.h-hook[data-hook=key]`): the golden key in 3D, turning in a lock, and the reception bell's ring.
+ * Hotels page · 11 «سلّمنا المفتاح.. وسنفتح لفندقك أبوابًا جديدة.» — the call, the page's climax: THE GOLDEN KEY.
+ * Scene: hotels-call.ts; the 3D is the act `hotel` (world `key`) on this section's own host. A brass room key with its
+ * tag (the WaysZ emblem raised on it) and a silk tassel turns slowly in a warm light far away; with the scroll it travels
+ * forward and turns its bow to the visitor — handed over. Beside the button, a reception bell: hover or click rings it
+ * (and a keyboard focus on the button): a shockwave of warm light runs through the scene (no audio). The title rises by
+ * words; the button «ناقش مشروعك الفندقي معنا» is the last, clear focus. One sticky screen with JS (not a pin).
+ * css tier / no JS: our still of the key, the bell still rings (its waves are CSS).
  */
 import { site } from '../../lib/site';
 import { localizePath, type Lang } from '../../i18n';
@@ -12,43 +15,80 @@ import { CALL, DISCUSS } from './copy';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
-<section class="hcall" id="consult" data-waypoint aria-labelledby="hcall-title">
-  <div class="h-hook" data-hook="key" aria-hidden="true"></div>
-  <div class="hcall__in container">
-    <svg class="hcall__key" viewBox="0 0 220 80" aria-hidden="true">
-      <circle data-draw cx="40" cy="40" r="26" />
-      <circle data-draw cx="40" cy="40" r="14" />
-      <path data-draw d="M66 40h130" />
-      <path data-draw d="M196 40v18M180 40v12M166 40v16" />
-      <path data-draw d="M78 34h8v12h-8" />
-    </svg>
-    <h2 class="hcall__title" id="hcall-title" data-split="words">{CALL.title[lang]}</h2>
-    <p class="h-lead hcall__text" data-reveal="up">{CALL.text[lang]}</p>
-    <div class="hcall__actions">
-      <a class="btn btn--accent" href={`${localizePath('/contact/', lang)}?service=hotels`} data-magnetic>{DISCUSS[lang]}</a>
-      <a class="btn btn--ghost" href={`mailto:${site.emails.info}`}>{CALL.email[lang]} <bdi class="hcall__mail">{site.emails.info}</bdi></a>
+<section class="hcall" id="consult" data-scene="hotels-call" data-waypoint aria-labelledby="hcall-title">
+  <div class="hcall__view">
+    <div class="hcall__stage stage-host" aria-hidden="true"></div>
+    <div class="hcall__still h-still" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 1023px) and (orientation: portrait)" srcset="/media/img/hotels-key-m.webp" width="900" height="1600" />
+        <img src="/media/img/hotels-key.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async" />
+      </picture>
+    </div>
+    <div class="hcall__scrim" aria-hidden="true"></div>
+    <div class="hcall__in container">
+      <h2 class="hcall__title" id="hcall-title">{CALL.title[lang]}</h2>
+      <p class="h-lead hcall__text">{CALL.text[lang]}</p>
+      <div class="hcall__actions">
+        <a class="btn btn--accent hcall__cta" href={`${localizePath('/contact/', lang)}?service=hotels`} data-magnetic>{DISCUSS[lang]}</a>
+        <span class="hbell" aria-hidden="true">
+          <i class="hbell__wave"></i><i class="hbell__wave"></i><i class="hbell__wave"></i>
+          <svg class="hbell__art" viewBox="0 0 64 64" width="56" height="56">
+            <g class="hbell__plunger"><rect x="30" y="7" width="4" height="9" rx="1.5" /><ellipse cx="32" cy="7" rx="6" ry="2.6" /></g>
+            <g class="hbell__dome"><path d="M10 46a22 22 0 0 1 44 0Z" /><path class="hbell__shine" d="M19 36a14 14 0 0 1 9-12" /><circle cx="32" cy="22" r="2.6" /></g>
+            <rect class="hbell__base" x="6" y="46" width="52" height="7" rx="3" />
+          </svg>
+        </span>
+        <a class="btn btn--ghost" href={`mailto:${site.emails.info}`}>{CALL.email[lang]} <bdi class="hcall__mail">{site.emails.info}</bdi></a>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .hcall {
-    position: relative; overflow: clip; padding-block: var(--section-y);
-    background:
-      radial-gradient(ellipse 46% 40% at 50% 34%, color-mix(in srgb, var(--color-area-hotels) 12%, transparent), transparent 72%),
-      var(--color-bg);
+  .hcall { position: relative; overflow: clip; padding-block: var(--section-y); background: var(--color-bg); }
+  .hcall__view { position: relative; }
+  .hcall__stage { display: none; }
+  .hcall__still { position: absolute; inset: 0; z-index: 0; }
+  .hcall__still picture, .hcall__still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hcall__scrim {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 92%, transparent) 0%, color-mix(in srgb, var(--color-bg) 70%, transparent) 46%, color-mix(in srgb, var(--color-bg) 20%, transparent) 70%);
   }
-  .hcall__in { position: relative; display: grid; justify-items: center; text-align: center; gap: var(--space-5); }
-  .hcall__key { width: min(15rem, 60%); height: auto; overflow: visible; margin-block-end: var(--space-4); }
-  .hcall__key :is(circle, path) { fill: none; stroke: var(--color-area-hotels); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  :global([dir='rtl']) .hcall__key { scale: -1 1; }   /* the bow on the reading side (a key is not text) */
-  .hcall__title { max-width: 20ch; font-size: clamp(2.3rem, 1.2rem + 4.6vw, 5.4rem); font-weight: var(--weight-bold); line-height: 1.16; text-wrap: balance; }
+  .hcall__in { position: relative; z-index: 2; display: grid; justify-items: center; text-align: center; gap: var(--space-5); padding-block-start: clamp(14rem, 30vw, 26rem); }
+  .hcall__title { max-width: 20ch; font-size: clamp(2.3rem, 1.2rem + 4.6vw, 5.4rem); font-weight: var(--weight-bold); line-height: 1.12; text-wrap: balance; text-shadow: 0 2px 30px color-mix(in srgb, var(--color-bg) 80%, transparent); }
   :global([dir='rtl']) .hcall__title { line-height: 1.4; }
   .hcall__text { text-align: center; }
-  .hcall__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-block-start: var(--space-4); }
+  .hcall__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-4); margin-block-start: var(--space-4); }
   .hcall__mail { opacity: 0.8; font-weight: var(--weight-regular); }
+
+  /* the reception bell: brass on a dark base; it rings (the scene) and sends warm waves (CSS, on every tier) */
+  .hbell { position: relative; display: grid; place-items: center; width: 64px; height: 64px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .hbell__art { position: relative; z-index: 1; overflow: visible; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.5)); }
+  .hbell__dome path:first-child, .hbell__dome circle, .hbell__plunger * { fill: var(--color-area-hotels); }
+  .hbell__shine { fill: none; stroke: var(--color-area-hotels-soft); stroke-width: 2; stroke-linecap: round; opacity: 0.8; }
+  .hbell__base { fill: color-mix(in srgb, var(--color-area-hotels) 35%, var(--color-bg)); }
+  .hbell__wave {
+    position: absolute; inset: 8px; border-radius: 50%; pointer-events: none;
+    border: 1px solid var(--color-area-hotels); opacity: 0; scale: 0.6;
+  }
+  .hbell:global(.is-ringing) .hbell__wave { animation: hbell-wave 1.4s var(--ease-out) forwards; }
+  .hbell:global(.is-ringing) .hbell__wave:nth-child(2) { animation-delay: 0.12s; }
+  .hbell:global(.is-ringing) .hbell__wave:nth-child(3) { animation-delay: 0.24s; }
+  @keyframes hbell-wave { 0% { opacity: 0.9; scale: 0.6; } 100% { opacity: 0; scale: 3.4; } }
+
+  /* ---------- with JS: one sticky screen — the key travels to the visitor ---------- */
+  .hcall:global(.is-scrub) { padding-block: 0; height: 230vh; height: 230lvh; }
+  .hcall:global(.is-scrub) .hcall__view { position: sticky; top: 0; height: 100vh; height: 100lvh; display: grid; align-items: end; overflow: clip; }
+  .hcall:global(.is-scrub) .hcall__stage { display: block; z-index: 0; }
+  .hcall__stage:global(.is-drawing) ~ .hcall__still { opacity: 0; transition: opacity 0.9s var(--ease-out); }
+  .hcall:global(.is-scrub) .hcall__in { padding-block: 0 calc(100lvh - 100svh + clamp(2.5rem, 2rem + 3vw, 5rem)); }
+
   @media (max-width: 639px) {
-    .hcall__actions .btn { flex: 1 1 100%; }
+    .hcall__actions { gap: var(--space-3); }
+    .hcall__actions .hcall__cta { flex: 1 1 100%; }
+    .hcall__actions .btn--ghost { flex: 1 1 0; }
     .hcall__mail { display: none; }
+    .hcall:global(.is-scrub) .hcall__title { font-size: clamp(2rem, 1rem + 5vw, 3rem); }
+    .hcall:global(.is-scrub) .hcall__text { font-size: var(--text-sm); line-height: 1.75; }
   }
 </style>

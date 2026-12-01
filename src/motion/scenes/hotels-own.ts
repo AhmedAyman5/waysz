@@ -9,16 +9,19 @@
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import type { Scene } from '../index';
+import { near } from './hotels-shared';
 import { hotel } from '../stage/bridge';
 
 const scene: Scene = (root, env) => {
   const q = gsap.utils.selector(root);
-  const split = (el: Element) => SplitText.create(el, { type: 'words', mask: 'words', wordsClass: 'w', aria: 'auto' }).words;   // never chars (Arabic)
-  const title = split(q('.hown__title')[0]);
-  gsap.timeline({ scrollTrigger: { trigger: q('.hown__panel')[0], start: 'top 78%', once: true } })
-    .fromTo(title, { yPercent: 118 }, { yPercent: 0, duration: 1.2, stagger: 0.07, ease: 'expo.out' })
-    .fromTo(q('.hown__panel .h-rule'), { scaleX: 0, transformOrigin: env.rtl ? '100% 50%' : '0% 50%' }, { scaleX: 1, duration: 1.2, ease: 'expo.out' }, 0)
-    .fromTo(q('.hown__text'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out' }, 0.3);
+  near(root, () => {
+    const split = (el: Element) => SplitText.create(el, { type: 'words', mask: 'words', wordsClass: 'w', aria: 'auto' }).words;   // never chars (Arabic)
+    const title = split(q('.hown__title')[0]);
+    gsap.timeline({ scrollTrigger: { trigger: q('.hown__panel')[0], start: 'top 78%', once: true } })
+      .fromTo(title, { yPercent: 118 }, { yPercent: 0, duration: 1.2, stagger: 0.07, ease: 'expo.out' })
+      .fromTo(q('.hown__panel .h-rule'), { scaleX: 0, transformOrigin: env.rtl ? '100% 50%' : '0% 50%' }, { scaleX: 1, duration: 1.2, ease: 'expo.out' }, 0)
+      .fromTo(q('.hown__text'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out' }, 0.3);
+  });
 
   const pillars = gsap.utils.toArray<HTMLElement>('.pillar', root);
   gsap.fromTo(pillars, { opacity: 0, y: 40 }, {
@@ -35,15 +38,17 @@ const scene: Scene = (root, env) => {
     },
   });
 
-  // the staged line: the words brighten in reading order, the skylight opens with them
-  const staged = q('.hown__staged')[0];
-  const words = SplitText.create(staged, { type: 'words', wordsClass: 'w', aria: 'auto' }).words;
-  gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: {
-      trigger: staged, start: 'top 85%', end: 'bottom 40%', scrub: 0.4,
-      onUpdate: (self) => { hotel.staged = self.progress; },
-    },
-  }).fromTo(words, { opacity: 0.5 }, { opacity: 1, stagger: 0.1, duration: 0.4 });
+  near(q('.hown__staged')[0] as HTMLElement, () => {
+    // the staged line: the words brighten in reading order, the skylight opens with them
+    const staged = q('.hown__staged')[0];
+    const words = SplitText.create(staged, { type: 'words', wordsClass: 'w', aria: 'auto' }).words;
+    gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: staged, start: 'top 85%', end: 'bottom 40%', scrub: 0.4,
+        onUpdate: (self) => { hotel.staged = self.progress; },
+      },
+    }).fromTo(words, { opacity: 0.5 }, { opacity: 1, stagger: 0.1, duration: 0.4 });
+  });
 };
 export default scene;

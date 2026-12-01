@@ -1,9 +1,13 @@
 ---
 /**
- * Hotels page · 5 «نبدأ معك من حيث أنت» — four starting points along one gold line (paper → construction → opening →
- * a new breath). Not numbered: they are situations, not steps. Reveals: heading by words, the line and the icons draw,
- * the four arrive in turn (global data-split / data-draw / data-reveal).
- * PART 2 hook (`.h-hook[data-hook=resort]`): the resort from dawn to night — a new world of the act `hotel` on its own host.
+ * Hotels page · 5 «نبدأ معك من حيث أنت» — chapter 5: ONE RESORT THROUGH ONE DAY. Scene: hotels-stages.ts; the 3D is the
+ * act `hotel` (world `resort`) on this section's own host. Four starting points arrive with the light: a project on paper
+ * (dawn) → pre-opening (morning) → opening & operation (sunset) → repositioning (night: the resort re-lit, a wave of light
+ * running along the shore). Not numbered: they are situations, not steps.
+ * With JS: one sticky screen (not a pin). The heading and the intro on the reading side; a track of the day (the four
+ * marks on a gold line, a small sun gliding along it with the scroll); the stage of the moment below it — the others are
+ * faded (opacity), never removed. css tier: our four stills of the same resort crossfade. No JS: a heading and a list
+ * of the four, over the sunset still.
  */
 import type { Lang } from '../../i18n';
 import { STAGES } from './copy';
@@ -16,25 +20,37 @@ const ICON: Record<string, string> = {
   opening: '<path d="M8 42h26M12 42V8h20v34"/><path d="M12 8l11 4v32"/><path d="M19 26h1.5"/><path d="M37 18l4-2M37 26h5M37 34l4 2"/>',
   repositioning: '<path d="M38 18a16 16 0 1 0 2 10"/><path d="M40 10v8h-8"/><path d="m24 16 2.5 5.5 6 .5-4.5 4 1.5 6-5.5-3-5.5 3 1.5-6-4.5-4 6-.5Z"/>',
 };
-// every stroke of an icon draws itself once (the global data-draw works on single shapes)
-const draw = (svg: string) => svg.replace(/<(path|circle|rect|ellipse)/g, '<$1 data-draw');
+const STILLS = ['dawn', 'morning', 'sunset', 'night'];
 ---
-<section class="hstages" data-waypoint aria-labelledby="hstages-title">
-  <div class="h-hook" data-hook="resort" aria-hidden="true"></div>
-  <div class="container hstages__in">
-    <header class="hstages__head">
-      <span class="h-rule" aria-hidden="true"></span>
-      <h2 class="h-h2" id="hstages-title" data-split="words">{STAGES.title[lang]}</h2>
-      <p class="h-lead hstages__intro" data-reveal="up">{STAGES.intro[lang]}</p>
-    </header>
-    <div class="hstages__track">
-      <span class="hstages__line" aria-hidden="true"></span>
+<section class="hstages" id="stages" data-scene="hotels-stages" data-waypoint aria-labelledby="hstages-title" style={`--n: ${STAGES.items.length}`}>
+  <div class="hstages__view">
+    <div class="hstages__stage stage-host" aria-hidden="true"></div>
+    <div class="hstages__stills h-still" aria-hidden="true">
+      {STILLS.map((s, i) => (
+        <img class:list={['hstages__still', { 'is-on': i === 2 }]} data-i={i} src={`/media/img/hotels-resort-${s}.webp`} width="1600" height="1000" alt="" loading="lazy" decoding="async" />
+      ))}
+    </div>
+    <div class="hstages__scrim" aria-hidden="true"></div>
+
+    <div class="container hstages__in">
+      <header class="hstages__head">
+        <span class="h-rule" aria-hidden="true"></span>
+        <h2 class="h-h2 hstages__title" id="hstages-title">{STAGES.title[lang]}</h2>
+        <p class="h-lead hstages__intro">{STAGES.intro[lang]}</p>
+      </header>
+
+      <div class="hstages__track" aria-hidden="true">
+        <span class="hstages__line"><i></i></span>
+        {STAGES.items.map((s, i) => (
+          <span class="hstages__stop" data-i={i}><svg viewBox="0 0 48 48" width="26" height="26" set:html={ICON[s.key]} /></span>
+        ))}
+        <span class="hstages__sun"><i></i></span>
+      </div>
+
       <ul class="hstages__list" role="list">
-        {STAGES.items.map((s) => (
-          <li class="hstage" data-reveal="up">
-            <span class="hstage__mark" aria-hidden="true">
-              <svg viewBox="0 0 48 48" width="40" height="40" set:html={draw(ICON[s.key])} />
-            </span>
+        {STAGES.items.map((s, i) => (
+          <li class:list={['hstage', { 'is-active': i === 0 }]} data-i={i}>
+            <span class="hstage__mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="40" height="40" set:html={ICON[s.key]} /></span>
             <h3 class="hstage__name">{s.name[lang]}</h3>
             <p class="hstage__text">{s.text[lang]}</p>
           </li>
@@ -46,32 +62,85 @@ const draw = (svg: string) => svg.replace(/<(path|circle|rect|ellipse)/g, '<$1 
 
 <style>
   .hstages { position: relative; padding-block: var(--section-y); background: var(--color-bg); overflow: clip; }
-  .hstages__in { position: relative; display: grid; gap: clamp(3rem, 2rem + 4vw, 6rem); }
+  .hstages__view { position: relative; }
+  .hstages__stage { display: none; }
+  /* our stills of the resort (no JS: the sunset behind the whole section; css tier: the stage of the moment) */
+  .hstages__stills { position: absolute; inset: 0; z-index: 0; }
+  .hstages__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s var(--ease-out); }
+  .hstages__still.is-on { opacity: 1; }
+  .hstages__scrim {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-bg) 82%, transparent), color-mix(in srgb, var(--color-bg) 72%, transparent));
+  }
+  .hstages__in { position: relative; z-index: 2; display: grid; gap: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
   .hstages__intro { margin-block-start: var(--space-5); }
-  .hstages__track { position: relative; }
-  /* the gold line through the four marks (across on wide screens, down the inline-start side on small ones) */
-  .hstages__line {
-    position: absolute; inset-inline: 0; inset-block-start: 32px; height: 1px;
-    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--color-area-hotels) 60%, transparent) 8%, color-mix(in srgb, var(--color-area-hotels) 60%, transparent) 92%, transparent);
-  }
-  .hstages__list { position: relative; display: grid; gap: var(--space-7); }
-  .hstage { display: grid; gap: var(--space-3); align-content: start; }
+  .hstages__track { display: none; }
+  .hstages__list { display: grid; gap: var(--space-6); }
+  .hstage { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: var(--space-5); row-gap: var(--space-2); align-content: start; }
   .hstage__mark {
-    display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
-    background: var(--color-bg); border: 1px solid color-mix(in srgb, var(--color-area-hotels) 60%, transparent);
-    box-shadow: 0 0 0 8px var(--color-bg);
+    grid-row: 1 / span 2; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--color-area-hotels) 60%, transparent);
   }
-  .hstage__mark svg { fill: none; stroke: var(--color-area-hotels); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .hstage__name { margin-block-start: var(--space-3); font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; color: var(--color-area-hotels-soft); }
-  .hstage__text { line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 86%, transparent); }
-  @media (min-width: 1024px) {
-    .hstages__list { grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
+  .hstage__mark svg, .hstages__stop svg { fill: none; stroke: var(--color-area-hotels); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .hstage__name { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; color: var(--color-area-hotels-soft); }
+  .hstage__text { max-width: 52ch; line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+
+  /* ---------- with JS: one sticky screen, the resort through one day ---------- */
+  .hstages:global(.is-scrub) { padding-block: 0; height: calc(100lvh + var(--n) * 80lvh); }
+  .hstages:global(.is-scrub) .hstages__view { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; display: grid; align-items: center; }
+  .hstages:global(.is-scrub) .hstages__stage { display: block; z-index: 0; }
+  .hstages__stage:global(.is-drawing) ~ .hstages__stills { opacity: 0; transition: opacity 0.9s var(--ease-out); }
+  .hstages:global(.is-scrub) .hstages__scrim {
+    background:
+      linear-gradient(to right, color-mix(in srgb, var(--color-bg) 82%, transparent) 0%, color-mix(in srgb, var(--color-bg) 52%, transparent) 36%, transparent 58%),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-bg) 40%, transparent), transparent 22%);
   }
-  @media (max-width: 1023px) {
-    .hstages__line { inset-inline: 32px auto; inset-block: 32px 32px; width: 1px; height: auto; background: linear-gradient(to bottom, color-mix(in srgb, var(--color-area-hotels) 60%, transparent), transparent); }
-    .hstages__list { gap: var(--space-6); }
-    .hstage { grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--space-5); }
-    .hstage__mark { grid-row: 1 / span 2; }
-    .hstage__name { margin-block-start: var(--space-2); }
+  :global([dir='rtl']) .hstages:global(.is-scrub) .hstages__scrim {
+    background:
+      linear-gradient(to left, color-mix(in srgb, var(--color-bg) 82%, transparent) 0%, color-mix(in srgb, var(--color-bg) 52%, transparent) 36%, transparent 58%),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-bg) 40%, transparent), transparent 22%);
+  }
+  .hstages:global(.is-scrub) .hstages__in { width: var(--container); max-width: none; gap: var(--space-6); padding-block: calc(76px + var(--space-4)) var(--space-6); align-content: center; }
+  .hstages:global(.is-scrub) .hstages__head,
+  .hstages:global(.is-scrub) .hstages__track,
+  .hstages:global(.is-scrub) .hstages__list { max-width: 32rem; }
+  .hstages:global(.is-scrub) .hstages__title { font-size: clamp(2rem, 1.1rem + 2.6vw, 3.6rem); }
+  .hstages:global(.is-scrub) .hstages__intro { font-size: var(--text-base); }
+
+  /* the day's track: four marks on a gold line, a small sun gliding along it */
+  .hstages:global(.is-scrub) .hstages__track { position: relative; display: flex; justify-content: space-between; align-items: center; height: 52px; }
+  .hstages__line { position: absolute; inset-inline: 22px; inset-block-start: 50%; height: 1px; background: color-mix(in srgb, var(--color-area-hotels) 28%, transparent); }
+  .hstages__line i { position: absolute; inset: 0; background: var(--color-area-hotels); transform-origin: 0 50%; transform: scaleX(var(--day, 0)); }
+  :global([dir='rtl']) .hstages__line i { transform-origin: 100% 50%; }
+  .hstages__stop {
+    position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--color-bg); border: 1px solid color-mix(in srgb, var(--color-area-hotels) 40%, transparent);
+    transition: border-color var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out);
+  }
+  .hstages__stop svg { opacity: 0.6; transition: opacity var(--dur-slow) var(--ease-out); }
+  .hstages__stop:global(.is-on) { border-color: var(--color-area-hotels); box-shadow: 0 0 18px 2px color-mix(in srgb, var(--color-area-hotels) 35%, transparent); }
+  .hstages__stop:global(.is-on) svg { opacity: 1; }
+  .hstages__sun { position: absolute; inset-inline-start: 22px; inset-block-start: -10px; width: 0; height: 0; }
+  .hstages__sun i { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--color-area-hotels-soft); box-shadow: 0 0 14px 4px color-mix(in srgb, var(--color-area-hotels) 60%, transparent); }
+
+  /* the stage of the moment (the others faded, still read by screen readers) */
+  .hstages:global(.is-scrub) .hstages__list { display: grid; }
+  .hstages:global(.is-scrub) .hstage { grid-area: 1 / 1; display: block; opacity: 0; translate: 0 16px; transition: opacity 0.7s var(--ease-out), translate 0.9s var(--ease-out); }
+  .hstages:global(.is-scrub) .hstage:global(.is-active) { opacity: 1; translate: 0 0; }
+  .hstages:global(.is-scrub) .hstage__mark { display: none; }
+  .hstages:global(.is-scrub) .hstage__name { font-size: var(--text-2xl); }
+  .hstages:global(.is-scrub) .hstage__text { margin-block-start: var(--space-3); font-size: var(--text-lg); line-height: 1.8; }
+
+  /* portrait / small screens: the resort in the upper part, the words under it */
+  @media (max-width: 1023px), (orientation: portrait) {
+    .hstages:global(.is-scrub) .hstages__view { align-items: end; }
+    .hstages:global(.is-scrub) .hstages__scrim, :global([dir='rtl']) .hstages:global(.is-scrub) .hstages__scrim {
+      background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 94%, transparent) 0%, color-mix(in srgb, var(--color-bg) 80%, transparent) 48%, transparent 64%);
+    }
+    .hstages:global(.is-scrub) .hstages__in { padding-block: 0 calc(100lvh - 100svh + var(--space-6)); gap: var(--space-4); }
+    .hstages:global(.is-scrub) .hstages__title { font-size: clamp(1.9rem, 1.2rem + 3.4vw, 3rem); }
+    .hstages:global(.is-scrub) .hstages__intro { margin-block-start: var(--space-3); font-size: var(--text-sm); line-height: 1.75; }
+    .hstages:global(.is-scrub) .hstage__name { font-size: var(--text-xl); }
+    .hstages:global(.is-scrub) .hstage__text { margin-block-start: var(--space-2); font-size: var(--text-sm); line-height: 1.75; }
   }
 </style>

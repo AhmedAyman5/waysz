@@ -6,7 +6,8 @@
  * one shot per `step` viewport heights down the whole page, then (with JS) the same way back up (every scene is scrubbed
  * and must reverse). Also checks: the H1 is the plain name, a CTA goes to /contact/?service=hotels, the second hero
  * button goes to #how and #how exists, no horizontal overflow, an elevator button glides to its floor (desktop), a
- * property button brings its property, the FAQ opens.
+ * property button brings its property, the FAQ opens (and its seal is pressed), a key of the rack is drawn out by a click
+ * and by the arrow keys (its panel shows), the reception bell rings, the corridor's locks turn green.
  */
 import { launch } from './qa-browser.mjs';
 import { mkdirSync } from 'node:fs';
@@ -120,7 +121,35 @@ for (const run of runs) {
     await q.click();
     await page.waitForTimeout(700);
     if (await q.getAttribute('aria-expanded') !== 'true') problems.push(`${run.name}: FAQ did not open`);
+    await page.waitForTimeout(500);
+    if (await page.evaluate(() => Number(getComputedStyle(document.querySelector('.card__seal')).opacity)) < 0.9) problems.push(`${run.name}: FAQ seal not pressed`);
     await shot('h-faq');
+    // the key rack: a click draws a key out and shows its panel; the arrow keys move along the rack
+    const third = await page.$('.rkey[data-i="2"]');
+    await third.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    await third.click();
+    await page.waitForTimeout(900);
+    await shot('h-keyrack');
+    const shown = await page.evaluate(() => [...document.querySelectorAll('.tm')].findIndex((p) => !p.hidden));
+    if (shown !== 2 || await third.getAttribute('aria-selected') !== 'true') problems.push(`${run.name}: key rack click → panel ${shown}`);
+    await page.keyboard.press(run.name.startsWith('ar') ? 'ArrowLeft' : 'ArrowRight');
+    await page.waitForTimeout(500);
+    const next = await page.evaluate(() => [...document.querySelectorAll('.tm')].findIndex((p) => !p.hidden));
+    if (next !== 3) problems.push(`${run.name}: key rack arrow → panel ${next}`);
+    // the reception bell rings on hover
+    const bell = await page.$('.hbell');
+    await page.evaluate(() => document.querySelector('.hcall')?.scrollIntoView({ behavior: 'instant', block: 'end' }));
+    await page.waitForTimeout(1200);
+    await bell.hover();
+    await page.waitForTimeout(250);
+    await shot('h-bell');
+    if (!await bell.evaluate((b) => b.classList.contains('is-ringing'))) problems.push(`${run.name}: the bell did not ring`);
+    // the corridor: at the end of «how we work» every lock is green
+    await page.evaluate(() => { const s = document.querySelector('.hhow'); window.scrollTo({ top: s.getBoundingClientRect().top + scrollY + s.offsetHeight - innerHeight - 2, behavior: 'instant' }); });
+    await page.waitForTimeout(900);
+    const green = await page.evaluate(() => document.querySelectorAll('.hhow__leds i.is-green').length);
+    if (green !== 5) problems.push(`${run.name}: corridor locks green ${green}/5`);
   }
   await context.close();
 }

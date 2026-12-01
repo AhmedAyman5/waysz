@@ -10,9 +10,15 @@
  *     investment), the staged line → a glass pane turns
  *   3 properties: the maquette on a turntable at night morphs tower → serviced apartments → villas by a moonlit sea
  *   4 nine departments: a brass art-deco elevator, a needle sweeping floor by floor, the doors part on each department
- *   5 stages · 6 how we work (#how) · 7 gains · 8 the report · 9 all of WaysZ · 10 FAQ · 11 the call
- * Chapters 1–3 share ONE stage host that CSS keeps on screen (`.hstory`), drawn by ONE act `hotel` with two worlds
- * (acts/hotel.ts). Sections 5–11 are complete HTML now; their cinematic moments come in part 2 (hooks: `.h-hook`).
+ *   5 one resort through one day: dawn, morning, sunset, night — the four starting points arrive with the light
+ *   6 how we work (#how): the camera walks a hotel corridor; at each step a key-card lock turns green, a door opens a crack
+ *   → a glass pane turns → 7 what you gain: a great crystal chandelier lit tier by tier, the pointer moves through it
+ *   8 the owner's folio opens on the report, its charts draw themselves (no figures) · 9 the concierge's key rack: one
+ *   brass key per WaysZ team · 10 FAQ on hotel stationery, a seal on the open card · 11 the golden key handed over, the
+ *   reception bell's shockwave of light — the last, clear focus is the button
+ * Chapters 1–3 share ONE stage host that CSS keeps on screen (`.hstory`), chapters 6–7 another (`.hsuite`); chapters 5 and
+ * 11 have their own. Every host is drawn by an act `hotel` (acts/hotel.ts, its worlds in acts/hotel-*.ts) through the
+ * page's one renderer; they share one pair of render targets.
  * No pins: sticky screens + scrubbed timelines. css tier / no JS: our own stills of the 3D (scripts/render-hotel-stills.mjs).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -46,8 +52,13 @@ const t = useTranslations(lang);
     </div>
     <Departments lang={lang} />
     <Stages lang={lang} />
-    <How lang={lang} />
-    <Gains lang={lang} />
+    <div class="hsuite">
+      <div class="hsuite__stage stage-host" data-scene="hotels-suite" aria-hidden="true"></div>
+      <div class="hsuite__body">
+        <How lang={lang} />
+        <Gains lang={lang} />
+      </div>
+    </div>
     <Report lang={lang} />
     <Team lang={lang} />
     <Faq lang={lang} />

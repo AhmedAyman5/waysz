@@ -1,73 +1,155 @@
 ---
 /**
- * Hotels page · 8 «فندقك أمامك.. في كل وقت» — the text, and the owner's report as a light sheet on the night: the six
- * subjects of the report (words only), each with a fine line that draws itself. The lines are pure ornament: NO
- * figures, scales, values or dates anywhere (docs/copy/hotels.md). Reveals: heading by words, the sheet rises, the
- * lines draw one after another (global data-split / data-reveal / data-draw).
- * PART 2 hook (`.h-hook[data-hook=folio]`): the owner's leather folio opening, its charts drawing themselves (no figures).
+ * Hotels page · 8 «فندقك أمامك.. في كل وقت» — chapter 8: THE OWNER'S FOLIO. Scene: hotels-folio.ts (CSS 3D + SVG, on
+ * every tier). A navy leather folio on a walnut desk, the WaysZ emblem stamped in champagne foil on its cover, gold
+ * tooling, gilt page edges. With the scroll (one sticky screen, not a pin) the cover opens on its spine (toward the reading
+ * side's end: × env.dir) and the report inside comes alive: the six subjects of the report (words from the copy), each
+ * with its own abstract chart drawing itself — a curve, bars, a ring, a rising line, ticks filling, a path ahead.
+ * The charts are pure ornament: NO figures, axes, scales, values or dates anywhere (docs/copy/hotels.md).
+ * Phones: the open cover swings out of the frame, the report page stays centred. No JS: the report sheet alone.
  */
+import Logo from '../../components/Logo.astro';
 import type { Lang } from '../../i18n';
 import { REPORT } from './copy';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-// six calm curves, one per subject — shapes only, they measure nothing
-const LINES = [
-  'M2 30C30 30 40 14 70 16S120 6 158 8',
-  'M2 14C26 14 44 24 72 22S124 26 158 24',
-  'M2 26C22 18 46 20 66 12S118 14 158 6',
-  'M2 22C34 16 52 8 84 10S130 6 158 4',
-  'M2 18C28 22 50 14 80 18S128 12 158 16',
-  'M2 28C40 26 60 22 92 16S136 10 158 6',
+// six abstract charts (160 × 44, stroke only) — shapes, never measures
+const CHART = [
+  '<path class="c-fill" d="M2 40C24 38 34 22 56 24S92 12 118 14S146 6 158 4V44H2Z"/><path data-c d="M2 40C24 38 34 22 56 24S92 12 118 14S146 6 158 4"/>',
+  [10, 34, 58, 82, 106, 130].map((x, i) => `<path data-bar d="M${x + 6} 42V${[18, 24, 14, 22, 16, 26][i]}"/>`).join(''),
+  '<circle class="c-track" cx="22" cy="22" r="16"/><path data-c d="M22 6a16 16 0 1 1-15.2 21"/><path data-c d="M52 16h92M52 28h64"/>',
+  '<path data-c d="M2 36C30 34 46 28 70 26S118 14 158 10"/>' + [2, 40, 70, 104, 158].map((x, i) => `<circle data-dot cx="${x}" cy="${[36, 30, 26, 19, 10][i]}" r="2.6"/>`).join(''),
+  [0, 1, 2, 3, 4, 5].map((i) => `<path data-c d="M${8 + i * 26} 24l5 5 9-11"/>`).join(''),
+  '<path data-c class="c-dash" d="M2 34C36 34 48 14 82 16S128 30 150 12"/><path data-c d="M150 12l-9 1M150 12l-3 8"/>',
 ];
 ---
-<section class="hreport" data-waypoint aria-labelledby="hreport-title">
-  <div class="h-hook" data-hook="folio" aria-hidden="true"></div>
-  <div class="container hreport__in">
-    <div class="hreport__copy">
-      <span class="h-rule" aria-hidden="true"></span>
-      <h2 class="h-h2" id="hreport-title" data-split="words">{REPORT.title[lang]}</h2>
-      <p class="h-lead hreport__text" data-reveal="up">{REPORT.text[lang]}</p>
-    </div>
-    <div class="sheet theme-light" data-reveal="up">
-      <span class="sheet__head" aria-hidden="true"><i></i><i></i></span>
-      <ul class="sheet__rows" role="list">
-        {REPORT.labels.map((label, i) => (
-          <li class="sheet__row">
-            <span class="sheet__label">{label[lang]}</span>
-            <svg class="sheet__line" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true"><path data-draw d={LINES[i]} /></svg>
-          </li>
-        ))}
-      </ul>
+<section class="hreport" id="report" data-scene="hotels-folio" data-waypoint aria-labelledby="hreport-title">
+  <div class="hreport__view">
+    <div class="container hreport__in">
+      <div class="hreport__copy">
+        <span class="h-rule" aria-hidden="true"></span>
+        <h2 class="h-h2 hreport__title" id="hreport-title">{REPORT.title[lang]}</h2>
+        <p class="h-lead hreport__text">{REPORT.text[lang]}</p>
+      </div>
+
+      <div class="folio">
+        <div class="folio__book">
+          <div class="folio__pages theme-light">
+            <span class="folio__edge" aria-hidden="true"></span>
+            <div class="sheet">
+              <span class="sheet__head" aria-hidden="true"><i></i><i></i></span>
+              <ul class="sheet__rows" role="list">
+                {REPORT.labels.map((label, i) => (
+                  <li class="sheet__row">
+                    <span class="sheet__label">{label[lang]}</span>
+                    <svg class="sheet__chart" viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true" set:html={CHART[i]} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div class="folio__cover" aria-hidden="true">
+            <div class="folio__front">
+              <span class="folio__tool"></span>
+              <Logo class="folio__emblem" decorative />
+            </div>
+            <div class="folio__back"><span class="folio__tool"></span><span class="folio__pocket"></span></div>
+          </div>
+        </div>
+        <span class="folio__shadow" aria-hidden="true"></span>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .hreport { position: relative; padding-block: var(--section-y); background: var(--color-bg-alt); overflow: clip; }
+  .hreport {
+    position: relative; padding-block: var(--section-y); overflow: clip;
+    /* a walnut desk under a lamp */
+    background:
+      radial-gradient(ellipse 60% 55% at 70% 45%, color-mix(in srgb, var(--color-area-hotels) 14%, transparent), transparent 70%),
+      repeating-linear-gradient(92deg, color-mix(in srgb, var(--color-bg) 92%, var(--color-area-hotels)) 0 3px, color-mix(in srgb, var(--color-bg) 86%, var(--color-area-hotels)) 3px 7px, color-mix(in srgb, var(--color-bg) 90%, var(--color-area-hotels)) 7px 12px),
+      var(--color-bg-alt);
+  }
+  :global([dir='rtl']) .hreport { background-position: 0 0, 0 0, 0 0; }
   .hreport__in { display: grid; gap: var(--space-8); align-items: center; }
   .hreport__text { margin-block-start: var(--space-5); }
-  .sheet {
-    position: relative; padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
-    background: var(--color-bg); border-radius: var(--radius-md);
-    box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.75), 0 0 0 1px color-mix(in srgb, var(--color-area-hotels) 35%, transparent);
-    rotate: -1.2deg;
+
+  /* ---------- the folio ---------- */
+  .folio { --w: min(30rem, 86vw); --h: calc(var(--w) * 1.3); position: relative; justify-self: center; width: var(--w); height: var(--h); perspective: 2200px; }
+  .folio__book { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+  .folio__shadow { position: absolute; inset: 6% 4% -4%; z-index: -1; border-radius: 12px; background: rgb(0 0 0 / 0.55); filter: blur(28px); }
+  /* the report: a cream page, gilt edges on the outer side */
+  .folio__pages {
+    position: absolute; inset: 0; border-radius: 4px 10px 10px 4px;
+    background: linear-gradient(to right, color-mix(in srgb, var(--color-ink) 6%, var(--color-bg)), var(--color-bg) 8%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-area-hotels-ink) 20%, transparent);
   }
-  :global([dir='rtl']) .sheet { rotate: 1.2deg; }
-  .sheet__head { display: grid; gap: var(--space-2); margin-block-end: var(--space-5); }
-  .sheet__head i { display: block; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--color-area-hotels-ink) 60%, transparent); }
-  .sheet__head i:first-child { width: 38%; height: 3px; background: var(--color-area-hotels-ink); }
-  .sheet__head i:last-child { width: 62%; }
+  :global([dir='rtl']) .folio__pages { border-radius: 10px 4px 4px 10px; background: linear-gradient(to left, color-mix(in srgb, var(--color-ink) 6%, var(--color-bg)), var(--color-bg) 8%); }
+  .folio__edge {
+    position: absolute; inset-block: 6px; inset-inline-end: -7px; width: 8px; border-radius: 0 3px 3px 0;
+    background: repeating-linear-gradient(to bottom, var(--color-area-hotels) 0 1px, var(--color-area-hotels-soft) 1px 2px);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-area-hotels-ink) 40%, transparent);
+  }
+  :global([dir='rtl']) .folio__edge { border-radius: 3px 0 0 3px; }
+  .sheet { position: absolute; inset: 0; padding: clamp(1.4rem, 1rem + 2vw, 2.4rem); display: grid; align-content: start; }
+  .sheet__head { display: grid; gap: var(--space-2); margin-block-end: var(--space-4); }
+  .sheet__head i { display: block; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--color-area-hotels-ink) 50%, transparent); }
+  .sheet__head i:first-child { width: 36%; height: 3px; background: var(--color-area-hotels-ink); }
+  .sheet__head i:last-child { width: 60%; }
   .sheet__rows { display: grid; }
-  .sheet__row {
-    display: grid; grid-template-columns: minmax(7rem, 1fr) 1.3fr; align-items: center; gap: var(--space-4);
-    padding-block: var(--space-3); border-block-end: 1px solid var(--color-border);
-  }
+  .sheet__row { display: grid; grid-template-columns: minmax(6.5rem, 0.9fr) 1.3fr; align-items: center; gap: var(--space-4); padding-block: var(--space-3); border-block-end: 1px solid var(--color-border); }
   .sheet__row:last-child { border-block-end: 0; }
-  .sheet__label { font-weight: var(--weight-bold); font-size: var(--text-base); color: var(--color-ink); }
-  .sheet__line { width: 100%; height: 36px; overflow: visible; }
-  .sheet__line path { fill: none; stroke: var(--color-area-hotels-ink); stroke-width: 1.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .sheet__label { font-weight: var(--weight-bold); font-size: var(--text-sm); color: var(--color-ink); }
+  .sheet__chart { width: 100%; height: 40px; overflow: visible; }
+  .sheet__chart :global(path), .sheet__chart :global(circle) { fill: none; stroke: var(--color-area-hotels-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .sheet__chart :global([data-bar]) { stroke-width: 9; stroke-linecap: butt; stroke: color-mix(in srgb, var(--color-area-hotels-ink) 75%, transparent); }
+  .sheet__chart :global(.c-fill) { fill: color-mix(in srgb, var(--color-area-hotels) 30%, transparent); stroke: none; }
+  .sheet__chart :global(.c-track) { stroke: color-mix(in srgb, var(--color-area-hotels-ink) 22%, transparent); }
+  .sheet__chart :global([data-dot]) { fill: var(--color-bg); }
+  .sheet__chart :global(.c-dash) { stroke-dasharray: 4 5; }
+
+  /* the cover: navy leather, champagne tooling, the emblem stamped in foil; it turns on the spine (inline-start edge) */
+  .folio__cover { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 0 50%; }
+  :global([dir='rtl']) .folio__cover { transform-origin: 100% 50%; }
+  .folio__front, .folio__back {
+    position: absolute; inset: 0; border-radius: 4px 12px 12px 4px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background:
+      radial-gradient(ellipse 70% 60% at 35% 30%, color-mix(in srgb, var(--color-ink) 10%, transparent), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+      linear-gradient(160deg, color-mix(in srgb, var(--color-focus) 14%, var(--color-bg)), var(--color-bg) 70%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-area-hotels) 30%, transparent), inset 6px 0 14px rgb(0 0 0 / 0.45);
+  }
+  :global([dir='rtl']) .folio__front, :global([dir='rtl']) .folio__back { border-radius: 12px 4px 4px 12px; }
+  .folio__back { transform: rotateY(180deg); }
+  .folio__tool { position: absolute; inset: 7%; border: 1px solid color-mix(in srgb, var(--color-area-hotels) 55%, transparent); border-radius: 6px; box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5px color-mix(in srgb, var(--color-area-hotels) 30%, transparent); }
+  .folio__front :global(.folio__emblem) {
+    position: absolute; inset-inline: 0; margin-inline: auto; inset-block-start: 36%; width: 34%;
+    --logo-mark: var(--color-area-hotels); --logo-plane: var(--color-area-hotels-soft);
+    filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.7)) drop-shadow(0 -1px 0 color-mix(in srgb, var(--color-area-hotels-soft) 40%, transparent));
+  }
+  .folio__pocket { position: absolute; inset: auto 10% 10% 10%; height: 26%; border-radius: 4px; border-block-start: 1px solid color-mix(in srgb, var(--color-area-hotels) 45%, transparent); background: linear-gradient(to bottom, rgb(0 0 0 / 0.25), transparent 40%); }
+  :global(html:not(.js)) .folio__cover { display: none; }
+
   @media (min-width: 1024px) {
-    .hreport__in { grid-template-columns: 1fr 1fr; column-gap: clamp(3rem, 7vw, 8rem); }
+    .hreport__in { grid-template-columns: 0.9fr 1.1fr; column-gap: clamp(3rem, 6vw, 7rem); }
+    .folio { --w: min(26rem, 32vw); }
+  }
+
+  /* ---------- with JS: one sticky screen, the folio opens ---------- */
+  .hreport:global(.is-scrub) { padding-block: 0; height: 240vh; height: 240lvh; }
+  .hreport:global(.is-scrub) .hreport__view { position: sticky; top: 0; height: 100vh; height: 100lvh; display: grid; align-items: center; overflow: clip; }
+  .hreport:global(.is-scrub) .hreport__in { padding-block: calc(76px + var(--space-3)) var(--space-5); }
+  @media (max-width: 1023px), (orientation: portrait) {
+    .hreport:global(.is-scrub) .hreport__in { gap: var(--space-5); align-content: center; }
+    .hreport:global(.is-scrub) .hreport__title { font-size: clamp(1.8rem, 1.1rem + 3.2vw, 3rem); }
+    .hreport:global(.is-scrub) .hreport__text { margin-block-start: var(--space-3); font-size: var(--text-sm); line-height: 1.75; }
+    .hreport:global(.is-scrub) .folio { --w: min(22rem, 78vw, 34lvh); }
+    .hreport:global(.is-scrub) .sheet { padding: var(--space-4); }
+    .hreport:global(.is-scrub) .sheet__head { margin-block-end: var(--space-2); }
+    .hreport:global(.is-scrub) .sheet__row { padding-block: var(--space-1); gap: var(--space-3); }
+    .hreport:global(.is-scrub) .sheet__label { font-size: var(--text-xs); }
+    .hreport:global(.is-scrub) .sheet__chart { height: 26px; }
   }
 </style>

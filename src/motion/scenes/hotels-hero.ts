@@ -4,10 +4,14 @@
  *   build    the least the blueprint → maquette build may show: scrolling hurries it (the act builds by itself)
  *   night    night falls over the maquette · wake: its windows light up, room by room
  *   pointer  the mouse over the hero carries the lamp (host NDC) · spin: a finger (or a mouse drag on the model) turns it
- * Entrance: nothing is hidden (the H1, the slogan, the lead and the buttons are the LCP): they settle with transforms.
+ *   push     the hero's scroll: the camera pushes in and orbits the maquette (the act's operator)
+ * Entrance — a title sequence: the H1 (the plain name) rises by words from its mask (it is not the LCP); the slogan, huge,
+ * is NEVER hidden (LCP): its words settle one after another from below with a champagne glint that cools to white
+ * (transforms + colour only, painted from the first frame); the lead and the buttons settle with transforms.
  * css tier: the same night falls over the still (`--night` on `.hhero__night`).
  */
 import { gsap } from 'gsap';
+import { SplitText } from 'gsap/SplitText';
 import type { Scene } from '../index';
 import { hotel } from '../stage/bridge';
 
@@ -19,11 +23,19 @@ const scene: Scene = (root) => {
   const night = root.querySelector<HTMLElement>('.hhero__night')!;
   const pad = root.querySelector<HTMLElement>('.hhero__pad')!;
 
-  // ---------- entrance: transforms only ----------
+  // ---------- entrance: a title sequence (never splits Arabic letters: words only) ----------
+  const name = SplitText.create(q('.hhero__title-text')[0], { type: 'words', mask: 'words', wordsClass: 'w', aria: 'auto' }).words;
+  const slogan = SplitText.create(q('.hhero__slogan')[0], { type: 'words', wordsClass: 'hhero__w', aria: 'auto' }).words;
+  const css = getComputedStyle(root);
+  const gold = css.getPropertyValue('--color-area-hotels-soft').trim();
+  const ink = css.getPropertyValue('--color-ink').trim();
   gsap.timeline({ delay: 0.1, defaults: { ease: 'expo.out' } })
-    .fromTo(q('.hhero__slogan'), { y: 46 }, { y: 0, duration: 1.8 })
-    .fromTo(q('.hhero__title, .hhero__crumb'), { y: 24 }, { y: 0, duration: 1.4 }, 0.08)
-    .fromTo(q('.hhero__lead, .hhero__actions'), { y: 30 }, { y: 0, duration: 1.4, stagger: 0.08 }, 0.2);
+    .fromTo(q('.hhero__crumb'), { y: 20 }, { y: 0, duration: 1.2 }, 0)
+    .fromTo(name, { yPercent: 115 }, { yPercent: 0, duration: 1.3, stagger: 0.08 }, 0.05)
+    .fromTo(q('.hhero__title'), { '--rule': 0 }, { '--rule': 1, duration: 1.6 }, 0.1)
+    .fromTo(slogan, { y: '0.42em', rotationX: -28, color: gold }, { y: 0, rotationX: 0, duration: 1.6, stagger: 0.11, transformOrigin: '50% 100%' }, 0.18)
+    .to(slogan, { color: ink, duration: 1.4, stagger: 0.11, ease: 'power2.out', clearProps: 'color' }, 0.9)
+    .fromTo(q('.hhero__lead, .hhero__actions'), { y: 30 }, { y: 0, duration: 1.4, stagger: 0.08 }, 0.35);
 
   // ---------- scroll: the text steps aside, night falls, the hotel wakes ----------
   gsap.timeline({
@@ -33,6 +45,7 @@ const scene: Scene = (root) => {
       onUpdate: (self) => {
         const p = self.progress;
         hotel.build = clamp01(p / 0.12);
+        hotel.push = clamp01((p - 0.04) / 0.9);
         hotel.night = smooth(clamp01((p - 0.06) / 0.5));
         hotel.wake = clamp01((p - 0.12) / 0.52);
         night.style.setProperty('--night', String(hotel.night));

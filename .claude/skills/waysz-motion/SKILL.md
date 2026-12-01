@@ -91,7 +91,10 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
   ~2 400 instanced windows waking, then the turntable morphing three properties by a moonlit sea · `hotel-lobby`: a lobby
   built from gold lines, skylight, god rays, dust, three pillars of light) and a REEL (`bridge.hotel.story.cut`: one world,
   or a revolving door (wings 4) / pivot pane (wings 2) from one world to the next — `shaders/door.glsl.ts`, also Home §1.3
-  style 5). Two MSAA mipmapped HDR targets (A, and B during a door), one finish pass. Part 2 adds worlds + hosts: reference.md).
+  style 5). Two MSAA mipmapped HDR targets (A, and B during a door) SHARED by the page's four hotel hosts, one finish pass
+  that is a film lens (tilt-shift DOF, streaks, filmic grade, CA, a shockwave ring). Part 2's worlds: `hotel-resort` (one
+  resort through one day), `hotel-corridor` (key-card corridor), `hotel-chandelier` (crystal chandelier), `hotel-key` (the
+  golden key + the bell's shockwave) — reference.md).
 - **Hand-off between acts**: the canvas moves into the host of the act that is MOST visible. While it paints
   there the host has `.is-drawing` — hide the section's DOM media with CSS on that class
   (`.host.is-drawing ~ .card .media { visibility: hidden }`); when the canvas leaves, the DOM version is back.
@@ -210,7 +213,8 @@ Events page: events-thread · events-hero · events-program · events-expo · ev
 events-types · events-roof · events-how · events-faq (+ accordion) · events-consult.
 Services page: services-sky · services-hero · services-directory · services-unite (+ ask-box, approach).
 Hotels page: hotels-thread (the reel, on the sticky host) · hotels-hero · hotels-own · hotels-properties · hotels-lift ·
-hotels-faq (+ accordion).
+hotels-stages · hotels-suite (the second reel) · hotels-how · hotels-gains · hotels-folio · hotels-keyrack · hotels-faq
+(+ accordion) · hotels-call (helpers: hotels-shared.ts).
 Translation page: translation-hero · translation-crafts · translation-docs · translation-voice · translation-fields ·
 translation-ring · translation-more · translation-how · translation-why · translation-faq (+ accordion) · translation-call.
 About page: about-thread · about-hero · about-quote · about-values · about-portrait. Contact page: contact-form.

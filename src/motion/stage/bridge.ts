@@ -175,31 +175,51 @@ export const words = {
 };
 
 /**
- * Hotel Management & Operation — "The Night the Hotel Wakes". Written by scenes/hotels-thread.ts (the cut, from the
- * scroll), hotels-hero.ts, hotels-own.ts and hotels-properties.ts; read by acts/hotel.ts and its worlds
- * (acts/hotel-model.ts: the drafting table, the maquette, the turntable · acts/hotel-lobby.ts: the lobby of light).
- * A reel = what ONE act instance draws: world `a`, or a door from `a` to `b` (0 < t < 1). Part 2 gives each new host
- * its own reel (hotelReel()) and its own worlds; the door works between any two of them.
+ * Hotel Management & Operation — "The Night the Hotel Wakes". Written by the page's scenes (scenes/hotels-*.ts), read by
+ * acts/hotel.ts and its worlds (acts/hotel-*.ts). A reel = what ONE act instance (one host) draws: world `a`, or a door
+ * from `a` to `b` (0 < t < 1; wings 4 = the revolving door · 2 = a pivot pane, its lighter form). Hosts and reels:
+ *   story   chapters 1–3 (.hstory): model → revolving door → lobby → pivot pane → model staged 'properties'
+ *   resort  chapter 5: the resort through one day (world `resort`)
+ *   suite   chapters 6–7 (.hsuite): the key-card corridor → pivot pane → the crystal chandelier
+ *   call    chapter 11: the golden key and the reception bell (world `key`)
  */
-export type HotelWorldKey = 'model' | 'lobby';
+export type HotelWorldKey = 'model' | 'lobby' | 'resort' | 'corridor' | 'chandelier' | 'key';
 export interface HotelReel {
   cut: { a: HotelWorldKey; b: HotelWorldKey; t: number; wings: 2 | 4 };   // wings 4 = revolving door · 2 = pivot pane
 }
 export const hotelReel = (a: HotelWorldKey): HotelReel => ({ cut: { a, b: a, t: 0, wings: 4 } });
 export const HOTEL_PROPERTIES = 3;           // hotel tower · serviced apartments · resort villas by the sea
+export const HOTEL_STEPS = 5;                // the key-card doors of the corridor (section 6, five steps)
+export const HOTEL_TIERS = 6;                // the chandelier's tiers (section 7, six gains)
+export type HotelPoster = '' | 'model' | 'lobby' | 'hotel' | 'apartments' | 'resorts' | 'dawn' | 'morning' | 'sunset' | 'night'
+  | 'corridor' | 'chandelier' | 'key';
 export const hotel = {
   story: hotelReel('model'),                 // the sticky host behind chapters 1–3
+  resort: hotelReel('resort'),               // chapter 5
+  suite: hotelReel('corridor'),              // the sticky host behind chapters 6–7
+  call: hotelReel('key'),                    // chapter 11
   stage: 'hero' as 'hero' | 'properties',    // how the model world is staged: the drafting table · the turntable at night
   build: 0,                                  // 0…1 the least the build may show (scroll hurries the entrance; the act builds by itself)
-  night: 0,                                  // 0…1 night falls over the maquette
-  wake: 0,                                   // 0…1 its windows light up, room by room
+  push: 0,                                   // 0…1 the hero's scroll: the camera pushes in and orbits the maquette
+  night: 0,                                  // 0…1 night falls over the maquette (the sky deepens)
+  wake: 0,                                   // 0…1 its windows light up: the first one, then the cascade
+  dolly: 0,                                  // 0…1 the revolving door: the camera dollies toward the entrance
   walk: 0,                                   // 0…1 the camera's walk into the lobby
   pillars: 0,                                // 0…3 the three lights of the lobby (the guest · the team · the investment)
-  staged: 0,                                 // 0…1 the staged line: the skylight opens fully
+  staged: 0,                                 // 0…1 the staged line: the skylight opens fully (the camera cranes up)
   property: 0,                               // 0…2 the maquette on its turntable (fractions = one sinks, the next rises)
   pointer: { x: 0, y: 0, on: false },        // the mouse over the hero (host NDC, -1…1) carries the lamp
   spin: 0,                                   // a finger turns the maquette (radians; the scene adds the inertia)
   side: 1 as 1 | -1,                         // 1 = the model stands right of the text (LTR) · -1 = left (RTL)
   compact: false,                            // portrait / small screens: the model holds the upper part of the screen
-  poster: '' as '' | 'model' | 'lobby' | 'hotel' | 'apartments' | 'resorts',   // dev only (?hotel=…): stills for the css tier
+  day: 0,                                    // 0…3 the resort's day: dawn · morning · sunset · night (fractions = the light moving)
+  stroll: 0,                                 // 0…1 the camera's walk along the resort's shore
+  corridor: 0,                               // 0…1 the walk down the corridor
+  doors: 0,                                  // 0…5 key-card doors reached (fractions: the one being reached; red → green at .5)
+  tiers: 0,                                  // 0…6 the chandelier's tiers lit, one per gain
+  touch: { x: 0, y: 0, on: false, v: 0 },    // the pointer / a finger in the chandelier (host NDC) and its speed
+  key: 0,                                    // 0…1 the golden key travels forward and is handed to the visitor
+  bell: -100,                                // act time (s) the reception bell last rang (the shockwave starts there)
+  bellAt: { x: 0.7, y: 0.25 },               // where the bell is on the call's host (0…1, y up)
+  poster: '' as HotelPoster,                 // dev only (?hotel=…): stills for the css tier
 };
