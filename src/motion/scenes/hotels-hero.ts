@@ -41,7 +41,7 @@ const scene: Scene = (root) => {
   gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5,
+      trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true,
       onUpdate: (self) => {
         const p = self.progress;
         hotel.build = clamp01(p / 0.12);
@@ -52,7 +52,7 @@ const scene: Scene = (root) => {
       },
     },
   })
-    .to(q('.hhero__content'), { y: -90, opacity: 0, duration: 0.16, ease: 'power1.in' }, 0.07)
+    .to(q('.hhero__content'), { y: () => -window.innerHeight, duration: 0.16 }, 0.07)   // leaves by moving, never fades (buttons stay clickable)
     .to(q('.hhero__scrim'), { opacity: 0.3, duration: 0.2 }, 0.1)
     .to(q('.hhero__cue'), { opacity: 0, duration: 0.05 }, 0)
     .set({}, {}, 1);

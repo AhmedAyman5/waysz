@@ -130,6 +130,8 @@ const at = [0.14, 0.4, 0.64];
      white-out, so there is no seam and no empty scroll between the two scenes */
   :global(.js) .flight :global(.seq) { margin-block-start: -100vh; margin-block-start: -100lvh; z-index: 2; pointer-events: none; }
   :global(.js) .flight :global(.seq__view) { pointer-events: auto; }
+  /* …and the pin-spacer ScrollTrigger wraps it in carries the same overlap: it must never catch the hero's clicks */
+  :global(.js) .flight :global(.pin-spacer) { pointer-events: none; }
   :global(.js) .hero__sticky { height: 100vh; height: 100lvh; }
   :global(.js) .hero__content { padding-block-end: calc(100lvh - 100svh + var(--space-8)); }
 
@@ -149,8 +151,9 @@ const at = [0.14, 0.4, 0.64];
   }
 
   .hero__content { position: relative; padding-block: calc(76px + var(--space-6)) var(--space-8); }
+  /* sized by the width AND the height: title, lead and both buttons fit the first screen at every size */
   .hero__title {
-    font-size: clamp(2.5rem, 1.2rem + 5.6vw, 6.25rem);
+    font-size: clamp(2.5rem, min(1.2rem + 5.6vw, 8.5svh), 6.25rem);
     line-height: 1.22; letter-spacing: -0.01em;
     max-width: 16ch;
     text-wrap: balance;

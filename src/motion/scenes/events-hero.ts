@@ -15,9 +15,9 @@ const scene: Scene = (root) => {
 
   gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5 },
+    scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
   })
-    .to(q('.ghero__content'), { y: -90, opacity: 0, duration: 0.22 }, 0.05)
+    .to(q('.ghero__content'), { y: () => -window.innerHeight, duration: 0.22 }, 0.05)   // leaves by moving, never fades (buttons stay clickable)
     .to(q('.ghero__cue'), { opacity: 0, duration: 0.06 }, 0)
     .to(q('.ghero__pool'), { opacity: 0, duration: 0.3 }, 0.1)
     .set({}, {}, 1);

@@ -17,9 +17,9 @@ const scene: Scene = (root) => {
 
   gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5 },
+    scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
   })
-    .to(q('.lhero__content'), { y: -110, opacity: 0, duration: 0.5 }, 0.3)
+    .to(q('.lhero__content'), { y: () => -window.innerHeight, duration: 0.5 }, 0.3)   // leaves by moving, never fades (buttons stay clickable)
     .to(q('.lhero__scrim'), { opacity: 0, duration: 0.5 }, 0.4)
     .to(q('.lhero__still img'), { yPercent: -8, duration: 1 }, 0)
     .set({}, {}, 1);

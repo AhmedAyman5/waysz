@@ -68,9 +68,10 @@ const cta = { ar: 'اطلب عرضًا لفعاليتك', en: 'Request a proposa
   .ghero__crumb { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: color-mix(in srgb, var(--color-ink) 82%, transparent); }
   .ghero__crumb a { text-decoration: none; }
   .ghero__crumb a:hover { color: var(--color-link); }
+  /* sized by the width AND the height: title, lead and buttons fit the first screen at every size */
   .ghero__title {
     margin-block-start: var(--space-4);
-    font-size: clamp(2.6rem, 0.9rem + 6.6vw, 7.75rem); line-height: 1.04; letter-spacing: -0.02em;
+    font-size: clamp(2.6rem, min(0.9rem + 6.6vw, 10svh), 7.75rem); line-height: 1.04; letter-spacing: -0.02em;
     text-shadow: 0 2px 40px color-mix(in srgb, var(--color-velvet-deep) 70%, transparent);
   }
   :global([dir='rtl']) .ghero__title { letter-spacing: 0; line-height: 1.24; }

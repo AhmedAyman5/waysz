@@ -215,6 +215,9 @@ waysz/
 - Avoid template tells: accenting one word of a headline in another color, ALL-CAPS eyebrow labels,
   numbered markers on content that is not a sequence, "→" appended to every link, identical cards everywhere.
 - Mobile-first. Breakpoints 640 / 1024 / 1440. Always test at 360px.
+- Hero buttons: the first screen shows the title, the lead and the main buttons at every common size (desktop
+  1366×768 → 2560×1440, tablet, 360px phone). A button is never faded, covered or made unclickable while it is on
+  screen; hero text leaves by moving with the scroll, not by fading.
 - Component CSS in the component `<style>` (scoped). Global CSS only in `src/styles`.
 
 ## Mobile is first-class

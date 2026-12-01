@@ -71,12 +71,12 @@ const scene: Scene = (root, env) => {
   gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5,
+      trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true,
       onUpdate: (self) => { progress = self.progress; place(); },
       onRefresh: (self) => { measure(); progress = self.progress; place(); },
     },
   })
-    .to(content, { y: -90, opacity: 0, duration: 0.24, ease: 'power1.in' }, 0.1)
+    .to(content, { y: () => -window.innerHeight, duration: 0.24 }, 0.1)   // leaves by moving, never fades (buttons stay clickable)
     .to(q('.thero__scrim'), { opacity: 0, duration: 0.24 }, 0.14)
     .to(q('.thero__cue'), { opacity: 0, duration: 0.06 }, 0)
     .to(box, { opacity: 0, duration: 0.14 }, 0.86)

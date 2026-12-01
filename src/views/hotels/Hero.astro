@@ -92,12 +92,12 @@ const still = lang === 'ar' ? '/media/img/hotels-model-rtl.webp' : '/media/img/h
   .hhero__slogan {
     margin-block-start: var(--space-5);
     font-family: var(--font-display); font-weight: var(--weight-bold);
-    font-size: clamp(2.6rem, 1.1rem + 5.3vw, 6.6rem); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance;
+    font-size: clamp(2.6rem, min(1.1rem + 5.3vw, 8.5svh), 6.6rem); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance;
     perspective: 700px;
     text-shadow: 0 2px 40px color-mix(in srgb, var(--color-bg) 70%, transparent);
   }
   :global([dir='rtl']) .hhero__slogan { letter-spacing: 0; line-height: 1.32; }
-  .hhero__lead { margin-block-start: var(--space-6); max-width: 54ch; font-size: var(--text-base); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+  .hhero__lead { margin-block-start: var(--space-6); max-width: 58ch; font-size: var(--text-base); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
   .hhero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-7); }
 
   .hhero__cue { position: absolute; z-index: 3; inset-block-end: var(--space-5); inset-inline: 0; margin-inline: auto; width: 44px; height: 56px; display: grid; justify-items: center; }
@@ -105,6 +105,15 @@ const still = lang === 'ar' ? '/media/img/hotels-model-rtl.webp' : '/media/img/h
   .hhero__cue span::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent, var(--color-area-hotels), transparent); animation: hhero-cue 2.4s var(--ease-in-out) infinite; }
   @keyframes hhero-cue { from { translate: 0 -100%; } to { translate: 0 100%; } }
   :global(html:not(.js)) .hhero__cue { display: none; }
+
+  /* short landscape screens (1366×768 … 1920×970): tighter rhythm so the slogan, lead and buttons fit the first screen */
+  @media (min-width: 1024px) and (orientation: landscape) and (max-height: 980px) {
+    .hhero__content { padding-block: calc(76px + var(--space-4)) var(--space-7); }
+    .hhero__title { margin-block-start: var(--space-4); }
+    .hhero__slogan { margin-block-start: var(--space-3); }
+    .hhero__lead { margin-block-start: var(--space-4); line-height: 1.75; }
+    .hhero__actions { margin-block-start: var(--space-5); }
+  }
 
   /* portrait / small screens: the model on top (the still fills the screen behind the text), the text under it */
   @media (max-width: 1023px), (orientation: portrait) {

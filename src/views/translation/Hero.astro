@@ -103,7 +103,7 @@ const stills = [0, 1, 3, 5];
   .thero__slogan {
     margin-block-start: var(--space-3);
     font-family: var(--font-display); font-weight: var(--weight-bold);
-    font-size: clamp(2.4rem, 1.2rem + 4vw, 5rem); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance;
+    font-size: clamp(2.4rem, min(1.2rem + 4vw, 8svh), 5rem); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance;
   }
   :global([dir='rtl']) .thero__slogan { letter-spacing: 0; line-height: 1.38; }
   .thero__lead { margin-block-start: var(--space-5); max-width: 54ch; font-size: var(--text-base); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }

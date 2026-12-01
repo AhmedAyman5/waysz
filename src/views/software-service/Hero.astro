@@ -81,9 +81,10 @@ const chevron = '<path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke
     font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-sm); color: var(--color-area-software);
   }
   .ssh__mark { width: 28px; height: 1.5px; background: currentColor; }
+  /* sized by the width AND the height: title, lead and buttons fit the first screen at every size */
   .ssh__title {
     margin-block-start: var(--space-3); max-width: 16ch;
-    font-size: clamp(2.4rem, 1.2rem + 4.8vw, 5.6rem); line-height: 1.1; letter-spacing: -0.015em;
+    font-size: clamp(2.4rem, min(1.2rem + 4.8vw, 9svh), 5.6rem); line-height: 1.1; letter-spacing: -0.015em;
   }
   [dir='rtl'] .ssh__title { line-height: 1.32; letter-spacing: 0; }
   .ssh__lead { margin-block-start: var(--space-5); max-width: 60ch; font-size: var(--text-lg); line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 92%, transparent); }

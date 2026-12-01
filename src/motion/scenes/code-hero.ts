@@ -48,11 +48,11 @@ const scene: Scene = (root, env) => {
   gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5,
+      trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true,
       onUpdate: (self) => { code.leave = self.progress; },
     },
   })
-    .to(q('.chero__content'), { y: -90, opacity: 0, duration: 0.3 }, 0.02)
+    .to(q('.chero__content'), { y: () => -window.innerHeight, duration: 0.38 }, 0.02)   // leaves by moving, never fades (buttons stay clickable)
     .to(lines, {
       y: (i) => -260 - i * 26, z: 420, rotationX: -64, rotationZ: (i) => (i % 2 ? 7 : -7), opacity: 0,
       duration: 0.5, ease: 'power1.in', stagger: 0.035,

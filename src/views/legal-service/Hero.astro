@@ -66,9 +66,10 @@ const chevron = '<path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke
     font-family: var(--font-display); font-weight: var(--weight-semibold); font-size: var(--text-sm); color: var(--color-area-legal);
   }
   .lsh__mark { width: 28px; height: 1.5px; background: currentColor; }
+  /* sized by the width AND the height: title, lead and buttons fit the first screen at every size */
   .lsh__title {
     margin-block-start: var(--space-3); max-width: 18ch;
-    font-size: clamp(2.3rem, 1.2rem + 4.6vw, 5.4rem); line-height: 1.12; letter-spacing: -0.01em;
+    font-size: clamp(2.3rem, min(1.2rem + 4.6vw, 9svh), 5.4rem); line-height: 1.12; letter-spacing: -0.01em;
   }
   [dir='rtl'] .lsh__title { line-height: 1.32; letter-spacing: 0; }
   .lsh__lead { margin-block-start: var(--space-5); max-width: 64ch; font-size: var(--text-lg); line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 92%, transparent); }

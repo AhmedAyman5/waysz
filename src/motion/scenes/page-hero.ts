@@ -21,9 +21,9 @@ const scene: Scene = (root) => {
   const closed = wide ? 'inset(14% 34% 22% 34% round 999px)' : 'inset(16% 16% 30% 16% round 999px)';
   gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5 },
+    scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
   })
-    .to(q('.phero__content'), { y: -100, autoAlpha: 0, duration: 0.32 }, 0)
+    .to(q('.phero__content'), { y: () => -window.innerHeight, duration: 0.5 }, 0)   // leaves by moving, never fades (buttons stay clickable)
     .to(q('.phero__scrim'), { autoAlpha: 0, duration: 0.4 }, 0.1)
     .fromTo(q('.phero__window'), { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: closed, duration: 0.7, ease: 'power2.inOut' }, 0.12)
     .to(q('.phero__window'), { yPercent: 16, scale: 0.92, autoAlpha: 0, duration: 0.3, ease: 'power1.in' }, 0.7)

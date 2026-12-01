@@ -1,7 +1,7 @@
 /**
  * Home §1.2 Hero — "In the sky".
  * Entrance (after the intro): headline words rise from a mask, lead and buttons follow, then the
- * WebGL stage starts. Scroll (sticky, not pinned): the camera pushes into the clouds until white-out.
+ * WebGL stage starts. Scroll (sticky, not pinned): the text moves up and off, the camera pushes into the clouds until white-out.
  * The same scroll drives the WebGL stage (through stage/bridge) and the CSS fallback layers.
  */
 import { gsap } from 'gsap';
@@ -38,13 +38,16 @@ const scene: Scene = async (root, env) => {
     defaults: { ease: 'none' },
     scrollTrigger: {
       trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5,   // = the sticky range
+      invalidateOnRefresh: true,
       onUpdate: (self) => {
         flight.push = self.progress;
         if (!flight.mix) { flight.veil = smooth(0.45, 0.97, self.progress); flight.veilPage = 0; }
       },
     },
   })
-    .to(q('.hero__text'), { y: -90, autoAlpha: 0, duration: 0.3 }, 0)
+    // the text leaves by MOVING (never fades: the buttons stay solid and clickable while on screen) —
+    // up and off the top before the white-out starts, a little faster than the page: the camera pushes past it
+    .to(q('.hero__text'), { y: () => -window.innerHeight, duration: 0.45 }, 0)
     .to(q('.hero__scrim'), { autoAlpha: 0, duration: 0.35 }, 0.25)
     // css tier (no WebGL) only: these layers are hidden while the WebGL stage draws
     .to(q('.hero__plate'), { scale: 1.22, duration: 1 }, 0)
