@@ -1,228 +1,140 @@
-# WaysZ Home — Creative Treatment ("The Journey")
+# WaysZ Home — Creative Treatment ("The City of Ways" / «مدينة الطرق»)
 
-Status: **approved 2026-11-12.** Covers the whole Home page (brief §1.1–1.8).
-Part 1 (§1.1, §1.2, §1.2b + the shared foundation) and Part 2 (§1.3–1.8) are **built** — the whole Home
-page. The storyboard below is as built; §12 lists what changed from the plan and the measurements.
+Status: **built 2026-12-02** (branch `feat/home-city-of-ways`). Replaces "The Journey" (one continuous flight, 2026-11-12),
+which made visitors think WaysZ is only a travel company. Covers the whole Home page (brief §1.1–1.8).
+The Home CONTENT is unchanged — every text, link, button, the section order and the six main services
+(`MAIN_SERVICES`); only the motion, the 3D and the media change. §9 lists the measurements.
 
 ## 1 · The idea in one paragraph
 
-The Home page is one continuous flight filmed at golden hour. The logo intro takes off; the curtain
-lifts and we are already in the air, looking out over the wing at a warm horizon. We scroll: the
-camera pushes into the clouds, comes out over a runway at dusk, and we watch a real take-off while
-three short lines say how WaysZ works with you (seen from the window seat, the same seat as the hero). We climb through the cloud layer, cruise past four
-"destinations" (the service areas), see the route drawn across the night side of the Earth, and
-descend toward the runway lights — the call to contact us. The footer is the landing: the logo
-re-assembles and the plane parks.
+The headline already says it: «طرق متعددة.. ووجهة واحدة لكل ما تحتاجه» — *Many ways. One destination.* The page makes that
+sentence literal. A dreamlike city at dusk, seen from the air, built in the shape of the WaysZ mark: its two wings are two
+districts full of light, the road of the logo is the city's grand boulevard, and every road of light in the city flows to
+one hub at the end of that boulevard — WaysZ. Six landmarks stand in the city, one per main service, each lit in its
+service's own colour. The visitor descends along the boulevard to the hub, is guided down one road to a destination, visits
+the six landmarks one by one, and at the end the camera rises high above the city and the visitor sees what the city was
+all along: the WaysZ mark, drawn in roads of light — and the plane of the logo lifts off the hub as its last stroke.
 
-**One visual language holds it together:** real footage and photos sit *inside* a single WebGL stage
-that adds what footage cannot — light (god rays, an amber sun that follows the pointer), atmosphere
-(shader clouds that the camera flies through between scenes), and film finish (grain, vignette).
-Navy (`--color-brand`) is the night, amber (`--color-accent`) is the sun and the plane. Nothing
-bounces, nothing is a toy: movements are slow, heavy and eased like a camera on a crane.
+**One visual language:** a single real-time WebGL world (act `city`): real-looking materials and light (stone, glass,
+asphalt, warm windows, cool moonlight, fog), a touch of magic (roads that flow like rivers of light, letters and code that
+fly, scales made of light), film finish (bloom from the image's own mip levels, filmic grade, vignette, grain). Navy
+(`--color-bg` on `theme-dark`) is the night, amber (`--color-accent`) the hub and the mark's plane, `--logo-mark` light the
+mark's outline roads, and each district glows in its token `--color-area-<key>`. Nothing is cartoonish, nothing bounces:
+the camera moves like a crane / drone, slow and heavy. **No words in 3D:** every word stays DOM, over a scrim (AA).
 
-## 2 · Scroll storyboard
+## 2 · The city (one plan, generated from the logo)
 
-| §    | Scene                 | What the visitor sees and feels                                                                                                                                                                                                                                                                                                                             | Media / tech                                                                                                                                                              | Pin |
-| ---- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| —    | Intro                 | Logo "Take-off" preloader — **unchanged**. Its curtain lifts onto the hero that is already rendered.                                                                                                                                                                                                                                                         | existing `preloader`                                                                                                                                                      | —   |
-| 1.1  | Header                | Transparent over the sky; turns into dark glass after 80px; hides on scroll down. "خدماتنا" opens the four areas. Mobile: full-screen menu, links rise by line.                                                                                                                                                                                              | `headerOverlay`, existing `header.ts`                                                                                                                                     | —   |
-| 1.2  | Hero — "In the sky"   | Window-seat view: wing, soft clouds below, the sun on the horizon. The headline is huge and rises word by word from a mask; lead + two buttons follow. Moving the mouse shifts the view in depth (wing / far clouds / near wisps) and drags a warm light across the scene. Scrolling pushes the camera forward: near clouds rush past and fill the screen.     | 01 hero video as a WebGL texture + shader cloud layers + god rays + grain/vignette · SplitText (words) · magnetic buttons                                                 | no (sticky CSS, scrubbed) |
-| 1.2b | The Journey           | Out of the white: the runway at dusk, seen from the window seat over the wing. Scroll plays the take-off frame by frame: the ground rushes by, the plane rotates, the airport falls away. Three captions from the brief's intro paragraph appear one at a time (listen → guide → accompany). Light streaks grow with speed. At the end we climb into the cloud deck and the screen clears into the light page below. Link: "تعرّف علينا أكثر". | image sequence (WebP frames) drawn as a texture in the same WebGL stage · shader cloud fly-through · css tier: 2D canvas + the 03 cloud photos as layers | **1** |
-| 1.3  | Four destinations     | Still inside the cloud we climbed into: the section title on the page colour. The cloud parts and the first area appears; each next area arrives through a different transition (liquid front, band of warm light, iris), resting in between. Area name huge, the brief's copy, one link, a line icon that draws itself in the area hue. Pointer moves the photo in depth. | 4 photos as textures in the WebGL stage (act `wipe`, 4 shader transitions) · css tier: clip-path wipes · `areas` scene · own SVG icons | no (sticky) |
-| 1.4  | Why WaysZ             | A cabin-window-shaped view of the dusk sky above city lights opens to the full screen; the heading travels from the middle of the window to its place. The six reasons settle in two calm rows, each icon with its own small movement (roof drops, check lands, lock closes, globe turns, rings join). Phone: the photo stays and the reasons scroll over it. | `media-reveal` · one photo · own SVG icons (DrawSVG + transforms) | no (sticky) |
-| 1.5  | How we work           | Night side of the Earth with warm city lights. A route leaves Egypt; scrolling flies the plane through four stops, the globe turns to follow it, and the four steps light up one by one along a line that mirrors the route. Faint arcs leave Egypt in other directions. | three.js globe (act `globe`) with NASA Black Marble · `globe-route` · css tier: a still of the same globe + the HTML route line | no (sticky) |
-| 1.6  | CTA — "Final approach" | Descent: a real runway at dusk comes up to meet us; the sequenced approach lights run toward the horizon where the buttons sit. Headline by words; magnetic buttons; WhatsApp only if `site.whatsapp` exists. | one photo · CSS approach lights · `approach` · `data-magnetic` · `data-depth` | no  |
-| 1.7  | WaysZ Visa            | In the terminal at sunset a boarding pass "WaysZ → WaysZ Visa" rises from flat to face us, leans toward the pointer, and gets stamped (in the Visa site's blue). One button to `site.visaSite`. | `boarding-pass` · one photo · own SVG stamp | no  |
-| 1.8  | Footer — "Landed"     | Touchdown: the runway centre line streaks past and brakes to a stop with the last scroll, the threshold lights come on, the logo wings rise and the plane comes down onto its spot. Legal notice is static — never animated. | `footer-landing` | —   |
+The plan is computed from the logo's own SVG paths (`src/assets/logo/waysz-mark.svg`, the same file `<Logo />` renders),
+so the final logo can replace the temporary one and the city follows (re-check the district spots then).
+SVG units → world: `X = (x − 640) · 0.1`, `Z = (y − 481.5) · 0.1` (the mark is ≈ 75 × 54 units; the camera looks north,
+so the city is never mirrored — in RTL only the DOM text changes sides).
 
-One real pin (the Journey). The hero, the four areas, "why" and "how" hold the screen with CSS `position: sticky`
-+ a scrubbed ScrollTrigger, which is lighter and cannot break on resize. Budget on Home stays 3.
+| Part | What it is | Built from |
+| ---- | ---------- | ---------- |
+| Two wing districts | `.mark-wing-left` / `.mark-wing-right` filled with city: ~2 600 buildings with lit windows, a dim street grid on the ground | a mask canvas drawn with `Path2D(d)`; one instanced mesh for the buildings; the ground shader |
+| Outline roads | the outlines of both wings = promenades of light (calm until the finale, then they draw the mark) | ribbons from `getPointAtLength` samples |
+| The boulevard | `.mark-road` (the logo's road) = the grand avenue through the gap between the wings, from the south edge to the hub | ribbon, brightest traffic |
+| Traffic | white headlights flowing **toward the hub** on every road, dim red tail-lights the other way, street lamps | in the road shader (distance-to-hub per vertex), no CPU |
+| The hub (WaysZ) | the plaza at the end of the boulevard, under the logo's plane: rings of amber light + a beacon | rings + additive beam |
+| The plane of the mark | drawn in amber light above the hub ONLY in the finale (it completes the logo) | ribbon outline of `.mark-plane` |
+| Six landmarks | one per `MAIN_SERVICES` entry, each in its district colour (table §3, row 1.3) | primitives merged into ONE mesh + a few animated parts |
+| Sky, land, fog | dusk-to-night sky with stars and an afterglow; dark land with far scattered lights beyond the city; distance fog | sky dome shader, ground shader |
 
-### Copy used in Part 1 (from the brief, nothing invented)
+District spots (SVG units, as built in `city-plan.ts`): legal (372, 404) · travel (428, 584) + runway along the lower-left
+edge (468, 670) → (334, 546) · events (650, 388) · software (858, 456) · translation (942, 552) · hotels (790, 640) ·
+hub (904, 334).
 
-- Headline: «طرق متعددة.. ووجهة واحدة لكل ما تحتاجه» → EN "Many ways. One destination for everything you need."
-- Lead: brief §1.2 «النص الفرعي» (full sentence, both languages).
-- Buttons: «اطلب استشارة» / «استعرض خدماتنا».
-- Journey captions = the §1.2 «فقرة تعريفية», cut at its own punctuation, no rewording:
-  1. «WaysZ مؤسسة متعددة الخدمات، تقدم حلولًا عملية ومتكاملة للأفراد والشركات والجهات.»
-  2. «نؤمن بأن الخدمة الجيدة تبدأ من الفهم الصحيح لاحتياجك؛ لذلك نستمع إليك أولًا،»
-  3. «ثم نرشدك إلى المسار الأنسب، ونرافقك حتى إتمام طلبك.» + link «تعرّف علينا أكثر»
+## 3 · Storyboard (scroll)
 
-## 3 · Global experience layer
+| § | Section | What the visitor sees | Media / tech | Hold |
+| - | ------- | --------------------- | ------------ | ---- |
+| — | Intro (preloader, first visit per session) | On the night colour, six lines of light arrive from six directions — one per main service, in its colour — and each traces a part of the WaysZ mark (the two wings in two strokes each, the road, the plane); the mark fills in (`--logo-mark` wings, `--logo-plane` plane), the lines fade into it, the curtain lifts onto the hero. ≈ 2.3 s. Same `<Logo />`, same class names, `LOGO` untouched. | `preloader` scene: DrawSVG on runtime polylines sampled from the mark's own paths; no WebGL | — |
+| 1.2 | Hero | The City of Ways from the air at dusk: the two lit districts, roads of light streaming to the hub, its beacon, the six landmarks glowing in their colours; a slow drone drift; on desktop the pointer moves the camera in depth. Title / lead / buttons exactly as before, bottom-start over a scrim; title words rise from a mask; lead + buttons painted at once (LCP) and leave by **moving** with the scroll. | act `city` (one sticky stage host behind §1.2–1.6) · css tier / no JS / first paint: our still `city-aerial(-m).webp` | none (100svh) |
+| 1.2b | The Journey (3 captions) | The camera descends along the boulevard toward the hub. Caption 1 (a multi-service firm): every road flows to the hub. Caption 2 (we listen first): the hub pulses — rings of light, the beacon brightens. Caption 3 (we guide you … until it's done): one road lights up from the hub, the camera turns to follow it, and a light travels the whole road to its destination (the courthouse), which flares. | `city-journey` (sticky + scrub, captions take turns by opacity) → `city.journey/listen/guide/travel` | sticky 300lvh |
+| 1.3 | «مجالات خدماتنا» (six main services) | The title over the city, then the camera flies to each district in turn and rests there while its card (same icon, name, text, link) reads beside it. Signature moments: **legal** — a colonnaded courthouse, scales of light above it swing and come to balance · **immigration, study & visa** — a terminal and control tower, the runway lights run, an aircraft light (the only plane on the page, small) rolls and climbs away · **exhibitions & conferences** — a ribbed exhibition dome, its spotlights switch on and sweep · **software & technology** — a glass tower carrying lines of code on its facades, streams of code-light rising through it and spiralling above its crown (the biggest moment: our own field) · **certified translation & interpreting** — two towers joined by a sky bridge, Arabic letters cross one way and turn into Latin letters, Latin the other way into Arabic · **hotel management & operation** — a grand hotel whose windows light up floor by floor, its revolving door turning under a warm canopy. Each district stays lit once visited. | `areas` (sticky + scrub, `MAIN_SERVICES`) → `city.tour` + `city.sides` (the landmark is framed on the side away from the text; phones: above the text) · css tier / no JS: our still per district `city-<key>.webp` | sticky (n + 0.4) × 90vh |
+| 1.4 | Why WaysZ | Calm: the camera on a high, slow orbit; the network as a quiet, darker backdrop. The heading by words, the six reasons with their own icon movements (unchanged icons). | `city-why` (wide: sticky; small: the reasons scroll over the held backdrop) | sticky 340vh (wide) |
+| 1.5 | How we work | The camera looks down the boulevard; a light travels it and stops at four stations of light — the four steps light up one by one (the HTML line under the steps carries the same light, not a plane). | `city-how` → `city.how` (0…3) | sticky 360vh (wide) |
+| 1.6 | CTA | The camera rises high above the city and turns to look straight down: the road network is the WaysZ mark — the outline roads brighten to full, the boulevard flows, and the plane of the logo draws itself in amber light at the hub. The headline rises by words, the consultation button is magnetic. | `city-call` (Home's variant of `Cta.astro`: `backdrop="city"`; other pages keep their runway) → `city.reveal`, `city.box` (the mark is framed into the `.cta__mark` box) · css tier / no JS: `city-mark(-m).webp` | sticky 200lvh |
+| 1.7 | WaysZ Visa | **Unchanged** (boarding pass in a terminal at sunset). | `boarding-pass` | — |
+| 1.8 | Footer | Unchanged (`footer-landing`). | — | — |
 
-- **WebGL stage** — one fixed full-viewport canvas behind the content, one renderer per page. Sections
-  register "acts" (hero sky, journey, later globe / approach lights); only the act on screen renders.
-- **Plane cursor** (desktop, fine pointer): logo plane in amber, rotates toward movement, grows on
-  links, shows a label on `[data-cursor]`.
-- **Lenis** smooth scroll (already there) on `gsap.ticker`.
-- **Flight progress** — the existing flight rail becomes the flight-progress indicator: plane on a
-  dashed line with one tick per section; mobile gets a 2px amber progress line under the header.
-- **Grain + vignette** — in the shader with WebGL; a tiny tiled noise PNG via CSS in the no-WebGL fallback.
-- **Pointer light** — the amber sun glow follows the pointer inside dark sections (extends `data-spotlight`).
-- **Magnetic buttons** (existing) on the primary CTAs only. Native view transitions stay as they are.
-- ScrambleText is not used on Home (Arabic first); it stays allowed for Latin-only labels elsewhere.
+Pins: none. Every hold is CSS `position: sticky` + a scrubbed ScrollTrigger (Home may use 3 pins, uses 0).
 
-## 4 · 3D layer — architecture and quality policy
+## 4 · Tech
 
-`src/motion/stage/` — `stage.ts` (renderer, ticker, visibility, render scale, dispose), `tier.ts`,
-`bridge.ts` (scroll state shared with the DOM scenes), `acts/*.ts` (one module per scene), `shaders/*.glsl.ts`.
+- **One act `city`** (`src/motion/stage/acts/city.ts`, plan in `city-plan.ts`, landmarks in `city-landmarks.ts`, GLSL in
+  `shaders/city.glsl.ts`) through the shared stage: ONE sticky host (`.city__stage`) behind §1.2–1.6, like the Legal page.
+- The world draws into the act's own render target (depth, 4× MSAA, half float, mipmaps) in `prerender`; the act's
+  `scene` is one full-screen finish pass: bloom from the target's mip chain (no extra pass), filmic grade, vignette, grain.
+  No shadow maps, no post chain.
+- Scenes own scroll and talk to the act only through `bridge.city` (no three import): `city-thread` (the host: film
+  position from the sections' geometry, css-tier stills, dev stills), `city-hero`, `city-journey`, `areas`, `city-why`,
+  `city-how`, `city-call`. The camera is a pure function of those values (eased), so everything reverses.
+- **No stutter:** the act is built in idle slices (`breathe()`), and `prepare(renderer)` compiles every program with the
+  act's render target bound, uploads every texture (`initTexture`) and draws the whole world once into a 1 × 1 target —
+  every buffer is on the GPU before the canvas is shown. Nothing compiles or uploads while scrolling.
+- Instancing everywhere: buildings (1 draw), every point light of the city — runway, aircraft, beacons, lamps, motes —
+  (1 draw, billboards), glyphs — code + letters — (1 draw), beams / spotlight cones (1 draw), roads (1 draw), landmark
+  solids merged (1 draw). All motion (traffic, glyph streams, aircraft path, spotlights sweep, door, halo) in shaders.
+- Lazy: three.js + the act load on the visitor's first interaction (pointer, touch, wheel, key, scroll), after the hero
+  text is on screen. Until the canvas draws, the aerial still is the picture.
 
-- Created lazily: after `waysz:intro-done`, once the hero text is on screen, on the first interaction;
-  `three` is a dynamic import, so it is never in the initial bundle.
-- Driven by `gsap.ticker` (no second RAF). Rendering stops when the active act is off-screen
-  (IntersectionObserver) or `document.hidden`.
-- Disposal on `pagehide`: geometries, materials, textures, `renderer.dispose()`, `forceContextLoss()`;
-  ticker callbacks removed. `webglcontextlost` → the DOM version takes over; nothing breaks.
+## 5 · Quality policy, tiers, phones
 
-**Quality policy (client decision, 2026-11-18 — see CLAUDE.md): every visitor gets the same full experience at
-the highest quality.** No capability tiers, no reduced-motion or saveData branch, no motion toggle:
+| State | Who | What they get |
+| ----- | --- | ------------- |
+| **full** | every browser with WebGL2 | the whole city, every effect, on every device; only the stage's render scale adapts |
+| **css** | no WebGL2 / context lost | our stills: aerial (behind hero, journey, why, how), one still per district (§1.3), the mark (§1.6); every GSAP scene, Lenis, cursor still run |
+| no JS | JavaScript off | aerial still behind the page, captions / cards / reasons / steps in plain flow, the district stills on the cards, the mark still on the CTA |
 
-| State     | Who gets it                                         | Hero                                                                                    | Journey                                         |
-| --------- | --------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| **full**  | every browser that can create a WebGL2 context      | video texture + 3 shader cloud layers (5 noise octaves) + god rays + grain               | frames as texture + streaks + cloud fly-through |
-| **css**   | no WebGL2, or the context is lost                   | plain `<video>` + 2 cloud photo layers + CSS veil (every GSAP scene still runs)          | 2D-canvas sequence + CSS veil                   |
-| no JS     | JavaScript off                                      | poster image, text in final state                                                       | first frame, all captions visible, no pin       |
+Phones get a **portrait framing**, not less: the camera widens and lifts the city above the text (lens shift), the
+landmarks sit in the upper half while the card reads below, the mark is framed into the box above the headline.
+Pointer depth (desktop) needs a mouse; touch gets the same drone drift.
 
-- Screens below 1024px get the portrait frame set of the journey (70 frames): the same shot cropped and sized
-  for the screen, not a lower quality.
-- The only runtime adaptation is the **dynamic render scale**: the canvas pixel ratio goes from
-  `min(devicePixelRatio, 1.5)` down to 0.75, and only when that measurably speeds frames up (a 30 fps Energy
-  Saver cap or a busy main thread never lowers it). Slowness never switches to css.
-- The HTML always contains the poster / first frame and the full text, so LCP and no-JS never depend on
-  WebGL. The hero lead and buttons are painted at once and never hidden.
-- The measurements in §11–12 were taken under the former high / lite tiers (replaced on 2026-11-18).
+## 6 · Media
 
-## 5 · Media audit of `media-inbox/` (checked frame by frame)
+No stock media on Home §1.2–1.6 any more. Everything is generated in code (no textures but two small canvases: the mark
+mask and a glyph atlas). Stills for the css tier / no JS are renders of our own act: `npm run dev`, then
+`node scripts/render-city-stills.mjs` (dev URL `?city=aerial|legal|travel|events|software|translation|hotels|mark`).
 
-| File                         | Finding                                                                                                                                              | Plan                                                                                                             |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 01 hero clouds (7.8s, 24fps) | Clean. Winglet is plain navy/white, no logo or text. Cool blue grade.                                                                                 | Slow to ~15s (motion-interpolated), cross-fade loop, warm grade toward amber. Desktop + mobile + poster.          |
-| 02 takeoff (8.1s, 60fps)     | **Problem ×3:** readable "vistara" on the fuselage + tail logo; flat grey haze (not golden hour); the plane is only ~18% of the frame width.           | **Dropped (decision A).** Replaced by Pexels 3723453: a 4K window-seat take-off with no branding anywhere, stabilized and graded to dusk. |
-| 03 clouds ×3                 | Clean, large (5–7k px). Daylight white/blue.                                                                                                          | Luminance-key to alpha, tint warm, export 3 WebP layers ≤ 2000px for the fly-through and low-tier hero.           |
-| 04 legal ×2                  | Clean (statue, gavel, book). Bright studio backgrounds.                                                                                               | Part 2. Grade darker/navy. **Only 1170–2054px wide** (Unsplash preview size).                                     |
-| 05 passport                  | Cover shows "PASSPORT" + the US national seal (dim). Not a brand, but it reads as a US passport.                                                      | Part 2. Decision C.                                                                                               |
-| 05 airport terminal          | Small anonymous silhouettes; wayfinding signs; a poster/advert on the right edge.                                                                     | Part 2. Crop the right edge, darken.                                                                              |
-| 06 auditorium                | **Brand + faces:** "PRODUCT CON" on stage and speaker portraits on the screen.                                                                         | Skip, or crop to the audience/ceiling only. Prefer a replacement.                                                 |
-| 06 exhibition hall           | **Brands:** "SIMON & SCHUSTER", "FRANCE", "estonia" stands; recognisable people in the foreground.                                                     | Skip. Replacement needed (wide, dark hall, no readable stands).                                                   |
-| 07 code ×2                   | No logos readable. Editor UI is generic. One is portrait 687px wide.                                                                                  | Part 2. Use the landscape one; re-download larger.                                                                |
-| 08 Lottie ×4 (listed)        | Vector only, no embedded images, 8–102 KB — inside budget.                                                                                            | Ship `plane` + `visa-stamp` when used; others in Part 2.                                                          |
-| 08 `Justice_Scales_Animation_v1.json` | **No source URL was given** (file metadata says it was made with "Frolic").                                                                  | Not shipped until its URL/license is known. Decision D.                                                           |
+Removed with the flight (only Home used them): the hero clouds video, the take-off frame sequence, the two cloud photo
+layers, the globe still, the §1.3 translation photo, the §1.4 dusk photo, the acts `flight`, `wipe` (and their shaders),
+the Home globe act, the scenes `hero-takeoff`, `globe-route`, `media-reveal`. Kept because other pages use them: `BgVideo`
+(Immigration, Software), `ImageSequence` + `image-sequence` (media toolkit), `globe.glsl` + the globe helpers (Immigration
+explore), `door.glsl` (Hotels), the photos the service pages and the hotels page still show, `Cta` + `approach` (Software,
+Immigration, Services), `Visa` (Immigration).
 
-All Unsplash files are low-resolution AVIF previews. For Part 2 I will re-download the same photos
-at 2400px from Unsplash (same license) into `media-inbox/`.
+## 7 · Budgets
 
-## 6 · External assets I plan to download
-
-| Asset                                             | Source                               | License                      | Used in | Part |
-| ------------------------------------------------- | ------------------------------------ | ---------------------------- | ------- | ---- |
-| Golden-hour take-off clip (replacement for 02)    | Pexels (or Mixkit "Free License")    | Pexels License / Mixkit Free | 1.2b    | 1    |
-| Earth night lights "Black Marble" + day texture   | NASA Visible Earth                   | Public domain                | 1.5     | 2    |
-| Same Unsplash photos at 2400px                    | Unsplash                             | Unsplash License             | 1.3     | 2    |
-| Replacement events photo, "why" wide photo, CTA dusk clip | Pexels / Unsplash            | Pexels / Unsplash License    | 1.3–1.6 | 2    |
-| Lottie icons for events + software                | LottieFiles (free)                   | Lottie Simple License        | 1.3     | 2    |
-| Airliner 3D model (optional, only if unbranded)   | Sketchfab CC0 / CC-BY, or Poly Haven | CC0 / CC-BY (credited)       | 1.2b    | 1–2  |
-
-No HDRI is needed: the sky is footage + shader. Every shipped file gets a row in `docs/media-credits.md`.
-
-## 7 · Performance plan
-
-- **Initial load (before any scroll):** HTML + CSS + 3 font files + core JS + hero poster (≤ 90 KB WebP,
-  `fetchpriority="high"`, the LCP element on repeat visits). Target ≤ 0.6 MB before the video starts.
-- Hero video `preload="none"`, starts after the intro; desktop ≤ 3 MB, mobile ≤ 1.2 MB.
-- `three` (own chunk, ~170 KB gzip with only the classes we import) + shaders load on the first interaction, never during page load.
-- Journey frames: frame 1 in HTML; the rest only when the section is within one viewport, in order;
-  ≤ 150 frames, ≤ 60 KB each, mobile loads every 2nd frame. `lottie-web` loads only near a `[data-lottie]`.
-- Budget check: desktop initial ≤ 4 MB, mobile ≤ 2 MB. Lighthouse mobile ≥ 75 / A11y ≥ 95 / SEO ≥ 95, LCP ≤ 2.5s.
-- Scroll smoothness: only transforms/opacity/clip-path/canvas; one RAF; shader clouds are cheap layered
-  noise (no ray-marching) at ≤ 1.5 DPR; automatic downgrade high → low when frames get slow.
+| Budget | Target |
+| ------ | ------ |
+| Draw calls (whole frame) | ≤ 80 |
+| Act chunk (city + plan + landmarks + shaders, three excluded) | ≤ 70 KB gzip |
+| Initial weight (no interaction), desktop and mobile | ≤ 1.5 MB — the 3D loads after the first interaction |
+| Lighthouse mobile | Performance ≥ 90 · Accessibility ≥ 95 · SEO ≥ 95 · LCP ≤ 2.5 s (the hero lead is the LCP) |
+| Scroll with CPU 4× | no long frames on the sticky scenes |
+| Stills | aerial ≤ 220 KB desktop / ≤ 130 KB mobile; district + mark stills lazy, css tier / no JS only |
 
 ## 8 · Accessibility and content safety
 
-- Canvas, videos, cloud layers: `aria-hidden`. All copy is real HTML above them.
-- Text over media always on a dark gradient scrim (AA measured on the brightest frame).
-- Arabic is split by words/lines only. Horizontal motion × `env.dir`. Footage, photos and logo never mirror.
-- Every visitor gets the full motion (quality policy). JS off: final states, posters, no pin, via HTML/CSS only.
-- Legal notice and form consent text are never animated.
+- Canvas and stills `aria-hidden`; every word is DOM over a scrim; the captions and cards that scroll hides are faded with
+  `opacity` (never `visibility`), so screen readers and keyboard focus reach them; a focused link scrolls its card into place.
+- Arabic split by words only. Horizontal DOM motion × `env.dir`; the city, the mark and the logo never mirror.
+- The glyphs are decorative: single letters and code-like marks (our own), no words, no product names.
+- Every visitor gets the full motion (quality policy); the preloader plays for everyone on a first visit.
 
-## 9 · Rule updates that ship with Part 1
+## 9 · As built — measurements
 
-`CLAUDE.md`, `waysz-motion` and `waysz-media` are updated for the approved changes: three.js + addons
-and custom GLSL allowed; all GSAP plugins (ScrambleText Latin-only); dependencies three / lottie-web /
-playwright (dev); extended asset sources incl. Unsplash, Poly Haven, Kenney, NASA, Sketchfab CC0/CC-BY;
-3 pinned scenes on Home; Motion Lab optional for Home; Lighthouse mobile Performance ≥ 75; storyboard v2
-without the old "dive" scene.
+Measured on 2026-12-02 against the production preview (Linux, Playwright Chromium, real GPU through ANGLE-GL).
 
-## 10 · Decisions (team lead, 2026-11-12)
+| Budget | Target | As built |
+| ------ | ------ | -------- |
+| Draw calls | ≤ 80 | 12 per frame: 11 world meshes (sky, ground, instanced buildings, merged landmarks, scale beam + 2 pans, road ribbons, light billboards, searchlight cones, glyphs) + 1 finish pass (bloom from the target's mip chain) |
+| Act chunk (three excluded) | ≤ 70 KB gzip | 20.8 KB gzip (`city.*.js`, 55.6 KB raw) + `city-thread` 0.9 KB |
+| Initial weight, no interaction | ≤ 1.5 MB | AR 355 KB desktop / 388 KB mobile · EN 289 / 322 KB. After the first interaction (three + the act) ≈ 0.53 MB; after a full scroll ≈ 0.6 MB (the flight shipped several MB of video + frames) |
+| Lighthouse mobile | Perf ≥ 90 · A11y ≥ 95 · SEO ≥ 95 · LCP ≤ 2.5 s | AR and EN: Performance 97 · Accessibility 100 · Best practices 100 · SEO 100 · LCP 1.1 s (the hero lead) · TBT 70–80 ms · CLS 0 |
+| Scroll, CPU 4× (`qa-fps`) | no long frames | phone 390×844: 531 frames, 0 over 33 ms. Desktop 1440×900: median 16.7 ms, 65 of 1226 frames at 33 ms (one missed vsync each), 2 over 50 ms. The same count with CPU 1× and with every mask removed, and the frame itself takes ≈ 1.5 ms uncapped, so the cause is this machine's compositor with a canvas that draws on every screen, not the scene. Same harness: `main`'s flight Home 9, the Hotels page 214 |
+| Quality policy (`qa-policy`) | full everywhere | all 40 runs full: Home AR/EN desktop + phone draw the city under reduce-motion + saveData + CPU 4× + a 30 fps cap |
+| Stills | aerial ≤ 220 / ≤ 130 KB | aerial 81 KB (1920×1080) / 54 KB (780×1688) · districts 61–122 KB (1600×1000, lazy) · mark 87 KB / 37 KB |
+| Content | unchanged | the built text, alt text, ARIA labels, links and buttons of `/` and `/en/` are identical to `main` (41 links + buttons each) |
 
-- **A — Take-off footage:** 02 dropped. I vetted 9 Pexels clips (Mixkit's take-off clips are under its
-  Restricted License, so not allowed). No clean golden-hour take-off exists there in usable quality: the only
-  true sunset one is 720p handheld. Chosen: Pexels 3723453 — one continuous 4K shot from the window seat, no
-  livery, logo or registration in frame — stabilized, cropped and graded from overcast to dusk. It also
-  matches the hero (same seat, same wing-view language).
-- **B — 3D aircraft:** optional, not added in Part 1. Nothing unbranded and premium was available without
-  a Sketchfab login; the page is complete without it. Revisit in Part 2 only with a specific CC0/CC-BY model.
-- **C — Passport photo:** replace with a generic travel shot (Part 2).
-- **D — Justice-scales Lottie:** replace with a credited free LottieFiles animation (Part 2).
-- **E — Events photos:** replace both (Part 2).
-- **Unsplash:** re-download the kept photos at 2400px (Part 2).
-- **Tiers:** replaced on 2026-11-18 by the quality policy — the full experience for every visitor (§4).
-
-## 11 · Part 1 as built — measured
-
-Production build, local preview, 2026-11-13 (scripts in `scripts/`):
-
-| Metric                                        | Desktop 1440×900 (high)       | Phone 390×844 (lite)       |
-| --------------------------------------------- | ----------------------------- | -------------------------- |
-| Loaded by itself (no interaction)             | 670 KB                        | 436 KB                     |
-| After the first interaction (WebGL chunk)     | 803 KB                        | 569 KB                     |
-| After scrolling the whole page                | 5.0 MB (140 frames stream in) | 1.9 MB (70 frames)         |
-| Scroll frames, no throttling                  | none over 33ms                | none over 33ms             |
-| Scroll frames, CPU 4× throttling              | median ≈ 45ms · p95 ≈ 120ms   | median ≈ 25ms · p95 ≈ 75–100ms |
-
-Lighthouse mobile, four runs: Arabic 80 and 85 · English 81 and 82 · Accessibility 100 · Best practices 100 ·
-SEO 100 · LCP 0.9s · CLS ≤ 0.001 · TBT 480–700ms.
-
-How the load stays light: three.js and the shaders load on the visitor's first interaction (mouse move,
-touch, scroll), not during page load; shaders compile without blocking; the take-off frames start
-downloading with the first scroll, are kept as compressed Blobs and only a small window around the current
-frame is decoded (off the main thread).
-
-Known gap: with CPU 4× throttling the pinned journey does not hold a full frame rate (desktop `high`
-≈ 20–25fps, phone `lite` ≈ 40fps with some longer frames). The cost is uploading each footage frame to the
-GPU. The stage already halves footage updates when a frame runs long and downgrades tiers when it stays slow.
-
-## 12 · Part 2 as built (2026-11-13)
-
-**The film in one line:** sky (hero) → take-off (journey) → cloud (white) → four destinations at dusk →
-above the clouds at last light (why) → night, the route across the Earth (how) → final approach (CTA) →
-the terminal (Visa) → touchdown (footer). After the one bright moment in the cloud, the page only gets darker.
-
-What changed from the plan:
-
-- **Lottie → own SVG + GSAP.** The four inbox Lotties were rendered and reviewed: flat cartoon style, and the visa
-  stamp reads "VENICE · ITALY". None is shipped. Every icon and the stamp is inline SVG drawn by GSAP, coloured by
-  tokens (decision D is closed this way: the scales icon is ours).
-- **Media (decisions C, E):** passport photo → silhouettes in a terminal at sunset; events photos → an empty
-  auditorium; legal photo regraded from a teal studio to navy; a new dusk photo for "why", a runway at dusk for the
-  CTA, a terminal at sunset for the Visa gate. Sources and edits: `docs/media-credits.md`.
-- **CTA lights are CSS, not WebGL.** The runway is real footage; eleven sequenced lights in CSS perspective cost
-  nothing and work on every tier.
-- **The stage serves three acts** (flight · wipe · globe) with one renderer; the canvas moves to the most
-  visible host and each section's DOM version returns when it leaves.
-- **Fixed from Part 1:** on the css tier the hero's cloud photos loaded during page load and became the largest
-  paint (LCP 6.3s in Lighthouse without a GPU). They now load on the first interaction.
-
-Measured on the production build (local preview, Intel HD P630 integrated GPU, Chromium):
-
-| Metric                                    | Desktop 1440×900 (high)        | Phone 390×844 (lite)        |
-| ----------------------------------------- | ------------------------------ | --------------------------- |
-| Loaded by itself (no interaction)         | 704 KB                         | 471 KB                      |
-| After the first interaction (WebGL chunk) | 844 KB                         | 610 KB                      |
-| After scrolling the whole page            | 5.4 MB (4.2 MB = journey frames) | 2.3 MB (1.3 MB = frames)  |
-| Scroll frames with CPU 4×, §1.3–1.7       | median 16.7ms · 0–1 frames over 33ms per section | median 16.7ms · none over 33ms |
-| Scroll frames with CPU 4×, hero + journey | median 16.7ms · p95 33ms       | median 16.7ms · none over 33ms |
-
-Lighthouse mobile (headless, no GPU = css tier): Arabic 95 · English 98 · Accessibility 100 · Best practices 100 ·
-SEO 100 · LCP 1.1s · CLS 0 · TBT 50–180ms.
-
-Not verified here: Safari (macOS / iOS), Firefox and a real mid-range Android — this machine only has Chromium.

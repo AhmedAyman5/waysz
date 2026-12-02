@@ -1,7 +1,7 @@
 /**
  * The revolving door — a glass door between two pictures, in screen space (no geometry, no extra pass).
- * Shared by the Home §1.3 transition into Hotel Management & Operation (wipe.glsl.ts, style 5) and by the act
- * `hotel` between its chapters (hotel.glsl.ts): any two pictures A (in front of the door) and B (behind it).
+ * Used by the act `hotel` between its chapters (hotel.glsl.ts): any two pictures A (in front of the door) and B
+ * (behind it).
  *   wings 4 = a revolving door (four panes on one axis) · wings 2 = a pivot door: one pane turning on its middle
  *   (the lighter form of the same motif, for the later chapter changes)
  *   t     0 = in front of the door (A) … 1 = through it (B); the panes turn ≈ 150° across the way

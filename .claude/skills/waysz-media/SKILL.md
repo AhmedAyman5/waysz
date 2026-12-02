@@ -52,15 +52,12 @@ public/media/lottie/<name>.json
 src/assets/media/<area>-<subject>.jpg   (Astro <Image> converts to webp/avif)
 ```
 
-Names: lowercase, hyphens, English: `hero-clouds`, `legal-justice`, `travel-passport`, `events-hall`.
+Names: lowercase, hyphens, English: `legal-justice`, `travel-terminal`, `events-hall`, `city-aerial`.
 
 ## 4 · Shot list (search terms) — download into media-inbox/
 
 | Slot               | Type         | Search terms (Pexels / Mixkit)                                                                 | Target           |
 | ------------------ | ------------ | ---------------------------------------------------------------------------------------------- | ---------------- |
-| hero-clouds        | video 10–20s | "airplane above clouds sunset", "flying above clouds", "airplane wing sunset"                  | 1080p, no logo   |
-| takeoff (sequence) | video 4–6s   | "airplane takeoff runway", "plane taking off sunset", "flying through clouds"                  | 1080p, steady    |
-| clouds             | PNG ×3       | Pixabay "cloud png transparent"                                                                | 2000px wide      |
 | legal-justice      | photo/video  | "scales of justice", "lady justice statue", "gavel courtroom"                                  | landscape 2400px |
 | travel-passport    | photo/video  | "passport boarding pass", "airport departure board", "airplane window view"                    |                  |
 | events-hall        | photo/video  | "conference hall stage", "exhibition hall", "business conference audience"                     | wide shot        |
@@ -112,10 +109,14 @@ ffmpeg -i in.jpg -vf "crop=W:H:X:Y,curves=all='0/0 0.5/0.44 1/0.92',colorbalance
 ffmpeg -i BlackMarble_2016_01deg.jpg -vf "scale=2048:1024:flags=lanczos" -c:v libwebp -quality 72 public/media/img/earth-night.webp
 ```
 
-**Globe still (`public/media/img/earth-poster.webp`)** — the css-tier / no-JS version of Home §1.5 is a render of
-our own WebGL globe. Re-render it whenever the palette or the globe shader changes: run `npm run dev`, open
-`/en/?tier=full&globe=poster` in a 1100×1100 window (dev only: the whole globe is centred), scroll to §1.5, hide
-`.how__content, .how__scrim, .how__poster`, screenshot `.how__stage`, convert to WebP (quality 80).
+**Home stills (`public/media/img/city-*.webp`)** — Home ships no stock media: the css-tier / no-JS versions of "The
+City of Ways" are renders of our own WebGL city — the aerial (hero backdrop, desktop + portrait `-m`), one per
+district (§1.3 cards) and the mark (§1.6, desktop + `-m`). Re-render all whenever the palette, the city shaders or
+the plan change: `npm run dev`, then `node scripts/render-city-stills.mjs` (one still: add its name, e.g. `aerial`).
+Budgets: aerial ≤ 220 KB desktop / ≤ 130 KB portrait, districts ≤ 130 KB each (lazy).
+
+**Globe still (`public/media/img/earth-borders-poster.webp`)** — the Immigration page's globe, rendered by
+`node scripts/render-globe-still.mjs`.
 
 **Scales stills (`public/media/img/scales-poster.webp` + `scales-poster-m.webp`)** — the css-tier / no-JS version
 of the Legal page is a render of our own 3D scales in their final, balanced state. Re-render both whenever the

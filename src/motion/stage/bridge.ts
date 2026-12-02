@@ -2,8 +2,10 @@
  * Shared state between the DOM scenes (which own scroll) and the WebGL stage (which only draws).
  * Scenes write, the stage reads every frame. No three.js import here, so scenes stay light.
  */
+/** Media toolkit (ImageSequence `veil` mode): a sequence can hand its frames to a stage act. No page uses this hand-off
+ *  since Home became "The City of Ways"; the sequence then draws on its own 2D canvas. */
 export const flight = {
-  live: false,                               // true while the WebGL stage is drawing the flight
+  live: false,                               // true while a stage act draws the sequence
   mix: 0,                                    // 0 = hero plate (video) · 1 = journey plate (image sequence)
   push: 0,                                   // hero scroll progress 0…1 (camera pushes into the clouds)
   veil: 0,                                   // 0…1 cloud white-out
@@ -14,20 +16,35 @@ export const flight = {
   frameId: -1,                               // changes whenever `frame` changes
 };
 
-/** Home §1.3 — written by scenes/areas.ts, read by acts/wipe.ts */
-export const areas = {
-  progress: 0,                               // 0 = intro (page colour) · 1…n = the photos (one per main service); fractions = mid-transition
-  hold: 0,                                   // 0…1 across the whole section (slow push-in)
+/**
+ * Home — "The City of Ways" (docs/home-creative-treatment.md). Written by the Home scenes (city-thread on the ONE sticky
+ * stage host, city-hero, city-journey, areas, city-why, city-how, city-call), read by acts/city.ts. Scenes never import three.
+ * `film` is the camera's place in the film: for each section after the hero, +1 while it ENTERS (its top crosses the screen
+ * from the bottom to the top) and +1 while it HOLDS (its sticky range); so it rises 0 → 10 through the page and reverses.
+ *   0–1 journey enters (the hero leaves) · 1–2 journey · 2–3 areas enter · 3–4 the tour · 4–5 why enters · 5–6 why ·
+ *   6–7 how enters · 7–8 how · 8–9 the call enters (the camera rises) · 9–10 the call (the mark)
+ */
+export const CITY_SHOTS = ['hero', 'journey', 'areas', 'why', 'how', 'call'] as const;
+export const city = {
+  film: 0,
+  journey: 0,                                // 0…1 progress through the journey's sticky screen (the three captions)
+  tour: 0,                                   // §1.3: 0 = the title · k = district k (1…6) at rest · fractions = flying between
+  sides: [1, -1, 1, -1, 1, -1] as number[],  // per district: +1 = its landmark is framed on the right of the screen (the card reads left)
+  how: 0,                                    // §1.5: 0…3 the light along the boulevard, one station per step
+  box: { x: 0, y: 0, w: 1, h: 1 },           // §1.6: where the whole mark is framed (CSS px inside the stage host)
+  compact: false,                            // portrait screens: the city sits above the text
+  pointer: { x: 0, y: 0 },                   // desktop: the mouse (NDC, -1…1) moves the camera in depth
+  poster: '' as '' | 'aerial' | 'mark' | 'legal' | 'travel' | 'events' | 'software' | 'translation' | 'hotels',   // dev only (?city=…): the stills
 };
-
-/** Home §1.5 — written by scenes/globe-route.ts, read by acts/globe.ts */
-export const route = {
-  head: 0,                                   // 0…3: position of the plane along the three hops
-  enter: 0,                                  // 0…1: the globe rising into view
-  side: 1 as 1 | -1,                         // which side of the screen the globe sits on (1 = right)
-  compact: false,                            // small screens: globe in the upper half
-  poster: false,                             // dev only (?globe=poster): whole globe centred, to re-render the still
+/** journey progress → its three beats (shared by scenes/city-journey.ts and the act, so caption and light agree) */
+export const JOURNEY = {
+  captions: [0, 0.33, 0.62] as const,       // where each caption takes over
+  hub: 0.6,                                  // the camera reaches the hub
+  listen: [0.34, 0.6] as const,              // caption 2: the hub pulses
+  guide: [0.64, 0.8] as const,               // caption 3: one road lights up from the hub …
+  travel: [0.76, 0.97] as const,             // … and a light travels it to its destination
 };
+export const span01 = (x: number, [a, b]: readonly [number, number]) => Math.min(Math.max((x - a) / (b - a), 0), 1);
 
 type Listener = (live: boolean) => void;
 const listeners = new Set<Listener>();
