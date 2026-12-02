@@ -1,14 +1,11 @@
 ---
 /**
- * Home §1.4 «لماذا WaysZ؟». Scene: motion/scenes/media-reveal.ts.
- * A cabin-window-shaped view of the dusk sky opens to full screen (CSS sticky + scrub), then the six
- * reasons arrive, each icon with its own small movement. Wide screens: the reasons settle over the photo
- * inside the same sticky screen. Small screens: the photo stays behind and the reasons scroll over it.
- * Without JS: photo band, heading, plain list.
+ * Home §1.4 «لماذا WaysZ؟» over the City of Ways (a calm backdrop here: the act darkens it, the camera orbits high and
+ * slow). Scene: motion/scenes/city-why.ts. The heading rises by words, then the six reasons arrive, each icon with its
+ * own small movement. Wide screens: the reasons settle inside one sticky screen (CSS sticky + scrub). Small screens:
+ * the heading holds, the reasons scroll over the backdrop. Without JS: heading and plain list over the still.
  */
-import { Image } from 'astro:assets';
 import type { Lang } from '../../i18n';
-import dusk from '../../assets/media/why-dusk.jpg';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -39,7 +36,7 @@ const copy = {
   },
 }[lang];
 
-// Line icons. `.s` strokes are drawn; the other classes are the moving parts (see media-reveal.ts).
+// Line icons. `.s` strokes are drawn; the other classes are the moving parts (see city-why.ts).
 const icons: Record<string, string> = {
   roof: '<path class="s i-roof" d="M6 23 24 9l18 14"/><circle class="i-dot" cx="11" cy="35" r="2.4"/><circle class="i-dot" cx="19.7" cy="35" r="2.4"/><circle class="i-dot" cx="28.3" cy="35" r="2.4"/><circle class="i-dot" cx="37" cy="35" r="2.4"/>',
   clarity: '<path class="s" d="M8 13h22"/><path class="s" d="M8 24h22"/><path class="s" d="M8 35h13"/><path class="s i-check" d="m28 34 4.5 4.5L42 28"/>',
@@ -49,17 +46,12 @@ const icons: Record<string, string> = {
   rings: '<circle class="s i-ring-a" cx="18" cy="24" r="10.5"/><circle class="s i-ring-b" cx="30" cy="24" r="10.5"/>',
 };
 ---
-<section class="why theme-dark" data-scene="media-reveal" data-waypoint aria-labelledby="why-title">
+<section class="why theme-dark" data-shot="why" data-scene="city-why" data-waypoint aria-labelledby="why-title">
   <div class="why__track">
     <div class="why__view">
-      <div class="reveal__media" aria-hidden="true">
-        <div class="reveal__inner">
-          <Image src={dusk} alt="" widths={[640, 960, 1440, 1920, 2200]} sizes="100vw" format="webp" quality={66} loading="lazy" decoding="async" />
-        </div>
-      </div>
       <div class="why__shade" aria-hidden="true"></div>
       <div class="why__head container">
-        <h2 class="why__title reveal__text" id="why-title">{copy.title}</h2>
+        <h2 class="why__title" id="why-title">{copy.title}</h2>
       </div>
     </div>
 
@@ -76,15 +68,11 @@ const icons: Record<string, string> = {
 </section>
 
 <style>
-  /* ---------- base: no JS ---------- */
-  .why { position: relative; }
-  .why__view { position: relative; height: 68vh; min-height: 24rem; overflow: hidden; display: grid; align-items: end; }
-  .reveal__media, .reveal__inner, .why__shade { position: absolute; inset: 0; }
-  .reveal__inner :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 40% 40%; }
-  .why__shade {
-    background: linear-gradient(to top, var(--color-bg) 2%, color-mix(in srgb, var(--color-bg) 70%, transparent) 46%, color-mix(in srgb, var(--color-bg) 25%, transparent));
-  }
-  .why__head { position: relative; padding-block: var(--space-7); }
+  /* ---------- base: no JS — the heading and the reasons over the still, on a deep shade (AA) ---------- */
+  .why { position: relative; background: color-mix(in srgb, var(--color-bg) 80%, transparent); }
+  .why__view { position: relative; display: grid; align-items: end; }
+  .why__shade { position: absolute; inset: 0; pointer-events: none; mask-image: linear-gradient(to bottom, transparent, black 7%, black 93%, transparent); }
+  .why__head { position: relative; padding-block: var(--section-y) var(--space-6); }
   .why__title { font-size: clamp(2.6rem, 1.5rem + 5.4vw, 6.5rem); line-height: 1.2; width: fit-content; }
 
   .why__list {
@@ -100,21 +88,23 @@ const icons: Record<string, string> = {
   }
   .reason__icon :global(.i-dot) { fill: var(--color-accent); stroke: none; }
   .reason h3 { margin-block: var(--space-4) var(--space-2); font-size: var(--text-xl); line-height: 1.4; }
-  .reason p { color: color-mix(in srgb, var(--color-ink) 78%, transparent); max-width: 40ch; line-height: 1.75; }
+  .reason p { color: color-mix(in srgb, var(--color-ink) 82%, transparent); max-width: 40ch; line-height: 1.75; }
 
-  /* ---------- scrubbed (both layouts): the photo holds the screen ---------- */
+  /* ---------- scrubbed: the heading holds the screen over the city ---------- */
+  .why:global(.is-scrub) { background: none; }
   .why:global(.is-scrub) .why__view {
-    position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 0;
+    position: sticky; top: 0; height: 100vh; height: 100lvh;
     align-items: start;
   }
   .why:global(.is-scrub) .why__head { padding-block: calc(76px + var(--space-6)) 0; }
+  /* the city stays visible above, the text below always reads on navy (AA) */
   .why:global(.is-scrub) .why__shade {
-    opacity: 0;
-    background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 96%, transparent) 8%, color-mix(in srgb, var(--color-bg) 78%, transparent) 55%, color-mix(in srgb, var(--color-bg) 50%, transparent));
+    background:
+      linear-gradient(to top, color-mix(in srgb, var(--color-bg) 94%, transparent) 6%, color-mix(in srgb, var(--color-bg) 72%, transparent) 52%, color-mix(in srgb, var(--color-bg) 40%, transparent) 78%, color-mix(in srgb, var(--color-bg) 62%, transparent));
   }
   .why:global(.is-scrub) .why__list { z-index: 2; }
 
-  /* small screens: the reasons scroll over the held photo */
+  /* small screens: the reasons scroll over the held backdrop */
   .why:global(.is-scrub:not(.is-wide)) .why__list { padding-block: 62vh var(--section-y); margin-block-start: -8vh; }
 
   /* wide screens: the reasons settle inside the same sticky screen */
@@ -126,7 +116,7 @@ const icons: Record<string, string> = {
     padding-block: 0 var(--space-8);
     pointer-events: none;
   }
-  .why:global(.is-scrub.is-wide) .reason { opacity: 0; }
+  .why:global(.is-scrub.is-wide) .reason { opacity: 0; pointer-events: auto; }
   .why:global(.is-scrub.is-wide) .reason h3 { font-size: var(--text-lg); }
   .why:global(.is-scrub.is-wide) .reason p { font-size: var(--text-sm); }
 </style>

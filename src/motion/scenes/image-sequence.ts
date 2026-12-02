@@ -1,5 +1,5 @@
 /**
- * Scroll-scrubbed image sequence (ImageSequence.astro) — Home §1.2b "The Journey".
+ * Scroll-scrubbed image sequence (ImageSequence.astro) — media toolkit (no page uses it since Home became "The City of Ways").
  * Pinned; scroll plays the footage frame by frame; captions take turns at their data-at points.
  * Draws on its own 2D canvas, or hands the frame to the WebGL stage when that is live (data-veil = Home).
  * Frames load in order, only once the section is near (see the trigger below). No JS: CSS still + captions.

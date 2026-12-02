@@ -9,102 +9,46 @@ Media files and search terms: skill **waysz-media** (shot list).
 
 ## Scene contracts
 
-### preloader — logo "Take-off" (home only, first visit per session) — KEEP AS IS
+### preloader — logo "Take-off" (home only, first visit per session)
 
-Rendered by `BaseLayout` when the page passes `preloader`. Dispatches `waysz:intro-done`.
+Rendered by `BaseLayout` when the page passes `preloader`. Six lines of light (the six main services' area colours)
+fly in from six directions and draw the parts of `<Logo />` (wings, road, plane — never mirrored), the parts fill,
+the lines fade, the curtain lifts. Dispatches `waysz:intro-done`.
 
-### hero-takeoff — Home §1.2 "In the sky"
-
-```html
-<div class="flight theme-dark" data-flight>
-  <div class="flight__stage" aria-hidden="true"></div>   <!-- WebGL canvas host: sticky for the whole flight -->
-  <section class="hero" data-scene="hero-takeoff" data-depth-scene data-waypoint>
-    <div class="hero__sticky">
-      <div class="hero__media" aria-hidden="true">
-        <div class="hero__plate"><BgVideo name="hero-clouds" mobile="hero-clouds-m" eager /></div>
-        <img class="hero__cloud hero__cloud--far"  data-depth="0.3" data-src="/media/img/cloud-2.webp" alt="" />
-        <img class="hero__cloud hero__cloud--near" data-depth="0.8" data-src="/media/img/cloud-1.webp" alt="" />
-        <div class="hero__veil"></div>
-      </div>
-      <div class="hero__scrim" aria-hidden="true"></div>
-      <div class="hero__content container"><div class="hero__text">
-        <h1 class="hero__title" data-intro><span class="hero__line">…</span><span class="hero__line">…</span></h1>
-        <p class="hero__lead">…</p>
-        <div class="hero__actions">…</div>
-      </div></div>
-    </div>
-  </section>
-  <ImageSequence … veil />   <!-- overlaps the hero's last screen (margin-block-start: -100lvh) -->
-</div>
-```
-
-- Entrance (after the intro): headline WORDS rise from a mask; lead + buttons are never hidden (LCP) and
-  only settle 28px on a first visit. Then `startFlightStage(env)`.
-- Scroll: the hero is 190lvh tall with a sticky 100lvh inner (no pin). Progress 0→1 = the camera pushes
-  into the clouds and ends in a white-out exactly when the journey pins.
-- `full` (WebGL): video + clouds + rays are drawn by the stage (`.is-live` hides `.hero__media`).
-  `css`: the video, the two cloud photos (`data-src`, fetched after the entrance) and `.hero__veil` do it.
-- The logo mark is NOT in the hero — the intro already showed it. (Motion Lab keeps the old logo hero
-  as `hero-logo`.)
-
-### image-sequence — Home §1.2b "The Journey"
+### The City of Ways — Home §1.2–1.6 (`views/HomePage.astro` + `views/home/*`)
 
 ```html
-<ImageSequence id="journey" name="takeoff" frames={140} mobile="takeoff-m" mobileFrames={70} label="…" veil>
-  <p class="seq__caption" data-at="0.14">…</p>
-  <p class="seq__caption" data-at="0.4">…</p>
-  <p class="seq__caption" data-at="0.64">… <a class="seq__more" href="/about/">…</a></p>
-</ImageSequence>
-```
-
-Pinned (pin 1 of 3); scrolling plays the take-off frame by frame; the three captions are the brief's §1.2
-intro paragraph cut at its own punctuation. With `veil` the first 10% clears the cloud white-out and the
-last 12% climbs back into it, ending in the page background colour.
-
-### areas — Home §1.3 (`views/home/Areas.astro`) — one destination per MAIN service
-
-```html
-<section class="areas" data-scene="areas" data-waypoint>
-  <div class="areas__view" data-depth-scene>
-    <div class="areas__stage stage-host"></div>            <!-- WebGL act "wipe" -->
-    <header class="areas__intro"><h2 class="areas__title">…</h2></header>
-    <article class="area theme-dark" data-side="left|right" style="--hue; --justify; --focus">
-      <div class="area__media"><div class="area__photo" data-depth="0.35"><Image data-focus /></div></div>
-      <div class="area__scrim"></div>
-      <div class="area__body"><div class="area__text"><svg class="area__icon"/><h3 class="area__name"/><p class="area__copy"/><a class="area__link"/></div></div>
-    </article> ×4
-    <div class="areas__ticks"><span/>×4</div>
+<div class="city theme-dark">
+  <div class="city__stage stage-host" data-scene="city-thread" aria-hidden="true">   <!-- sticky 100lvh: act "city" -->
+    <picture class="city__still">…city-aerial(-m).webp…</picture>                      <!-- css tier / no JS / LCP backdrop -->
   </div>
-</section>
+  <div class="city__body">                                                            <!-- margin-top: -100lvh -->
+    <section class="hero" data-shot="hero" data-scene="city-hero">…title, lead, buttons, scrim…</section>
+    <section class="journey" id="journey" data-shot="journey" data-scene="city-journey">…3 captions…</section>
+    <Areas />  <Why />  <How />  <Cta backdrop="city" />                              <!-- data-shot areas · why · how · call -->
+  </div>
+</div>
+<Visa />
 ```
 
-One sticky screen, n + 0.4 "units" of scroll (`--n` on the section): title on the page colour (we are still in the
-cloud) → each destination in turn, resting between transitions. The destinations are `MAIN_SERVICES`
-(`src/data/services.ts`: the four areas + Certified Translation & Interpreting) and their photo / side / focus /
-transition come from `DEST` in `Areas.astro`. Each card says how it arrives: `data-style` = its WebGL transition
-(`wipe.glsl.ts`: 0 cloud wipe · 1 liquid · 2 light sweep · 3 iris · 4 ink spreading through paper from the pen point ·
-5 revolving door, `door.glsl.ts`) and `data-wipe` = the css-tier clip-path (`WIPES` in `areas.ts`: side · rise · iris · ink ·
-door). Six destinations (the four areas, translation, hotels); a new main service = one entry in `MAIN_SERVICES` + one
-in `DEST` (+ a new style if it deserves one). Photos never mirror — `data-side` says where the
-text goes. No JS: stacked full-screen cards.
+- `city-thread` turns the `[data-shot]` sections into `city.film` (0 hero · per section +1 entering, +1 holding) and
+  writes the desktop pointer (`city.pointer`, parallax). The act picks the camera from the film: aerial drift →
+  down the boulevard → the tour → calm orbit → the road of the steps → top-down mark.
+- **hero** (`city-hero`): 100svh, no scroll animation — title words rise after the intro; lead + buttons are never
+  hidden (the lead is the LCP). The still behind it fades when the canvas draws.
+- **journey** (`city-journey`): 300lvh with a sticky view; `city.journey` 0–1; captions by opacity at
+  `JOURNEY.captions` (bridge.ts), listen (the hub pulses) · guide (one road lights) · travel (a light runs it).
+- **areas** (`areas`): one sticky screen, `--n` + 0.4 units; `city.tour` = 0 (title, wide view) … 6 with plateaus;
+  the card reads on its `data-side`, the act frames the district on the other side (`VISIT` in city.ts). The
+  css tier crossfades `.area__still` (our render of each district). The district light comes up as the camera arrives.
+- **why** (`city-why`): the city calms (dimmer, slower) behind a shade; wide = sticky + scrubbed reasons, small = flow.
+- **how** (`city-how`): `city.how` = the active step; stations on one road light in turn; `.how__dot` + line in DOM.
+- **call** (`city-call` + `Cta backdrop="city"`): 200lvh with a sticky view; the camera rises to top-down and the road
+  network becomes the WaysZ mark inside `.cta__mark` (measured into `city.box`); the consult button is `data-magnetic`.
+- No JS: plain flow, every caption / card / reason / step visible over the stills and an 80% navy backdrop.
+- Stills: `node scripts/render-city-stills.mjs` (dev server; `?city=aerial|mark|<district key>` = the poster frames).
 
-### media-reveal — Home §1.4 (`views/home/Why.astro`)
-
-`.why__track > .why__view (.reveal__media > .reveal__inner, .why__shade, .reveal__text) + .why__list > .reason[data-icon]`.
-The media opens from a cabin-window shape to full screen; the heading travels from the middle of the window
-to its place; then the `.reason` items arrive, each icon with its own movement (`iconTimeline`). Wide + tall
-screens: all inside one sticky screen, scrubbed. Small screens: reveal scrubbed, items enter while scrolling
-over the held photo.
-
-### globe-route — Home §1.5 (`views/home/How.astro`)
-
-`.how__track > .how__view (.how__poster, .how__stage.stage-host, .how__scrim) + .how__content (.how__title, .how__route > .how__line + ol.how__steps > .step)`.
-The plane flies three hops across the night globe (act "globe") and each `.step` gets `.is-active` when the
-plane reaches its stop; the HTML line + plane under the steps mirrors it (and is the whole route on the css
-tier, over the still `earth-poster.webp`). Wide: sticky screen with rests at each stop. Small: the globe holds
-the top of the screen, the steps scroll over it. Waiting steps are dimmed to 0.62 (still AA).
-
-### approach — Home §1.6 (`views/home/Cta.astro`)
+### approach — the runway call (`views/home/Cta.astro`, default `backdrop="runway"`; other pages)
 
 Photo settles as the section arrives (scale + y, scrubbed), headline rises by words once, CSS-animated
 approach lights (`.cta__lights span`, perspective from `--i`) run only while `.is-live`. Buttons: `data-magnetic`.
@@ -397,7 +341,7 @@ quietly. Errors only show text (status / field errors fade in by CSS) — no sha
 
 Kept for the Motion Lab; Home uses `areas`.
 
-### route-steps — Service template steps (Home uses `globe-route`)
+### route-steps — Service template steps (Home uses `city-how`)
 
 Existing contract (route path + `.route__plane` + `.step.is-active`). v2: optional map/photo background
 behind the route; the plane may be a `<Lottie mode="loop">` inside `.route__plane`.
@@ -416,14 +360,14 @@ Unchanged (see Motion Lab).
 
 | Brief § | Section          | Media                                                                   | Motion                                                                |
 | ------- | ---------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| —       | Intro            | logo                                                                    | `preloader` (unchanged)                                               |
+| —       | Intro            | logo                                                                    | `preloader`: six lines of light (the six area colours) draw the mark  |
 | 1.1     | Header           | —                                                                       | transparent over the hero, dark glass after 80px · «خدماتنا» submenu  |
-| 1.2     | Hero             | wing-view video at dusk inside the WebGL stage + shader clouds          | `hero-takeoff` (sticky, scrubbed) · stage act `flight` — BUILT        |
-| 1.2b    | The Journey      | window-seat take-off sequence, dusk grade                               | `image-sequence` (pin 1) + 3 captions · cloud fly-through — BUILT     |
-| 1.3     | main services (4 areas + translation) | photo per destination (justice, terminal at sunset, auditorium, code, hands writing a document), graded navy/amber | `areas` (sticky, from `MAIN_SERVICES`) · stage act `wipe` (5 shader transitions: cloud · liquid · light · iris · ink) · SVG icons — BUILT |
-| 1.4     | Why WaysZ        | dusk sky above city lights                                              | `media-reveal` (sticky) → 6 reasons with icon micro-animations — BUILT |
-| 1.5     | How we work      | NASA Black Marble globe (stage act `globe`) · still for the css tier     | `globe-route` (sticky) · HTML route line + steps — BUILT              |
-| 1.6     | CTA              | runway at dusk (photo)                                                  | `approach` · CSS approach lights · `data-magnetic` — BUILT            |
+| 1.2     | Hero             | "The City of Ways" (act `city`): the city at dusk from the air, six districts lit in their area colours, roads of light to the hub · our own aerial still | `city-thread` (sticky city, slow drift, pointer parallax) · `city-hero` — BUILT |
+| 1.2b    | The Journey      | down the boulevard to the hub                                           | `city-journey` (sticky, no pin) + 3 captions: listen · guide · travel — BUILT |
+| 1.3     | main services (the six MAIN_SERVICES) | the camera visits each district: courthouse + scales of light · terminal + runway (the only plane) · dome + searchlights · glass tower + rising code · two towers + a bridge of letters · hotel windows floor by floor + revolving door · our own stills per district | `areas` (sticky tour, `city.tour`) · SVG icons — BUILT |
+| 1.4     | Why WaysZ        | the calm network behind a shade                                         | `city-why` → 6 reasons with icon micro-animations — BUILT             |
+| 1.5     | How we work      | one road lights station by station                                      | `city-how` (sticky) · HTML line + dot + steps — BUILT                 |
+| 1.6     | CTA              | the camera rises: the road network is the WaysZ mark · our own still     | `city-call` · `Cta backdrop="city"` · `data-magnetic` — BUILT         |
 | 1.7     | WaysZ Visa link  | terminal at sunset (photo)                                              | `boarding-pass` (3D tilt + SVG stamp) — BUILT                         |
 | 1.8     | Footer           | logo                                                                    | `footer-landing` (runway + touchdown) — BUILT                         |
 | 2       | Services         | a procedural night sky in the stage (act `sky`): one star per service, four constellations drawing the area emblems · our own stills for the css tier | `services-sky` · `services-hero` · `services-directory` (ARIA tabs + Flip) · `services-unite` · `ask-box` · `approach` — BUILT |
@@ -437,15 +381,14 @@ Unchanged (see Motion Lab).
 | —       | Hotels (main service) | one graded lobby photo for Home §1.3 only; the page ships no stock media: the act `hotel` on four hosts (drafting table, self-drawing blueprint, maquette with ~2 400 windows before a dusk window, turntable by a moonlit sea, lobby of light with marble and a chandelier · a resort through one day · a key-card corridor · a crystal chandelier · the golden key) with one lens (DOF, streaks, filmic grade, shockwave) · our own stills for the css tier · the elevator, the folio, the key rack, the stationery and the bell in SVG / CSS | `hotels-thread` (revolving door + pivot pane) · `hotels-hero` · `hotels-own` · `hotels-properties` · `hotels-lift` · `hotels-stages` · `hotels-suite` (pivot pane) · `hotels-how` · `hotels-gains` · `hotels-folio` · `hotels-keyrack` · `hotels-faq` (+ accordion) · `hotels-call` — BUILT |
 | 5       | Contact          | none (calm, text first)                                                 | `contact-form` (a paper plane takes off once on success; status fades in; nothing moves while typing) — BUILT |
 
-Pins: Home may use 3 and uses 1 — `image-sequence` (1.2b). The hero, `areas`, `media-reveal` and `globe-route`
-are CSS sticky + scrub, not pins. Other pages: max 2.
+Pins: Home may use 3 and uses none — the journey, `areas`, why, how and the call are CSS sticky + scrub over one
+sticky city. Other pages: max 2.
 
 ## What to reuse on the next pages
 
 | Need                                   | Take                                                                                   |
 | -------------------------------------- | -------------------------------------------------------------------------------------- |
-| Services: header photo per area tab    | the `wipe` act (pass the tab photos; set `bridge.areas.progress` from the tab index)   |
-| Service template: steps                | `globe-route`'s HTML line + `.step.is-active` (without the globe) or `route-steps`     |
+| Service template: steps                | `city-how`'s HTML line + `.step.is-active` (without the city) or `route-steps`         |
 | A thread that runs through a page      | `about-thread` (`[data-knot]` markers; lane changes only inside empty padding)        |
 | A block of decorative code             | `views/software/Code.astro` + `splitChars` / `measureCode` in `motion/code-glyphs.ts`  |
 | A result that builds itself on scroll  | the `data-pop / grow / from / dim / hide / stroke` parts of `code-forge` (`buildTimeline`) |

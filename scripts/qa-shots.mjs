@@ -97,7 +97,6 @@ for (const run of runs) {
     if (!run.nojs) {
       const info = await page.evaluate(() => ({
         tier: document.documentElement.dataset.tier,
-        live: !!document.querySelector('[data-flight].is-live'),
         drawing: document.querySelector('.is-drawing')?.classList[0] ?? null,
         overflowX: document.documentElement.scrollWidth - window.innerWidth,
       }));

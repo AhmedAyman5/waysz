@@ -1,7 +1,10 @@
 ---
 /**
- * Home §1.6 — the contact call, "Final approach". Scene: motion/scenes/approach.ts.
- * A real runway at dusk; the sequenced approach lights run toward the horizon, where the buttons sit.
+ * The contact call (brief §1.6). Two backdrops, the same words and buttons:
+ *   runway (default — Software, Services, Immigration): "Final approach", scene motion/scenes/approach.ts. A real runway
+ *          at dusk; the sequenced approach lights run toward the horizon, where the buttons sit.
+ *   city   (Home): over the City of Ways, scene motion/scenes/city-call.ts. Sticky; the camera rises and the road network
+ *          is the WaysZ mark, framed into `.cta__mark` (css tier / no JS: our still of it there).
  * WhatsApp is rendered only when the number exists in src/lib/site.ts.
  */
 import { Image } from 'astro:assets';
@@ -9,8 +12,9 @@ import { site, waHref } from '../../lib/site';
 import { localizePath, useTranslations, type Lang } from '../../i18n';
 import runway from '../../assets/media/cta-approach.jpg';
 
-interface Props { lang: Lang; id?: string }   // id: anchor target on pages that link to the call (#consult)
-const { lang, id } = Astro.props;
+interface Props { lang: Lang; id?: string; backdrop?: 'runway' | 'city' }   // id: anchor target on pages that link to the call (#consult)
+const { lang, id, backdrop = 'runway' } = Astro.props;
+const city = backdrop === 'city';
 const t = useTranslations(lang);
 
 // Copy: brief §1.6 (Arabic is the source; English is a faithful translation).
@@ -20,26 +24,41 @@ const copy = {
 }[lang];
 const LIGHTS = 11;
 ---
-<section class="cta theme-dark" id={id} data-scene="approach" data-depth-scene data-waypoint aria-labelledby="cta-title">
-  <div class="cta__media" aria-hidden="true">
-    <div class="cta__photo" data-depth="0.3">
-      <Image src={runway} alt="" widths={[640, 960, 1440, 2060]} sizes="100vw" format="webp" quality={70} loading="lazy" decoding="async" />
-    </div>
-  </div>
-  <div class="cta__scrim" aria-hidden="true"></div>
-  <div class="cta__lights" aria-hidden="true">
-    {Array.from({ length: LIGHTS }, (_, i) => <span style={`--i: ${i}`}></span>)}
-  </div>
+<section class:list={['cta theme-dark', { 'cta--city': city }]} id={id} data-shot={city ? 'call' : undefined}
+         data-scene={city ? 'city-call' : 'approach'} data-depth-scene={city ? undefined : ''} data-waypoint aria-labelledby="cta-title">
+  {!city && (
+    <>
+      <div class="cta__media" aria-hidden="true">
+        <div class="cta__photo" data-depth="0.3">
+          <Image src={runway} alt="" widths={[640, 960, 1440, 2060]} sizes="100vw" format="webp" quality={70} loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div class="cta__scrim" aria-hidden="true"></div>
+      <div class="cta__lights" aria-hidden="true">
+        {Array.from({ length: LIGHTS }, (_, i) => <span style={`--i: ${i}`}></span>)}
+      </div>
+    </>
+  )}
 
-  <div class="cta__content container">
-    <h2 class="cta__title" id="cta-title">{copy.title}</h2>
-    <p class="cta__text">{copy.text}</p>
-    <slot />
-    <div class="cta__actions">
-      <a class="btn btn--accent" href={localizePath('/contact/', lang)} data-magnetic data-consult>{t.cta.consult}</a>
-      {site.whatsapp && (
-        <a class="btn btn--ghost" href={waHref(site.whatsapp, t.whatsapp.message)} target="_blank" rel="noopener" data-magnetic>{t.cta.whatsapp}</a>
-      )}
+  <div class="cta__view">
+    {city && (
+      <div class="cta__mark" aria-hidden="true">
+        <picture>
+          <source media="(max-aspect-ratio: 5/6)" srcset="/media/img/city-mark-m.webp" width="780" height="560" />
+          <img src="/media/img/city-mark.webp" alt="" width="1400" height="1000" loading="lazy" decoding="async" />
+        </picture>
+      </div>
+    )}
+    <div class="cta__content container">
+      <h2 class="cta__title" id="cta-title">{copy.title}</h2>
+      <p class="cta__text">{copy.text}</p>
+      <slot />
+      <div class="cta__actions">
+        <a class="btn btn--accent" href={localizePath('/contact/', lang)} data-magnetic data-consult>{t.cta.consult}</a>
+        {site.whatsapp && (
+          <a class="btn btn--ghost" href={waHref(site.whatsapp, t.whatsapp.message)} target="_blank" rel="noopener" data-magnetic>{t.cta.whatsapp}</a>
+        )}
+      </div>
     </div>
   </div>
 </section>
@@ -87,4 +106,31 @@ const LIGHTS = 11;
     .cta__text { font-size: var(--text-base); }
     .cta__actions .btn { flex: 1 1 100%; padding-inline: var(--space-6); }
   }
+  .cta__view { position: relative; }
+
+  /* ---------- city (Home): the mark framed above the words; the camera rises while the view holds the screen ---------- */
+  .cta--city { display: block; overflow: visible; background: color-mix(in srgb, var(--color-bg) 80%, transparent); }
+  .cta--city .cta__view {
+    min-height: 100vh; min-height: 100svh;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: end;
+    padding-block-start: calc(76px + var(--space-4));
+  }
+  .cta__mark { position: relative; align-self: stretch; margin-inline: auto; width: min(92%, 64rem); }
+  .cta__mark picture, .cta__mark img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* css tier / no JS: the still of the mark melts into the page (no visible frame over the aerial still behind it) */
+  .cta__mark img {
+    object-fit: contain;
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+    mask-composite: intersect;
+  }
+  /* the full tier draws the city itself: the still is never loaded (lazy + not rendered) */
+  :global(html[data-tier='full']) .cta__mark picture { display: none; }
+  .cta--city .cta__content {
+    padding-block: var(--space-6) calc(var(--space-8) + 100lvh - 100svh);
+    background: radial-gradient(ellipse 70% 80% at 50% 62%, color-mix(in srgb, var(--color-bg) 86%, transparent), transparent 78%);
+  }
+  .cta--city .cta__title { max-width: 22ch; font-size: clamp(2rem, min(1rem + 3.6vw, 6svh), 4.5rem); }
+  :global(.js) .cta--city { height: 200vh; height: 200lvh; background: none; }
+  :global(html[data-tier='css']) .cta--city { background: color-mix(in srgb, var(--color-bg) 82%, transparent); }
+  :global(.js) .cta--city .cta__view { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 0; }
 </style>

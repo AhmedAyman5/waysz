@@ -1,5 +1,5 @@
 ---
-/** First-visit "Take-off" intro (motion/scenes/preloader.ts). Never shown without JS. */
+/** First-visit intro (motion/scenes/preloader.ts): six lines of light draw the mark. Never shown without JS. */
 import Logo from './Logo.astro';
 ---
 <div class="preloader theme-dark" data-scene="preloader" aria-hidden="true">
@@ -17,6 +17,9 @@ import Logo from './Logo.astro';
 </style>
 
 <style is:global>
-  /* created at runtime by the scene, so it can't be scoped */
-  .preloader__trail { fill: none; stroke: var(--color-accent); stroke-width: 5; stroke-linecap: round; }
+  /* created at runtime by the scene, so it can't be scoped: the six lines of light (one per main service) */
+  .preloader__line {
+    fill: none; stroke: var(--line); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px var(--line));
+  }
 </style>

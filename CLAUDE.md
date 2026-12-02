@@ -48,7 +48,8 @@ scroll-driven motion and a real-time WebGL layer.
 to create your own animations, shaders and 3D, whenever it makes the site more impressive — no need to ask
 first. Only rule: external files come from a source with a clear free license (the approved list in "Media")
 and get a row in `docs/media-credits.md`.
-The Home page concept ("The Journey", one continuous flight) is in `docs/home-creative-treatment.md`.
+The Home page concept ("The City of Ways": one city at dusk, six districts = the six main services, roads of light to one hub)
+is in `docs/home-creative-treatment.md`.
 
 - full-screen background video, scroll-scrubbed image sequences (video → frames on a canvas),
   media that expands to full screen, sticky full-bleed media cards, huge staged typography,
@@ -107,12 +108,12 @@ waysz/
 ├─ docs/brief/                    the approved brief (PDF)
 ├─ docs/home-creative-treatment.md  Home concept + storyboard v2 (§1.1–1.8)
 ├─ scripts/                       Playwright QA: qa-shots · qa-policy · qa-immigration · qa-software · qa-legal · qa-events · qa-services · qa-translation · qa-hotels · qa-weight · qa-fps (+ qa-browser: shared launch)
-│                                 data/media builds: build-borders (globe borders) · build-word-clouds (greeting point clouds) · render-globe-still · render-scales-still · render-gala-still · render-sky-still · render-words-still · render-hotel-stills
+│                                 data/media builds: build-borders (globe borders) · build-word-clouds (greeting point clouds) · render-city-stills (Home) · render-globe-still · render-scales-still · render-gala-still · render-sky-still · render-words-still · render-hotel-stills
 ├─ docs/media-credits.md          one row per media file we ship (source, author, license)
 ├─ media-inbox/                   RAW downloads before optimizing — gitignored, never shipped
 ├─ public/
 │  ├─ media/video/                optimized background videos (mp4 + webm + poster)
-│  ├─ media/seq/<name>/           image sequences (frame_0001.webp …)
+│  ├─ media/seq/<name>/           image sequences (frame_0001.webp …) — none shipped at the moment (the toolkit stays)
 │  ├─ media/lottie/               Lottie JSON files
 │  ├─ media/img/                  images loaded by JS only (e.g. cloud layers of the css tier)
 │  ├─ media/geo/                  country borders of the globe (TopoJSON, built by scripts/build-borders.mjs)
@@ -133,7 +134,7 @@ waysz/
    ├─ lib/                        forms.ts · site.ts (client data) · borders.ts (decodes the borders, country at a point) · countries.ts (destination names)
    ├─ motion/                     index.ts · config.ts · smooth-scroll.ts · globals/ · scenes/
    │  ├─ code-glyphs.ts           decorative code blocks: split into characters, measure where each one sits
-   │  └─ stage/                   3D layer: stage.ts (renderer + render scale) · tier.ts (WebGL or css) · bridge.ts · acts/ (flight · wipe · globe · explore · glyphs · justice · gala · sky · words · hotel = hotel.ts + its worlds hotel-model · hotel-lobby · hotel-resort · hotel-corridor · hotel-chandelier · hotel-key, shared hotel-kit (contract, lens, handheld camera)) · shaders/ (door.glsl.ts: the revolving door, shared by wipe + hotel · hotel.glsl.ts: the hotel lens + worlds of part 1 · hotel-day.glsl.ts: resort sky + sea · hotel-suite.glsl.ts: corridor shell + crystals)
+   │  └─ stage/                   3D layer: stage.ts (renderer + render scale) · tier.ts (WebGL or css) · bridge.ts · acts/ (city = city.ts + city-plan (districts, roads, lots from the logo) + city-landmarks (the six landmarks, lights, beams, glyphs) · explore (+ globe helpers) · glyphs · justice · gala · sky · words · hotel = hotel.ts + its worlds hotel-model · hotel-lobby · hotel-resort · hotel-corridor · hotel-chandelier · hotel-key, shared hotel-kit (contract, lens, handheld camera)) · shaders/ (city.glsl.ts: the City of Ways · door.glsl.ts: the revolving door of the hotel · hotel.glsl.ts: the hotel lens + worlds of part 1 · hotel-day.glsl.ts: resort sky + sea · hotel-suite.glsl.ts: corridor shell + crystals)
    ├─ pages/                      THIN wrappers only (AR at /, EN under /en/)
    ├─ styles/                     tokens.css · base.css
    └─ views/                      real page content (HomePage, ServicesPage, TranslationPage, …, MotionLab)
@@ -173,9 +174,9 @@ waysz/
   never add to it. `MAIN_SERVICES` = the four areas + the main services with their own page (Certified Translation &
   Interpreting, Hotel Management & Operation); it drives the header mega panel, the footer list and Home §1.3. On the Services page a main
   service appears as a card only (no star in the sky).
-- **Adding a main service**: one entry in `MAIN_SERVICES` + one in `DEST` in `src/views/home/Areas.astro`
-  (photo + `side`/`focus` + its own transition: a style in `shaders/wipe.glsl.ts` and a css-tier wipe in
-  `scenes/areas.ts`) + i18n name and line (`areas.<key>`, `nav.areaLine.<key>`) + a colour token
+- **Adding a main service**: one entry in `MAIN_SERVICES` + one in `DEST` in `src/views/home/Areas.astro` (copy + icon)
+  + its district in the Home city (a spot in `DISTRICTS` of `stage/acts/city-plan.ts`, a landmark in `city-landmarks.ts`,
+  a framing in `VISIT` of `city.ts`, its still via `scripts/render-city-stills.mjs`) + i18n name and line (`areas.<key>`, `nav.areaLine.<key>`) + a colour token
   (`--color-area-<key>`) + an emblem in `src/views/services/emblems.ts` + its own static route + view
   (`/services/<slug>/`) + a contact option (form select, `contact.php` allow-list, email subject) + a row in
   `scripts/qa-policy.mjs`.
@@ -246,8 +247,8 @@ waysz/
   for other pages, add a new technique to the Motion Lab first. New scenes, shaders and 3D acts of your own
   are welcome whenever they make the page more impressive (see "Creative freedom").
 - Home may use up to **3 pinned scenes** (other pages: 2), as long as scrolling stays smooth. As built, Home has
-  ONE real pin (the Journey); the areas, "why" and "how" screens are held with CSS `position: sticky` + a scrubbed
-  ScrollTrigger — prefer that whenever a scene only needs to hold the screen.
+  NO pin: the journey, areas, "why", "how" and the closing call are held with CSS `position: sticky` + a scrubbed
+  ScrollTrigger over one sticky city (`.city__stage`) — prefer that whenever a scene only needs to hold the screen.
 - Content that a scroll state hides (stacked cards, waiting steps) is faded with `opacity`, never
   `visibility`/`autoAlpha`, so screen readers and keyboard focus still reach it; dimmed text stays ≥ AA contrast.
 - 3D follows the **Quality policy**: two states only — `full` (WebGL2: the full scene, every device) and `css`

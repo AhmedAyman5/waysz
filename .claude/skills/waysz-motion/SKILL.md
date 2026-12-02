@@ -66,8 +66,8 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
 
 - **One renderer + one canvas per page** (`stage.ts`). Scenes never create their own. Each section that
   draws registers an **act** (`acts/*.ts`: `host`, `scene`, `camera`, `ready`, `update`, `resize`,
-  `setQuality`, `dispose`). Acts so far: `flight` (Home hero + journey), `wipe` (Home §1.3 photo transitions),
-  `globe` (Home §1.5 night Earth + route), `explore` (Immigration page: the same Earth with country borders,
+  `setQuality`, `dispose`). Acts so far: `city` (Home: "The City of Ways" — one procedural city at dusk drawn into its own target
+  and finished by one pass, see "Home — the City of Ways" below), `explore` (Immigration page: the same Earth with country borders,
   free rotation, picking and a flight from Egypt — the scene drives it through `ExploreControls` in `bridge.ts`),
   `glyphs` (Software page hero: instanced glyph quads from a canvas atlas that land on the DOM code + a swarm in
   depth with a pointer field; all motion in the vertex shader; 1100 swarm glyphs),
@@ -114,8 +114,8 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
   grain). Keep the target's alpha as a mask if a pass needs one (`justice`: 0 = sky). Still one renderer.
 - No depth buffer on the shared renderer: fix draw order with `renderOrder` + `depthTest: false`; anything that
   floats over a sphere fades itself out on the far side (see `arcFragment`).
-- **Lazy**: `startFlightStage(env)` is called by the hero scene AFTER the hero text is on screen; it then
-  waits for the visitor's FIRST INTERACTION (pointer move, touch, wheel, key, scroll) and only then
+- **Lazy**: `addAct(env, create)` (called by a page's thread / scene once its text is on screen) waits for the
+  visitor's FIRST INTERACTION (pointer move, touch, wheel, key, scroll) and only then
   dynamic-imports three.js. Shaders compile with `renderer.compileAsync` (non-blocking). This keeps the
   heaviest work out of page load (blocking time); until then the DOM version is on screen.
 - **One loop**: rendering runs on `gsap.ticker`. It stops when the act's host is off screen
@@ -131,14 +131,14 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
 - **Context lost** (`webglcontextlost`) → dispose, `env.tier = 'css'`, every section shows its DOM version
   again; all GSAP scenes keep running. Slowness NEVER does this.
 - **Dispose** on `pagehide`: geometries, materials, textures, `renderer.dispose()`, `forceContextLoss()`.
-- **Scenes and the stage talk through `bridge.ts`** (plain object `flight`): scenes own scroll and write
-  `push`, `veil`, `mix`, `speed`, `frame`; the act reads them every frame. Scenes never import three.
-- **The DOM version always exists underneath** (poster/video, 2D canvas, CSS cloud layers, veil element).
-  `.is-live` on `[data-flight]` hides those media while the canvas draws; text and scrims stay DOM.
+- **Scenes and the stage talk through `bridge.ts`** (plain objects per page: `city` on Home, `explore`, …):
+  scenes own scroll and write progress values; the act reads them every frame. Scenes never import three.
+- **The DOM version always exists underneath** (posters / our own render stills, 2D canvas, CSS layers).
+  `.is-drawing` on the stage host hides those media while the canvas draws; text and scrims stay DOM.
 - Shaders live in `shaders/*.glsl.ts`. Options are `#define`s (`OCT`, `LAYERS`, `RAYS`), always at their full
   values — never a cheaper variant per device.
   Work in display (sRGB) space for footage plates; read colors from the semantic tokens (see `token()` in
-  `acts/flight.ts`) — no hex in shaders.
+  `acts/util.ts`) — no hex in shaders.
 - New 3D section = a new act + its host element + a few fields in `bridge.ts`. Reuse the stage.
 
 ## Media toolkit
@@ -178,18 +178,19 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
 - Frames are fetched as Blobs, in order, 3 at a time, only once the section is near (Home: after the first
   scroll). A sliding window (±12 desktop, ±8 mobile) is decoded off the main thread with
   `createImageBitmap(blob)`; drawing never blocks on a decode and memory stays flat.
-- Draws on a 2D canvas (cover-fit, DPR ≤ 1.5) or hands the bitmap to the WebGL stage (`bridge.flight.frame`).
+- Draws on a 2D canvas (cover-fit, DPR ≤ 1.5) or hands the bitmap to a WebGL act (`bridge.flight.frame`; no act
+  reads it since Home became the City of Ways — no page ships a sequence at the moment).
   Uploading a frame to the GPU is the expensive step: the act skips every other upload when a frame ran
   long, and freed bitmaps are closed in idle time. Keep frames ≤ 1280px wide.
 - Section pins: desktop `end: '+=300%'`, mobile `+=180%`, `scrub: 0.5`; frame = round(progress × (n−1)).
 - Captions take turns around their `data-at`; small ticks show which one is on.
 - Without JS: no pin, frame 1 as a still, every caption visible.
 
-### Expanding media — `scenes/media-reveal.ts`
+### Expanding media
 
-- `<section data-scene="media-reveal">` with `.reveal__media` (img or BgVideo) and `.reveal__text`.
-- Pinned (`+=150%`): media goes from `clip-path: inset(18% 22% round 28px)` + `scale: 1.15` (inner) to
-  `inset(0% 0% round 0px)` + `scale: 1`; text appears after 60% progress. Mobile: shorter, smaller inset.
+- The scene `media-reveal` (Home §1.4 until "The City of Ways") was removed with the flight; rebuild the pattern
+  from git history if a page needs it: a sticky screen whose media grows from `clip-path: inset(18% 22% round 28px)`
+  + `scale: 1.15` to full bleed, text after 60% progress.
 
 ### Sticky media cards — `scenes/destinations.ts` (upgrade)
 
@@ -205,8 +206,8 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
 
 ## Scenes (`src/motion/scenes/<name>.ts`)
 
-Home: preloader · hero-takeoff · image-sequence · areas · media-reveal · globe-route · approach ·
-boarding-pass · footer-landing (every page). Immigration page: page-hero · journey-route · dossier ·
+Home: preloader (six lines of light draw the mark) · city-thread (the sticky city, film from `[data-shot]`) · city-hero ·
+city-journey · areas (the tour) · city-why · city-how · city-call · boarding-pass · footer-landing (every page). Immigration page: page-hero · journey-route · dossier ·
 explore-globe (+ boarding-pass, approach). Software page: code-hero · code-forge · build-steps · ask-box (+ approach).
 Legal page: legal-thread · legal-hero · legal-weights · legal-colonnade · legal-why · legal-how · legal-faq (+ accordion) · legal-consult.
 Events page: events-thread · events-hero · events-program · events-expo · events-arrivals · events-badge · events-interpret ·
@@ -222,12 +223,26 @@ Other pages / Motion Lab: destinations · route-steps ·
 boarding-gate · text-scrub · services-filter · accordion · form-flight · hero-logo · dive.
 Contracts and what to reuse: `reference.md`.
 
-### Sticky screens (Home §1.3–1.5) — the pattern to copy
+### Home — the City of Ways (`acts/city.ts`, `scenes/city-*.ts`)
+
+One sticky host (`.city__stage`) under the whole Home body (`.city__body` pulls up by 100lvh). `city-thread` measures
+the `[data-shot]` sections into one number `city.film` (each section: +1 while it enters, +1 while it holds) and the
+act cuts its camera by film segment: hero (aerial) → journey (down the boulevard: listen · guide · travel) → tour
+(`city.tour` = 0 title … 6, plateaus per district, `city.sides` = which side the card reads on) → why (calm orbit) →
+how (`city.how` = the step; one road lights station by station) → call (top-down: the network IS the mark, framed
+into `city.box`). The world: buildings instanced from a mask of the logo (`city-plan.ts`), roads as ribbon meshes with
+a shader for traffic and lamps, landmarks merged into one solid mesh (`city-landmarks.ts`), billboards for lights,
+cones for searchlights, an atlas for code and letters: 11 world draws + 1 finish pass. Phones: `compact` (aspect ≤ 5/6) re-frames
+every shot for portrait. Stills for the css tier / no JS: `scripts/render-city-stills.mjs` (dev `?city=<still>`).
+Shader rule learned here: clamp `fwidth` (`fwd()`) and the varyings of thin walls (MSAA extrapolates them) — one NaN
+or huge pixel becomes a white blot in the mip bloom.
+
+### Sticky screens (Home §1.2b–1.6) — the pattern to copy
 
 A tall section, a `position: sticky; top: 0; height: 100lvh` view inside it, and ONE scrubbed timeline
 (`trigger: section, start: 'top top', end: 'bottom bottom'`). The scene adds `.is-scrub` to the root; all the
 sticky/absolute layout lives under that class, so without JS the section is plain flow.
-- Let content REST: map scroll to progress with plateaus (see `span()` in `areas.ts`, `HOPS` in `globe-route.ts`).
+- Let content REST: map scroll to progress with plateaus (see `span()` in `areas.ts`, `HOPS` in `city-how.ts`).
 - State that scroll hides is faded with `opacity` (never `autoAlpha`): it stays in the accessibility tree; toggle
   `pointer-events` with an `.is-active` class and scroll a focused link's card into place.
 - Headings: `SplitText` words with `mask: 'words'`, `wordsClass: 'w'` (base.css gives `.w-mask` room for Arabic marks).

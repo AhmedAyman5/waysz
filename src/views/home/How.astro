@@ -1,9 +1,9 @@
 ---
 /**
- * Home §1.5 «كيف نعمل معك؟». Scene: motion/scenes/globe-route.ts.
- * The night side of the Earth (NASA Black Marble) in the shared WebGL stage (acts/globe.ts): a route leaves
- * Egypt and the plane flies it while the four steps light up one by one. CSS sticky holds the screen.
- * css tier (no WebGL) / no JS: a still of the same globe; the steps and their route line are HTML.
+ * Home §1.5 «كيف نعمل معك؟» over the City of Ways. Scene: motion/scenes/city-how.ts.
+ * The camera looks down the boulevard; a light travels it and stops at four stations of light, one per step (act
+ * `city`). The HTML line under the steps carries the same light (a dot), and the steps light up one by one.
+ * CSS sticky holds the screen. css tier / no JS: the steps and their line over the still of the city.
  */
 import type { Lang } from '../../i18n';
 
@@ -33,11 +33,9 @@ const copy = {
 }[lang];
 const num = (i: number) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en').format(i);
 ---
-<section class="how theme-dark" data-scene="globe-route" data-waypoint aria-labelledby="how-title">
+<section class="how theme-dark" data-shot="how" data-scene="city-how" data-waypoint aria-labelledby="how-title">
   <div class="how__track">
     <div class="how__view" aria-hidden="true">
-      <img class="how__poster" src="/media/img/earth-poster.webp" alt="" width="1100" height="1100" loading="lazy" decoding="async" />
-      <div class="how__stage stage-host"></div>
       <div class="how__scrim"></div>
     </div>
 
@@ -46,7 +44,7 @@ const num = (i: number) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en')
       <div class="how__route">
         <div class="how__line" aria-hidden="true">
           <span class="how__line-fill"></span>
-          <span class="how__plane"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M22 12 3 20l3.5-8L3 4l19 8Z"/></svg></span>
+          <span class="how__dot"></span>
         </div>
         <ol class="how__steps" role="list">
           {copy.steps.map(([title, text], i) => (
@@ -63,24 +61,17 @@ const num = (i: number) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en')
 </section>
 
 <style>
-  .how { position: relative; overflow: clip; }
+  .how { position: relative; overflow: clip; background: color-mix(in srgb, var(--color-bg) 80%, transparent); }
+  .how:global(.is-scrub) { background: none; }
   .how__track { position: relative; }
 
-  /* ---------- the globe: a still by default, the WebGL stage when it is live ---------- */
+  /* the city shows through; the text always reads on this navy (AA) */
   .how__view { position: absolute; inset: 0; overflow: hidden; }
-  .how__poster {
-    position: absolute; max-width: none;
-    /* same place as the live globe (acts/globe.ts): 122vw wide, centred in the upper half */
-    width: 158vw; height: 158vw; inset-inline-start: 50%; top: 33vh; top: 33lvh;
-    translate: -50% -50%;
-  }
-  :global([dir='rtl']) .how__poster { translate: 50% -50%; }
-  .how__stage:global(.is-drawing) { background: var(--color-bg); }   /* covers the still while the canvas fades in */
   .how__scrim {
-    position: absolute; inset: 0;
+    position: absolute; inset: 0; mask-image: linear-gradient(to bottom, transparent, black 7%, black 93%, transparent);
     background:
-      linear-gradient(to top, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 82%, transparent) 24%, transparent 46%),
-      linear-gradient(to bottom, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 60%, transparent) 14%, transparent 34%);
+      linear-gradient(to top, color-mix(in srgb, var(--color-bg) 96%, transparent) 0%, color-mix(in srgb, var(--color-bg) 80%, transparent) 26%, transparent 52%),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-bg) 82%, transparent) 0%, color-mix(in srgb, var(--color-bg) 50%, transparent) 16%, transparent 34%);
   }
 
   .how__content { position: relative; padding-block: var(--section-y); }
@@ -94,8 +85,12 @@ const num = (i: number) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en')
     background: color-mix(in srgb, var(--color-ink) 18%, transparent);
   }
   .how__line-fill { position: absolute; inset: 0; background: var(--color-accent); transform-origin: 50% 0; }
-  .how__plane { position: absolute; top: 0; inset-inline-start: 50%; width: 22px; height: 22px; margin: -11px; display: none; }
-  .how__plane svg { fill: var(--color-ink); rotate: 90deg; }
+  /* the light that travels the boulevard, on the line */
+  .how__dot {
+    position: absolute; top: 0; inset-inline-start: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; display: none;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 28%, transparent), 0 0 22px 6px color-mix(in srgb, var(--color-accent) 70%, transparent);
+  }
   .how__steps { display: grid; gap: var(--space-7); }
   .step { position: relative; padding-inline-start: calc(44px + var(--space-5)); }
   .step__num {
@@ -110,32 +105,27 @@ const num = (i: number) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en')
   .step p { margin-block-start: var(--space-2); color: color-mix(in srgb, var(--color-ink) 80%, transparent); max-width: 36ch; }
   .step :is(h3, p) { transition: opacity var(--dur-base) var(--ease-out); }
 
-  /* scene running: steps wait dim until the plane reaches them */
-  .how:global(.is-scrub) .how__plane { display: block; }
+  /* scene running: steps wait dim until the light reaches them */
+  .how:global(.is-scrub) .how__dot { display: block; }
   /* 0.62 keeps the waiting steps readable (AA on the section background) */
   .how:global(.is-scrub) .step:not(:global(.is-active)) :is(h3, p) { opacity: 0.62; }
   .how:global(.is-scrub) .step:global(.is-active) .step__num,
   .how:not(:global(.is-scrub)) .step__num { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
   .how:not(:global(.is-scrub)) .how__line-fill { transform: none; }
 
-  /* the globe holds the screen while the steps scroll over it */
+  /* the backdrop holds the screen while the steps scroll over it */
   .how:global(.is-scrub) .how__view { position: sticky; top: 0; height: 100vh; height: 100lvh; }
   .how:global(.is-scrub) .how__content { margin-block-start: -100vh; margin-block-start: -100lvh; }
 
   /* ---------- wide screens: one sticky screen, steps in a row along a horizontal route ---------- */
   @media (min-width: 1024px) {
-    .how__poster {
-      width: 141vh; height: 141vh; top: 65vh; inset-inline-start: 71%;
-    }
     .how__route { margin-block-start: 0; }
     .how__content { min-height: 100vh; display: grid; align-content: space-between; padding-block: calc(76px + var(--space-7)) var(--space-8); }
     .how__steps { grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
     .how__line { inset-block: 21px auto; inset-inline: 22px calc(25% - 22px + var(--space-6) * 0.75); width: auto; height: 2px; }
     .how__line-fill { transform-origin: 0 50%; }
     :global([dir='rtl']) .how__line-fill { transform-origin: 100% 50%; }
-    .how__plane { top: 50%; inset-inline-start: 0; }
-    .how__plane svg { rotate: none; }
-    :global([dir='rtl']) .how__plane svg { rotate: 180deg; }
+    .how__dot { top: 50%; inset-inline-start: 0; }
     .step { padding-inline-start: 0; padding-block-start: calc(44px + var(--space-5)); }
     .step h3 { padding-block-start: 0; font-size: var(--text-lg); }
     .step p { font-size: var(--text-sm); }
