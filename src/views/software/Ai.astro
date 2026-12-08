@@ -1,0 +1,182 @@
+---
+/**
+ * Software page — «حلول الذكاء الاصطناعي», "The Awakening". Scene: motion/scenes/software-ai.ts · WebGL act: stage/acts/robot.ts.
+ * A humanoid robot of our own design (white ceramic and graphite, a dark glass visor with a line of amber light) powers on
+ * as the section arrives: the visor flickers awake, the head lifts; on desktop its head and eyes follow the pointer.
+ * Scrolling moves through the five services (one sticky screen, not a pin); for each one the robot projects a hologram
+ * beside it: chat bubbles that type themselves in Arabic and English (DOM, below) · sheets that fly through its hand and
+ * sort themselves into stacks · a document scanned by a beam, its data lifting out into a table · charts rising from its
+ * palm · lines of light linking its core to floating system screens. The holograms are shapes and light; every word
+ * (title, intro, the five services, the chat) is DOM.
+ * Boxes: `.ai__figure` = where the robot stands, `.ai__holo` = where its holograms float — CSS places them for each
+ * screen and direction, the scene measures them, the act fits the 3D into them.
+ * css tier (no WebGL): our still of the robot (scripts/render-software-stills.mjs) in the same box, the same scroll.
+ * No JS: the still, the chat and the five services as a plain list.
+ */
+import { localizePath, type Lang } from '../../i18n';
+import { AI } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const n = AI.services.length;
+// the chat is typed word by word (never letters: Arabic must keep its joins)
+const words = (text: string) => text.split(' ');
+---
+<section class="ai theme-dark" id="ai" data-scene="software-ai" data-waypoint aria-labelledby="ai-title" style={`--n: ${n}`}>
+  <div class="ai__view">
+    <div class="ai__stage stage-host" aria-hidden="true"></div>
+    <div class="ai__figure" aria-hidden="true">
+      <img class="ai__still" src="/media/img/software-robot.webp" width="820" height="1100" alt="" loading="lazy" decoding="async" />
+    </div>
+    <div class="ai__holo" aria-hidden="true">
+      <div class="ai__chat">
+        {AI.chat.map((b) => (
+          <p class={`ai__bubble ai__bubble--${b.who}`} lang={b.lang} dir={b.lang === 'ar' ? 'rtl' : 'ltr'}>
+            {b.who === 'bot' && <span class="ai__dots"><i></i><i></i><i></i></span>}
+            <span class="ai__words">{words(b.text).map((w) => <span class="ai__w">{w}{' '}</span>)}</span>
+          </p>
+        ))}
+      </div>
+    </div>
+    <div class="ai__scrim" aria-hidden="true"></div>
+
+    <div class="ai__content container">
+      <div class="ai__col">
+        <h2 class="ai__title" id="ai-title">{AI.title[lang]}</h2>
+        <div class="ai__panels">
+          <p class="ai__panel ai__intro">{AI.intro[lang]}</p>
+          <ul class="ai__list" role="list">
+            {AI.services.map((s) => (
+              <li class="ai__panel ai__svc">
+                <h3 class="ai__name">{s.name[lang]}</h3>
+                <p class="ai__text">{s.text[lang]}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p class="ai__ticks" aria-hidden="true">{AI.services.map(() => <span></span>)}</p>
+        <a class="btn btn--accent ai__cta" href={`${localizePath('/contact/', lang)}?service=ai`} data-magnetic>{AI.cta[lang]}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- base: no JS — the still beside the text, every service visible ---------- */
+  .ai { position: relative; background: var(--color-bg); padding-block: var(--section-y); overflow: clip; }
+  .ai__view { position: relative; display: grid; gap: var(--space-6); }
+  .ai__stage { display: none; }
+  .ai__figure { position: relative; width: min(100%, 24rem); margin-inline: auto; aspect-ratio: 820 / 1100; }
+  .ai__still {
+    display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 22%); mask-image: linear-gradient(to top, transparent 0%, #000 22%);
+    transition: opacity 0.9s var(--ease-out);
+  }
+  .ai__holo { width: min(100% - 2 * clamp(1rem, 4vw, 2.5rem), 24rem); margin-inline: auto; }
+  .ai__scrim { display: none; }
+
+  .ai__title { font-size: clamp(2.3rem, 1.3rem + 4.2vw, 5rem); line-height: 1.14; }
+  :global([dir='rtl']) .ai__title { line-height: 1.36; }
+  .ai__intro { margin-block-start: var(--space-5); max-width: 44ch; font-size: var(--text-lg); line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+  .ai__list { display: grid; gap: var(--space-6); margin-block-start: var(--space-7); }
+  .ai__name { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.3; max-width: 22ch; }
+  :global([dir='rtl']) .ai__name { line-height: 1.5; }
+  .ai__text { margin-block-start: var(--space-2); max-width: 42ch; font-size: var(--text-base); line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 86%, transparent); }
+  .ai__ticks { display: none; }
+  .ai__cta { margin-block-start: var(--space-7); min-height: 54px; padding-inline: var(--space-7); }
+
+  /* the sample chat: glass bubbles in the hologram's light (decorative) */
+  .ai__chat { display: grid; gap: 0.6em; font-size: clamp(0.78rem, 0.7rem + 0.3vw, 0.95rem); }
+  .ai__bubble {
+    position: relative; width: fit-content; max-width: 86%; padding: 0.6em 0.95em; line-height: 1.6;
+    border-radius: 1.1em; color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-area-software) 13%, color-mix(in srgb, var(--color-bg) 72%, transparent));
+    border: 1px solid color-mix(in srgb, var(--color-area-software) 55%, transparent);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--color-area-software) 22%, transparent), inset 0 0 14px color-mix(in srgb, var(--color-area-software) 12%, transparent);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }
+  /* the visitor's messages sit at the start of their own language, the assistant's at its end */
+  .ai__bubble--you { justify-self: start; border-end-start-radius: 0.3em; }
+  .ai__bubble--bot {
+    justify-self: end; border-end-end-radius: 0.3em;
+    background: color-mix(in srgb, var(--color-accent) 12%, color-mix(in srgb, var(--color-bg) 72%, transparent));
+    border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--color-accent) 20%, transparent), inset 0 0 14px color-mix(in srgb, var(--color-accent) 10%, transparent);
+  }
+  .ai__dots { display: none; gap: 4px; align-items: center; height: 1.6em; }
+  .ai__dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
+
+  @media (min-width: 1024px) {
+    .ai__view { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); align-items: center; }
+    .ai__figure, .ai__holo { grid-column: 2; }
+    .ai__figure { grid-row: 1; }
+    .ai__holo { grid-row: 2; }
+    .ai__content { grid-column: 1; grid-row: 1 / span 2; width: auto; margin-inline: max(clamp(1rem, 4vw, 2.5rem), calc((100vw - 1240px) / 2)) 0; }
+  }
+
+  /* ---------- with JS: one sticky screen — the robot, its holograms and one service at a time ---------- */
+  .ai:global(.is-scrub) { padding-block: 0; height: calc((var(--n) + 1) * 72vh + 100vh); height: calc((var(--n) + 1) * 72lvh + 100lvh); }
+  .ai:global(.is-scrub) .ai__view { display: block; position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; }
+  .ai:global(.is-scrub) .ai__stage { display: block; z-index: 0; }
+  .ai:global(.is-scrub) .ai__figure { position: absolute; z-index: 0; margin: 0; aspect-ratio: auto; width: auto; max-width: none; }
+  .ai:global(.is-scrub) .ai__holo { position: absolute; z-index: 2; margin: 0; width: auto; display: grid; align-content: center; }
+  .ai__stage:global(.is-drawing) ~ .ai__figure .ai__still { opacity: 0; }
+  .ai:global(.is-scrub) .ai__scrim { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .ai:global(.is-scrub) .ai__content { position: absolute; z-index: 3; inset: 0; width: var(--container); margin-inline: auto; display: grid; pointer-events: none; }
+  .ai:global(.is-scrub) .ai__col { pointer-events: auto; display: grid; align-content: center; justify-items: start; }
+  .ai:global(.is-scrub) .ai__panels { display: grid; margin-block-start: var(--space-5); }
+  .ai:global(.is-scrub) .ai__intro, .ai:global(.is-scrub) .ai__list { grid-area: 1 / 1; margin: 0; }
+  .ai:global(.is-scrub) .ai__list { display: grid; gap: 0; }
+  .ai:global(.is-scrub) .ai__svc { grid-area: 1 / 1; opacity: 0; }
+  .ai:global(.is-scrub) .ai__name { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.6rem); max-width: 18ch; }
+  .ai:global(.is-scrub) .ai__text { margin-block-start: var(--space-3); font-size: var(--text-lg); }
+  .ai:global(.is-scrub) .ai__ticks { display: flex; gap: 8px; align-items: center; margin-block-start: var(--space-5); }
+  .ai__ticks span { width: 26px; height: 2px; background: color-mix(in srgb, var(--color-ink) 24%, transparent); transition: background-color var(--dur-base), width var(--dur-base) var(--ease-out); }
+  .ai__ticks span:global(.is-on) { width: 52px; background: var(--color-accent); }
+  .ai:global(.is-scrub) .ai__cta { margin-block-start: var(--space-6); }
+  /* the chat shows only with its service; the scene types it */
+  .ai:global(.is-scrub) .ai__chat { opacity: 0; }
+  .ai:global(.is-scrub) .ai__bubble { opacity: 0; }
+  .ai:global(.is-scrub) .ai__w { opacity: 0; }
+
+  /* phones and tablets: the robot holds the upper part of the screen, the hologram floats beside its shoulder, the text below */
+  @media (max-width: 1023px) {
+    .ai:global(.is-scrub) .ai__figure { top: calc(64px + 1lvh); height: 44lvh; inset-inline-end: -6vw; width: 70vw; }
+    .ai:global(.is-scrub) .ai__holo { top: calc(64px + 4lvh); height: 36lvh; inset-inline-start: clamp(1rem, 4vw, 2.5rem); width: min(56vw, 24rem); }
+    .ai:global(.is-scrub) .ai__scrim {
+      background: linear-gradient(to top, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 95%, transparent) 40%, color-mix(in srgb, var(--color-bg) 70%, transparent) 50%, transparent 60%);
+    }
+    .ai:global(.is-scrub) .ai__col { align-content: end; padding-block-end: calc(100lvh - 100svh + var(--space-6)); }
+    .ai:global(.is-scrub) .ai__title { font-size: clamp(1.7rem, 1.2rem + 2.4vw, 2.6rem); }
+    .ai:global(.is-scrub) .ai__panels { margin-block-start: var(--space-3); }
+    .ai:global(.is-scrub) .ai__intro { font-size: var(--text-base); line-height: 1.7; }
+    .ai:global(.is-scrub) .ai__name { font-size: clamp(1.25rem, 1rem + 1.4vw, 1.8rem); }
+    .ai:global(.is-scrub) .ai__text { margin-block-start: var(--space-2); font-size: var(--text-base); line-height: 1.7; }
+    .ai:global(.is-scrub) .ai__ticks { margin-block-start: var(--space-4); }
+    .ai:global(.is-scrub) .ai__cta { margin-block-start: var(--space-4); min-height: 50px; }
+  }
+  @media (max-width: 639px) {
+    .ai:global(.is-scrub) .ai__cta { width: 100%; }
+  }
+  /* wide screens: the text on the start side, the hologram in the middle, the robot on the end side */
+  @media (min-width: 1024px) {
+    .ai { --fig-w: min(36vw, 40rem); --fig-end: max(1vw, calc((100vw - 1240px) / 2 - 6vw)); }
+    .ai:global(.is-scrub) .ai__figure { top: 9lvh; bottom: 0; inset-inline-end: var(--fig-end); width: var(--fig-w); }
+    .ai:global(.is-scrub) .ai__holo { top: 20lvh; height: 50lvh; inset-inline-end: calc(var(--fig-end) + var(--fig-w) * 0.8); width: min(22vw, 22rem); }
+    .ai:global(.is-scrub) .ai__scrim {
+      background: linear-gradient(to var(--ai-away), color-mix(in srgb, var(--color-bg) 88%, transparent) 0%, color-mix(in srgb, var(--color-bg) 50%, transparent) 30%, transparent 46%);
+    }
+    .ai:global(.is-scrub) .ai__col { width: min(40vw, 34rem); }
+  }
+  .ai { --ai-away: right; }
+  :global([dir='rtl']) .ai { --ai-away: left; }
+  @media (min-width: 1024px) and (max-height: 760px) {
+    .ai:global(.is-scrub) .ai__title { font-size: clamp(2rem, 1rem + 2.6vw, 3.4rem); }
+    .ai:global(.is-scrub) .ai__text { font-size: var(--text-base); }
+  }
+
+  /* dev only (?software=robot): the still is rendered from this state (scripts/render-software-stills.mjs) */
+  .ai:global(.is-poster-host) .ai__view { position: fixed; inset: 0; z-index: 9999; background: var(--color-bg); }
+  .ai:global(.is-poster-host) .ai__figure { inset: 0; width: auto; height: auto; }
+  .ai:global(.is-poster-host) .ai__content, .ai:global(.is-poster-host) .ai__holo, .ai:global(.is-poster-host) .ai__scrim { display: none; }
+</style>
