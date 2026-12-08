@@ -1,0 +1,135 @@
+---
+/**
+ * Software page — «تطبيقات الموبايل», "An App Assembles". Scene: motion/scenes/software-mobile.ts · WebGL act: stage/acts/device.ts.
+ * A floating phone of our own, generic design (no brand shape, no logo, no notch) whose screen builds itself as you
+ * scroll: cards, fields, buttons and icons fly in from depth and click into place, screen after screen — sign-in → map
+ * → payment → success. Then the phone fans out into a row of its screens with a tablet (an admin dashboard) behind
+ * them, and app icons drift out around it like a small constellation. One sticky screen (not a pin); the five services
+ * take turns in the DOM beside it. Every shape on the screens is a shape: no words in the canvas.
+ * `.app__figure` = where the device stands (CSS places it per screen and direction, the act fits the 3D into it).
+ * css tier (no WebGL): our still of the phone (scripts/render-software-stills.mjs) in the same box, the same scroll.
+ * No JS: the still and the five services as a plain list.
+ */
+import { localizePath, type Lang } from '../../i18n';
+import { MOBILE, isolateLatin } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const n = MOBILE.services.length;
+---
+<section class="app theme-dark" id="mobile-apps" data-scene="software-mobile" data-waypoint aria-labelledby="app-title" style={`--n: ${n}`}>
+  <div class="app__view">
+    <div class="app__stage stage-host" aria-hidden="true"></div>
+    <div class="app__figure" aria-hidden="true">
+      <img class="app__still" src="/media/img/software-device.webp" width="1000" height="1100" alt="" loading="lazy" decoding="async" />
+    </div>
+    <div class="app__scrim" aria-hidden="true"></div>
+
+    <div class="app__content container">
+      <div class="app__col">
+        <h2 class="app__title" id="app-title">{MOBILE.title[lang]}</h2>
+        <div class="app__panels">
+          <p class="app__panel app__intro">{MOBILE.intro[lang]}</p>
+          <ul class="app__list" role="list">
+            {MOBILE.services.map((s) => (
+              <li class="app__panel app__svc">
+                <h3 class="app__name" set:html={isolateLatin(s.name[lang], lang)} />
+                <p class="app__text" set:html={isolateLatin(s.text[lang], lang)} />
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p class="app__ticks" aria-hidden="true">{MOBILE.services.map(() => <span></span>)}</p>
+        <a class="btn btn--accent app__cta" href={`${localizePath('/contact/', lang)}?service=mobile`} data-magnetic>{MOBILE.cta[lang]}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- base: no JS — the still beside the text, every service visible ---------- */
+  .app { position: relative; background: var(--color-bg); padding-block: var(--section-y); overflow: clip; }
+  .app__view { position: relative; display: grid; gap: var(--space-6); }
+  .app__stage { display: none; }
+  .app__figure { position: relative; width: min(100%, 26rem); margin-inline: auto; aspect-ratio: 1000 / 1100; }
+  .app__still {
+    display: block; width: 100%; height: 100%; object-fit: contain;
+    -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent); mask-image: radial-gradient(closest-side, #000 78%, transparent);
+    transition: opacity 0.9s var(--ease-out);
+  }
+  .app__scrim { display: none; }
+
+  .app__title { font-size: clamp(2.3rem, 1.3rem + 4.2vw, 5rem); line-height: 1.14; }
+  :global([dir='rtl']) .app__title { line-height: 1.36; }
+  .app__intro { margin-block-start: var(--space-5); max-width: 44ch; font-size: var(--text-lg); line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+  .app__list { display: grid; gap: var(--space-6); margin-block-start: var(--space-7); }
+  .app__name { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.3; max-width: 22ch; }
+  :global([dir='rtl']) .app__name { line-height: 1.5; }
+  .app__text { margin-block-start: var(--space-2); max-width: 42ch; font-size: var(--text-base); line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 86%, transparent); }
+  .app__ticks { display: none; }
+  .app__cta { margin-block-start: var(--space-7); min-height: 54px; padding-inline: var(--space-7); }
+
+  @media (min-width: 1024px) {
+    .app__view { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); align-items: center; }
+    .app__figure { grid-column: 2; grid-row: 1; }
+    .app__content { grid-column: 1; grid-row: 1; width: auto; margin-inline: max(clamp(1rem, 4vw, 2.5rem), calc((100vw - 1240px) / 2)) 0; }
+  }
+
+  /* ---------- with JS: one sticky screen — the device and one service at a time ---------- */
+  .app:global(.is-scrub) { padding-block: 0; height: calc((var(--n) + 1) * 72vh + 100vh); height: calc((var(--n) + 1) * 72lvh + 100lvh); }
+  .app:global(.is-scrub) .app__view { display: block; position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; }
+  .app:global(.is-scrub) .app__stage { display: block; z-index: 0; }
+  .app:global(.is-scrub) .app__figure { position: absolute; z-index: 0; margin: 0; aspect-ratio: auto; width: auto; max-width: none; }
+  .app__stage:global(.is-drawing) ~ .app__figure .app__still { opacity: 0; }
+  .app:global(.is-scrub) .app__scrim { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .app:global(.is-scrub) .app__content { position: absolute; z-index: 3; inset: 0; width: var(--container); margin-inline: auto; display: grid; pointer-events: none; }
+  .app:global(.is-scrub) .app__col { pointer-events: auto; display: grid; align-content: center; justify-items: start; }
+  .app:global(.is-scrub) .app__panels { display: grid; margin-block-start: var(--space-5); }
+  .app:global(.is-scrub) .app__intro, .app:global(.is-scrub) .app__list { grid-area: 1 / 1; margin: 0; }
+  .app:global(.is-scrub) .app__list { display: grid; gap: 0; }
+  .app:global(.is-scrub) .app__svc { grid-area: 1 / 1; opacity: 0; }
+  .app:global(.is-scrub) .app__name { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.6rem); max-width: 18ch; }
+  .app:global(.is-scrub) .app__text { margin-block-start: var(--space-3); font-size: var(--text-lg); }
+  .app:global(.is-scrub) .app__ticks { display: flex; gap: 8px; align-items: center; margin-block-start: var(--space-5); }
+  .app__ticks span { width: 26px; height: 2px; background: color-mix(in srgb, var(--color-ink) 24%, transparent); transition: background-color var(--dur-base), width var(--dur-base) var(--ease-out); }
+  .app__ticks span:global(.is-on) { width: 52px; background: var(--color-accent); }
+  .app:global(.is-scrub) .app__cta { margin-block-start: var(--space-6); }
+
+  /* phones and tablets: the device holds the upper part of the screen, the text below */
+  @media (max-width: 1023px) {
+    .app:global(.is-scrub) .app__figure { top: calc(64px + 1lvh); height: 47lvh; inset-inline: 0; }
+    .app:global(.is-scrub) .app__scrim {
+      background: linear-gradient(to top, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 94%, transparent) 38%, color-mix(in srgb, var(--color-bg) 40%, transparent) 50%, transparent 58%);
+    }
+    .app:global(.is-scrub) .app__col { align-content: end; padding-block-end: calc(100lvh - 100svh + var(--space-6)); }
+    .app:global(.is-scrub) .app__title { font-size: clamp(1.7rem, 1.2rem + 2.4vw, 2.6rem); }
+    .app:global(.is-scrub) .app__panels { margin-block-start: var(--space-3); }
+    .app:global(.is-scrub) .app__intro { font-size: var(--text-base); line-height: 1.7; }
+    .app:global(.is-scrub) .app__name { font-size: clamp(1.25rem, 1rem + 1.4vw, 1.8rem); }
+    .app:global(.is-scrub) .app__text { margin-block-start: var(--space-2); font-size: var(--text-base); line-height: 1.7; }
+    .app:global(.is-scrub) .app__ticks { margin-block-start: var(--space-4); }
+    .app:global(.is-scrub) .app__cta { margin-block-start: var(--space-4); min-height: 50px; }
+  }
+  @media (max-width: 639px) {
+    .app:global(.is-scrub) .app__cta { width: 100%; }
+  }
+  /* wide screens: the text on the start side, the device on the end side */
+  @media (min-width: 1024px) {
+    .app:global(.is-scrub) .app__figure { top: 8lvh; bottom: 4lvh; inset-inline-end: max(1vw, calc((100vw - 1240px) / 2 - 4vw)); width: min(52vw, 60rem); }
+    .app:global(.is-scrub) .app__scrim {
+      background: linear-gradient(to var(--app-away), color-mix(in srgb, var(--color-bg) 88%, transparent) 0%, color-mix(in srgb, var(--color-bg) 50%, transparent) 30%, transparent 46%);
+    }
+    .app:global(.is-scrub) .app__col { width: min(38vw, 32rem); }
+  }
+  .app { --app-away: right; }
+  :global([dir='rtl']) .app { --app-away: left; }
+  @media (min-width: 1024px) and (max-height: 760px) {
+    .app:global(.is-scrub) .app__title { font-size: clamp(2rem, 1rem + 2.6vw, 3.4rem); }
+    .app:global(.is-scrub) .app__text { font-size: var(--text-base); }
+  }
+
+  /* dev only (?software=device): the still is rendered from this state (scripts/render-software-stills.mjs) */
+  .app:global(.is-poster-host) .app__view { position: fixed; inset: 0; z-index: 9999; background: var(--color-bg); }
+  .app:global(.is-poster-host) .app__figure { inset: 0; width: auto; height: auto; }
+  .app:global(.is-poster-host) .app__content, .app:global(.is-poster-host) .app__scrim { display: none; }
+</style>

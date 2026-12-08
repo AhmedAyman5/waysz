@@ -3,7 +3,8 @@
  * "Software & Technology" — the service-group page (brief §2.4). Same film as Home and the Immigration page
  * (dusk, deep navy, amber light) with its own digital voice: "Code in flight".
  *   hero (dusk over a city; a short program assembles itself out of flying characters) → the six services, each
- *   with code that turns into what the service delivers → the four steps of a website project (template sample د)
+ *   with code that turns into what the service delivers → AI solutions ("The Awakening": a robot of our own and its
+ *   holograms, act `robot`) → mobile apps ("An App Assembles": a phone whose screens build themselves, act `device`) → the four steps of a website project (template sample د)
  *   → the brief's closing box → the call.
  * One file per section in views/software/; the call is Home's own section (views/home/Cta.astro).
  * Copy: brief §2.4 + template sample (د), Arabic is the source; English is a faithful translation. No portfolio,
@@ -13,6 +14,8 @@ import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from './software/Hero.astro';
 import Services, { type ServiceItem } from './software/Services.astro';
+import Ai from './software/Ai.astro';
+import Mobile from './software/Mobile.astro';
 import Process from './software/Process.astro';
 import Missing from './software/Missing.astro';
 import Cta from './home/Cta.astro';
@@ -36,6 +39,8 @@ const items: ServiceItem[] = (await serviceCards(lang, 'software')).map((s) => (
 <BaseLayout lang={lang} title={t.pages.software.title} description={t.pages.software.description} headerOverlay>
   <Hero lang={lang} lead={copy.lead} />
   <Services lang={lang} title={t.nav.services} items={items} />
+  <Ai lang={lang} />
+  <Mobile lang={lang} />
   <Process lang={lang} steps={web.steps} service={web.name} href="/services/website-design-development/" />
   <Missing lang={lang} />
   <Cta lang={lang} id="consult" />

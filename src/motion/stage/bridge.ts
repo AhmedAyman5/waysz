@@ -240,3 +240,30 @@ export const hotel = {
   bellAt: { x: 0.7, y: 0.25 },               // where the bell is on the call's host (0…1, y up)
   poster: '' as HotelPoster,                 // dev only (?hotel=…): stills for the css tier
 };
+
+/**
+ * Software page — the two sections after the services. Boxes are CSS px inside the act's host; the act fits the 3D into
+ * them, so CSS alone decides the framing on every screen and in both directions.
+ *   robot   «حلول الذكاء الاصطناعي», "The Awakening": written by scenes/software-ai.ts, read by acts/robot.ts
+ *   device  «تطبيقات الموبايل», "An App Assembles": written by scenes/software-mobile.ts, read by acts/device.ts
+ * `step` is the DOM's place (0 = the intro · 1…5 = a service at rest · fractions = crossing); `x` is the raw scroll through
+ * the sticky screen (0…6), so the 3D can keep building between two resting places.
+ */
+export interface StageBox { x: number; y: number; w: number; h: number }
+const stageBox = (): StageBox => ({ x: 0, y: 0, w: 1, h: 1 });
+export const robot = {
+  wake: 0,                                   // 0…1 the section arriving: past ~0.5 the robot powers on (time-based), back below ~0.15 it sleeps
+  step: 0,                                   // 0 intro · 1 chat · 2 sheets · 3 document · 4 charts · 5 systems
+  box: stageBox(),                           // where the robot stands (.ai__figure)
+  holo: stageBox(),                          // where its holograms float (.ai__holo; the chat bubbles are DOM inside it)
+  side: 1 as 1 | -1,                         // the page direction: 1 = LTR (the holograms float on the robot's screen-left)
+  pointer: { x: 0, y: 0, on: false },        // desktop: the mouse (host NDC, -1…1) — the head and the eyes follow it
+  poster: false,                             // dev only (?software=robot): awake, neutral, centred — for the still
+};
+export const device = {
+  x: 0,                                      // -1…0 the section arriving · 0…6 the sticky screen (see acts/device.ts for the beats)
+  step: 0,                                   // 0 intro · 1…5 the services (the DOM's place)
+  box: stageBox(),                           // where the device stands (.app__figure)
+  pointer: { x: 0, y: 0, on: false },        // desktop: the mouse tilts the device
+  poster: false,                             // dev only (?software=device): the still
+};
