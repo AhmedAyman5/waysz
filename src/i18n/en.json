@@ -6,8 +6,6 @@
   "a11y": {
     "skip": "Skip to content",
     "home": "WaysZ — Home",
-    "scroll": "Go to the introduction to WaysZ",
-    "journey": "WaysZ in brief",
     "services": "Go to the services"
   },
   "nav": {
@@ -58,7 +56,7 @@
     "faq": "FAQ"
   },
   "footer": {
-    "about": "WaysZ is a multi-service firm in legal services, immigration, study and visas, international exhibitions and conferences, and software — bringing its services together under one name so they are easy to reach.",
+    "about": "WaysZ is a multi-service firm in legal services, immigration, study and visas, international exhibitions and conferences, software and technology, certified translation and interpreting, and hotel management and operation — bringing its services together under one name so they are easy to reach.",
     "quickLinks": "Quick links",
     "areas": "Our areas",
     "contact": "Contact us",
@@ -81,8 +79,8 @@
   },
   "pages": {
     "home": {
-      "title": "WaysZ | Legal, Immigration, Events & Technology",
-      "description": "Specialized legal services, immigration, study and visas, international exhibitions and conferences, and software solutions — under one name."
+      "title": "WaysZ | Legal, Immigration, Events, Tech, Translation, Hotels",
+      "description": "One name for legal services, immigration, study and visas, international exhibitions and conferences, software, certified translation and hotel management."
     },
     "services": {
       "title": "Services | WaysZ",

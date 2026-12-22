@@ -75,7 +75,7 @@ for (const run of runs) {
       await page.evaluate(() => window.dispatchEvent(new Event('touchstart')));
     }
     await page.waitForTimeout(run.nojs ? 500 : 3200);
-    // the hero + journey stops from Part 1, then the rest of the page every 0.7 viewport down to the footer
+    // the hero, the mark and About, then the rest of the page every 0.7 viewport down to the footer
     let list = run.stops;
     if (!list) {
       const total = await page.evaluate(() => (document.documentElement.scrollHeight - innerHeight) / innerHeight);

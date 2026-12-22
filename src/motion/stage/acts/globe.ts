@@ -1,6 +1,5 @@
 /**
  * Sphere helpers shared by the globe acts (acts/explore.ts — the Immigration page's globe).
- * The Home globe act that lived here (§1.5's route) was replaced by the City of Ways (acts/city.ts).
  */
 import { Vector3 } from 'three';
 

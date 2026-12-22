@@ -52,7 +52,7 @@ public/media/lottie/<name>.json
 src/assets/media/<area>-<subject>.jpg   (Astro <Image> converts to webp/avif)
 ```
 
-Names: lowercase, hyphens, English: `legal-justice`, `travel-terminal`, `events-hall`, `city-aerial`.
+Names: lowercase, hyphens, English: `legal-justice`, `travel-terminal`, `events-hall`, `home/legal-wide`.
 
 ## 4 · Shot list (search terms) — download into media-inbox/
 
@@ -109,11 +109,16 @@ ffmpeg -i in.jpg -vf "crop=W:H:X:Y,curves=all='0/0 0.5/0.44 1/0.92',colorbalance
 ffmpeg -i BlackMarble_2016_01deg.jpg -vf "scale=2048:1024:flags=lanczos" -c:v libwebp -quality 72 public/media/img/earth-night.webp
 ```
 
-**Home stills (`public/media/img/city-*.webp`)** — Home ships no stock media: the css-tier / no-JS versions of "The
-City of Ways" are renders of our own WebGL city — the aerial (hero backdrop, desktop + portrait `-m`), one per
-district (§1.3 cards) and the mark (§1.6, desktop + `-m`). Re-render all whenever the palette, the city shaders or
-the plan change: `npm run dev`, then `node scripts/render-city-stills.mjs` (one still: add its name, e.g. `aerial`).
-Budgets: aerial ≤ 220 KB desktop / ≤ 130 KB portrait, districts ≤ 130 KB each (lazy).
+**Home films (`public/media/video/home/*`)** — the six service films (`<key>` 720×1280 panel, `<key>-m` phones,
+`<key>-wide` card) and the four steps (`step-1…4`, `-m`). Steps 1 and 3 are free Mixkit footage. The rest are REAL photos
+(Unsplash, 2400 px, in `media-inbox/18-home-photos/`) filmed by a slow camera: `node scripts/render-home-films.mjs <outDir>
+[still] [names…]` paints a depth map from the spec table at the top of the script, renders a closed 8 s move with parallax,
+shallow focus and faint haze in Chrome, then ffmpeg applies ONE grade (navy shadows, warm highlights, muted colour).
+- To swap a film for footage: same names and sizes, a seamless loop (cross-fade recipe above), the same grade (`look()`).
+- Encode in **standard video range** (`scale=out_range=tv:out_color_matrix=bt709,format=yuv420p`): full-range files
+  (`yuvj420p` / `pc`, what a JPEG or RGB source gives by default) come out BLACK as WebGL video textures.
+- **Read the licence on the clip's own Mixkit page**: most business clips there are "Restricted License" and must not ship.
+- No brands, readable screens or faces. Budgets: panel ≤ 500 KB, phone ≤ 200 KB, posters ≤ 45 KB.
 
 **Globe still (`public/media/img/earth-borders-poster.webp`)** — the Immigration page's globe, rendered by
 `node scripts/render-globe-still.mjs`.

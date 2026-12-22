@@ -1,8 +1,9 @@
 /**
- * S1 · the intro (preloader) — first visit per session only, ≈ 2.3 s. "The City of Ways" (docs/home-creative-treatment.md):
+ * S1 · the intro (preloader) — first visit per session only, ≈ 2.3 s. "Six Films, One Mark" (docs/home-creative-treatment.md):
  * on the night colour, six lines of light arrive from six directions — one per main service, in its colour — and each
  * traces a part of the WaysZ mark (each wing in two strokes, the road, the plane). The mark fills in, the lines fade
- * into it, the curtain lifts onto the hero. The SAME <Logo /> (class names untouched, LOGO in config.ts untouched): the
+ * into it; then the night lifts in six slats, in reading order, each off one of the six films of the hero, which lights
+ * up in the same beat (scenes/films.ts). The SAME <Logo /> (class names untouched, LOGO in config.ts untouched): the
  * lines are clones of its own paths, so the final logo brings its own intro.
  */
 import { gsap } from 'gsap';
@@ -52,7 +53,8 @@ const scene: Scene = (root) => {
   });
   tl.to(parts, { fillOpacity: 1, duration: 0.5, ease: 'power1.inOut', stagger: 0.05 }, 1.25)
     .to(lines.map((l) => l.line), { opacity: 0, duration: 0.45, ease: 'power1.in' }, 1.5)
-    .add(finish, 1.65)                                                             // hero starts under the curtain
-    .to(root, { yPercent: -100, duration: 0.7, ease: 'expo.inOut' }, 1.65);
+    .to(q('.preloader__mark'), { scale: 1.08, opacity: 0, duration: 0.5, ease: 'power2.in' }, 1.6)
+    .add(finish, 1.75)                                                             // the films light up under the slats
+    .to(q('.preloader__slats i'), { yPercent: -101, duration: 0.85, ease: 'expo.inOut', stagger: 0.055 }, 1.65);
 };
 export default scene;

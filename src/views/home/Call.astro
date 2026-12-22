@@ -1,0 +1,79 @@
+---
+/**
+ * Home §1.6 — the call. The six films return as six tall doors and open onto one warm, real entrance: title, text, button
+ * (the same words as Cta.astro). Scene: motion/scenes/home-doors.ts (one sticky screen; the doors swing with the scroll).
+ * No JS: the entrance and the words. WhatsApp is rendered only when the number exists in src/lib/site.ts.
+ */
+import { Image } from 'astro:assets';
+import BgVideo from '../../components/BgVideo.astro';
+import entrance from '../../assets/media/home-entrance.jpg';
+import { MAIN_SERVICES } from '../../data/services';
+import { site, waHref } from '../../lib/site';
+import { localizePath, useTranslations, type Lang } from '../../i18n';
+import { CALL } from './copy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = CALL[lang];
+---
+<section class="call theme-dark" data-scene="home-doors" data-waypoint aria-labelledby="call-title">
+  <div class="call__view">
+    <div class="call__room" aria-hidden="true">
+      <Image src={entrance} alt="" widths={[640, 1080, 1600, 2000]} sizes="100vw" format="webp" quality={70} loading="lazy" decoding="async" />
+    </div>
+    <div class="call__shade" aria-hidden="true"></div>
+    <div class="doors" aria-hidden="true">
+      {MAIN_SERVICES.map((m) => (
+        <div class="door"><div class="door__leaf"><BgVideo name={`home/${m.key}`} mobile={`home/${m.key}-m`} /></div></div>
+      ))}
+    </div>
+    <div class="call__text">
+      <h2 class="call__title" id="call-title">{copy.title}</h2>
+      <p>{copy.text}</p>
+      <div class="call__actions">
+        <a class="btn btn--accent" href={localizePath('/contact/', lang)} data-magnetic>{t.cta.consult}</a>
+        {site.whatsapp && (
+          <a class="btn btn--ghost" href={waHref(site.whatsapp, t.whatsapp.message)} target="_blank" rel="noopener" data-magnetic>{t.cta.whatsapp}</a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .call { position: relative; }
+  .call__view { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; justify-items: center; }
+  .call__room, .call__shade, .doors { position: absolute; inset: 0; }
+  .call__room :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 43%; }
+  .call__shade {
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 96%, transparent) 0%, color-mix(in srgb, var(--color-bg) 74%, transparent) 34%, color-mix(in srgb, var(--color-bg) 18%, transparent) 62%, transparent 80%);
+  }
+  .doors { display: none; }
+  .call__text { position: relative; text-align: center; padding: calc(76px + 34svh) clamp(1rem, 4vw, 4rem) clamp(2.5rem, 9svh, 6rem); }
+  .call__title { margin-inline: auto; max-width: 20ch; font-size: clamp(2.1rem, min(1rem + 4vw, 9svh), 5.2rem); line-height: 1.18; }
+  :global([dir='rtl']) .call__title { line-height: 1.36; }
+  .call__title :global(.w-mask) { padding-block: 0.16em; margin-block: -0.16em; }
+  .call__text p { margin: var(--space-4) auto 0; max-width: 44ch; font-size: var(--text-lg); color: color-mix(in srgb, var(--color-ink) 92%, transparent); }
+  .call__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); margin-block-start: var(--space-6); }
+  .call__actions .btn { min-height: 58px; padding-inline: var(--space-8); font-size: var(--text-base); }
+
+  /* ---------- with the scene ---------- */
+  .call:global(.is-scrub) { height: 190vh; height: 190lvh; }
+  .call:global(.is-scrub) .call__view { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+  .call:global(.is-scrub) .call__text { padding-block-end: calc(100lvh - 100svh + clamp(2.5rem, 9svh, 6rem)); }
+  .call:global(.is-scrub) .doors { display: grid; grid-template-columns: repeat(6, 1fr); perspective: 1500px; perspective-origin: 50% 46%; pointer-events: none; }
+  .door { position: relative; transform-style: preserve-3d; }
+  .door__leaf { position: absolute; inset: -1px; overflow: hidden; background: var(--color-bg); backface-visibility: hidden; will-change: transform; }
+  /* the edge of a door: a thin bevel of light, as on the glass of the first screen */
+  .door__leaf::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to right, color-mix(in srgb, var(--color-ink) 34%, transparent), transparent 5px calc(100% - 5px), color-mix(in srgb, var(--color-bg) 80%, transparent)),
+                linear-gradient(to top, color-mix(in srgb, var(--color-bg) 62%, transparent), transparent 45%);
+  }
+  @media (max-width: 639px) {
+    .call__text { padding-block-start: calc(76px + 40svh); }
+    .call__actions .btn { flex: 1 1 100%; }
+    .call:global(.is-scrub) .doors { perspective: 900px; }
+  }
+</style>

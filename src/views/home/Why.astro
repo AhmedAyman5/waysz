@@ -1,9 +1,7 @@
 ---
 /**
- * Home §1.4 «لماذا WaysZ؟» over the City of Ways (a calm backdrop here: the act darkens it, the camera orbits high and
- * slow). Scene: motion/scenes/city-why.ts. The heading rises by words, then the six reasons arrive, each icon with its
- * own small movement. Wide screens: the reasons settle inside one sticky screen (CSS sticky + scrub). Small screens:
- * the heading holds, the reasons scroll over the backdrop. Without JS: heading and plain list over the still.
+ * Home §1.4 «لماذا WaysZ؟» — a clean, light page between two films: the title holds while the six reasons pass beside it,
+ * each with its own small line icon that draws itself. Scene: motion/scenes/home-why.ts. No JS: the same page, still.
  */
 import type { Lang } from '../../i18n';
 
@@ -15,7 +13,7 @@ const copy = {
   ar: {
     title: 'لماذا WaysZ؟',
     reasons: [
-      ['roof', 'خدمات متكاملة تحت سقف واحد', 'القانون والهجرة والفعاليات والتقنية في مكان واحد، وتتكامل معًا حين يحتاج طلبك أكثر من تخصص.'],
+      ['roof', 'خدمات متكاملة تحت سقف واحد', 'القانون والهجرة والفعاليات والتقنية والترجمة والفنادق في مكان واحد، وتتكامل معًا حين يحتاج طلبك أكثر من تخصص.'],
       ['clarity', 'وضوح من البداية', 'نشرح لك الخطوات والمتطلبات والمدة المتوقعة قبل البدء، دون مفاجآت.'],
       ['team', 'فريق متخصص لكل مجال', 'يتولى كل طلب فريق لديه الخبرة في مجاله، لتحصل على رأي دقيق وتنفيذ سليم.'],
       ['lock', 'سرية وخصوصية', 'نتعامل مع بياناتك وتفاصيل طلبك بأعلى درجات السرية والمسؤولية.'],
@@ -26,7 +24,7 @@ const copy = {
   en: {
     title: 'Why WaysZ?',
     reasons: [
-      ['roof', 'Integrated services under one roof', 'Law, immigration, events and technology in one place, working together when your request needs more than one specialty.'],
+      ['roof', 'Integrated services under one roof', 'Law, immigration, events, technology, translation and hotels in one place, working together when your request needs more than one specialty.'],
       ['clarity', 'Clarity from the start', 'We explain the steps, the requirements and the expected timeline before we begin — no surprises.'],
       ['team', 'A specialized team for every field', 'Each request is handled by a team experienced in its field, so you get an accurate opinion and sound execution.'],
       ['lock', 'Confidentiality and privacy', 'We treat your data and the details of your request with the highest levels of confidentiality and responsibility.'],
@@ -36,7 +34,7 @@ const copy = {
   },
 }[lang];
 
-// Line icons. `.s` strokes are drawn; the other classes are the moving parts (see city-why.ts).
+// Line icons. `.s` strokes are drawn; the other classes are the moving parts (see home-why.ts).
 const icons: Record<string, string> = {
   roof: '<path class="s i-roof" d="M6 23 24 9l18 14"/><circle class="i-dot" cx="11" cy="35" r="2.4"/><circle class="i-dot" cx="19.7" cy="35" r="2.4"/><circle class="i-dot" cx="28.3" cy="35" r="2.4"/><circle class="i-dot" cx="37" cy="35" r="2.4"/>',
   clarity: '<path class="s" d="M8 13h22"/><path class="s" d="M8 24h22"/><path class="s" d="M8 35h13"/><path class="s i-check" d="m28 34 4.5 4.5L42 28"/>',
@@ -46,21 +44,17 @@ const icons: Record<string, string> = {
   rings: '<circle class="s i-ring-a" cx="18" cy="24" r="10.5"/><circle class="s i-ring-b" cx="30" cy="24" r="10.5"/>',
 };
 ---
-<section class="why theme-dark" data-shot="why" data-scene="city-why" data-waypoint aria-labelledby="why-title">
-  <div class="why__track">
-    <div class="why__view">
-      <div class="why__shade" aria-hidden="true"></div>
-      <div class="why__head container">
-        <h2 class="why__title" id="why-title">{copy.title}</h2>
-      </div>
-    </div>
-
-    <ul class="why__list container" role="list">
+<section class="why theme-light" data-scene="home-why" data-waypoint aria-labelledby="why-title">
+  <div class="why__grid">
+    <h2 class="why__title" id="why-title">{copy.title}</h2>
+    <ul class="why__list" role="list">
       {copy.reasons.map(([icon, title, text]) => (
         <li class="reason" data-icon={icon}>
           <svg class="reason__icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" set:html={icons[icon]} />
-          <h3>{title}</h3>
-          <p>{text}</p>
+          <div>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
         </li>
       ))}
     </ul>
@@ -68,55 +62,30 @@ const icons: Record<string, string> = {
 </section>
 
 <style>
-  /* ---------- base: no JS — the heading and the reasons over the still, on a deep shade (AA) ---------- */
-  .why { position: relative; background: color-mix(in srgb, var(--color-bg) 80%, transparent); }
-  .why__view { position: relative; display: grid; align-items: end; }
-  .why__shade { position: absolute; inset: 0; pointer-events: none; mask-image: linear-gradient(to bottom, transparent, black 7%, black 93%, transparent); }
-  .why__head { position: relative; padding-block: var(--section-y) var(--space-6); }
-  .why__title { font-size: clamp(2.6rem, 1.5rem + 5.4vw, 6.5rem); line-height: 1.2; width: fit-content; }
-
-  .why__list {
-    position: relative;
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: var(--space-6) var(--space-7);
-    padding-block: var(--space-6) var(--section-y);
+  .why { background: var(--color-bg); }
+  .why__grid {
+    width: min(1360px, 100% - 2 * clamp(1rem, 4vw, 4rem)); margin-inline: auto; padding-block: var(--section-y);
+    display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); gap: var(--space-7) clamp(2rem, 6vw, 7rem); align-items: start;
   }
-  .reason { padding-block-start: var(--space-5); border-block-start: 1px solid var(--color-border); }
+  .why__title { position: sticky; top: 22vh; width: fit-content; font-size: clamp(2.6rem, 1.4rem + 4.4vw, 6rem); line-height: 1.2; }
+  .why__title :global(.w-mask) { padding-block: 0.16em; margin-block: -0.16em; }
+  .why__list { display: grid; }
+  .reason {
+    position: relative; display: grid; grid-template-columns: clamp(56px, 6vw, 92px) 1fr; align-items: start;
+    padding-block: clamp(1.4rem, 1rem + 1.2vw, 2.25rem);
+  }
+  .reason::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: color-mix(in srgb, var(--color-ink) 20%, transparent); scale: var(--rule, 1) 1; transform-origin: 0 50%; }
+  :global([dir='rtl']) .reason::before { transform-origin: 100% 50%; }
   .reason__icon {
-    width: 44px; height: 44px; overflow: visible;
-    fill: none; stroke: var(--color-accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+    width: clamp(38px, 3.4vw, 50px); height: auto; overflow: visible;
+    fill: none; stroke: var(--color-accent-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
   }
-  .reason__icon :global(.i-dot) { fill: var(--color-accent); stroke: none; }
-  .reason h3 { margin-block: var(--space-4) var(--space-2); font-size: var(--text-xl); line-height: 1.4; }
-  .reason p { color: color-mix(in srgb, var(--color-ink) 82%, transparent); max-width: 40ch; line-height: 1.75; }
+  .reason__icon :global(.i-dot) { fill: var(--color-accent-ink); stroke: none; }
+  .reason h3 { font-size: clamp(1.25rem, 1rem + 0.95vw, 1.9rem); font-weight: var(--weight-bold); line-height: 1.4; }
+  .reason p { margin-block-start: var(--space-2); max-width: 58ch; color: var(--color-ink-muted); line-height: 1.8; }
 
-  /* ---------- scrubbed: the heading holds the screen over the city ---------- */
-  .why:global(.is-scrub) { background: none; }
-  .why:global(.is-scrub) .why__view {
-    position: sticky; top: 0; height: 100vh; height: 100lvh;
-    align-items: start;
+  @media (max-width: 1023px) {
+    .why__grid { grid-template-columns: 1fr; gap: var(--space-5); }
+    .why__title { position: static; }
   }
-  .why:global(.is-scrub) .why__head { padding-block: calc(76px + var(--space-6)) 0; }
-  /* the city stays visible above, the text below always reads on navy (AA) */
-  .why:global(.is-scrub) .why__shade {
-    background:
-      linear-gradient(to top, color-mix(in srgb, var(--color-bg) 94%, transparent) 6%, color-mix(in srgb, var(--color-bg) 72%, transparent) 52%, color-mix(in srgb, var(--color-bg) 40%, transparent) 78%, color-mix(in srgb, var(--color-bg) 62%, transparent));
-  }
-  .why:global(.is-scrub) .why__list { z-index: 2; }
-
-  /* small screens: the reasons scroll over the held backdrop */
-  .why:global(.is-scrub:not(.is-wide)) .why__list { padding-block: 62vh var(--section-y); margin-block-start: -8vh; }
-
-  /* wide screens: the reasons settle inside the same sticky screen */
-  .why:global(.is-scrub.is-wide) .why__track { height: calc(100vh + 240vh); height: calc(100lvh + 240vh); }
-  .why:global(.is-scrub.is-wide) .why__list {
-    position: sticky; top: 0; height: 100vh; height: 100lvh;
-    margin-block-start: -100vh; margin-block-start: -100lvh;
-    grid-template-columns: repeat(3, 1fr); align-content: end;
-    padding-block: 0 var(--space-8);
-    pointer-events: none;
-  }
-  .why:global(.is-scrub.is-wide) .reason { opacity: 0; pointer-events: auto; }
-  .why:global(.is-scrub.is-wide) .reason h3 { font-size: var(--text-lg); }
-  .why:global(.is-scrub.is-wide) .reason p { font-size: var(--text-sm); }
 </style>

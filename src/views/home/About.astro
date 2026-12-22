@@ -1,0 +1,111 @@
+---
+/**
+ * Home — «من نحن»: the light, quiet page after the films. Lives inside Films.astro's wrapper: the mark made of the six films
+ * comes to rest on `.about__mark` (scene films.ts measures it). No JS: the same mark, cut out of the six posters with CSS.
+ * Texts: slogan and first paragraph from views/about/copy.ts; the founder's name, role and portrait too (never typed here).
+ */
+import { Image } from 'astro:assets';
+import portrait from '../../assets/media/about/ziad-hawary-portrait.jpg';
+import raw from '../../assets/logo/waysz-mark.svg?raw';
+import Logo from '../../components/Logo.astro';
+import { MAIN_SERVICES } from '../../data/services';
+import { ABOUT } from '../about/copy';
+import { localizePath, useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const a = ABOUT[lang];
+const text = {
+  ar: 'نؤمن بأن الخدمة الجيدة تبدأ من الفهم الصحيح لاحتياجك؛ لذلك نستمع إليك أولًا، ثم نرشدك إلى المسار الأنسب، ونرافقك حتى إتمام طلبك.',
+  en: 'We believe good service starts with truly understanding your need — so we listen to you first, then guide you to the most suitable path, and stay with you until your request is complete.',
+}[lang];
+
+// the two wings of the logo as a CSS mask (built from the real file, so the final logo changes this too)
+const box = raw.match(/viewBox="([^"]+)"/)![1];
+const wings = [...raw.matchAll(/class="mark-wing-(?:left|right)"[^>]*?\sd="([^"]+)"/g)].map((m) => `<path d="${m[1]}"/>`).join('');
+const mask = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" preserveAspectRatio="none">${wings}</svg>`)}")`;
+const [, , bw, bh] = box.split(' ').map(Number);
+---
+<style is:inline set:html={`:root{--wings:${mask}}`}></style>
+<section class="about theme-light" id="about" data-waypoint aria-labelledby="about-title">
+  <div class="about__grid">
+    <div class="about__text">
+      <p class="about__label">{t.nav.about}</p>
+      <h2 class="about__title" id="about-title">{a.hero.title}</h2>
+      <p class="about__lead">{a.hero.lead}</p>
+      <p>{text}</p>
+      <a class="btn btn--dark about__btn" href={localizePath('/about/', lang)} data-magnetic>{t.cta.aboutMore}</a>
+    </div>
+    <div class="about__mark" aria-hidden="true" style={`--ratio: ${bw} / ${bh}`}>
+      <div class="about__still">
+        {MAIN_SERVICES.map((m) => <img src={`/media/video/home/${m.key}-m-poster.webp`} alt="" width="360" height="640" loading="lazy" decoding="async" />)}
+      </div>
+      <Logo decorative class="about__plane" />
+    </div>
+    <a class="founder" href={`${localizePath('/about/', lang)}#leader-title`}>
+      <span class="founder__photo"><Image src={portrait} alt={a.leader.alt} widths={[160, 320]} sizes="96px" format="webp" quality={72} loading="lazy" decoding="async" /></span>
+      <span class="founder__text">
+        <span class="founder__label">{a.leader.title}</span>
+        <span class="founder__name">{a.leader.name}</span>
+        <span class="founder__role">{a.leader.role}</span>
+      </span>
+      <svg class="icon-dir founder__arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</section>
+
+<style>
+  .about { position: relative; background: var(--color-bg); }
+  /* with the scene the paper is the stage itself */
+  :global(.films.is-live) .about { background: none; }
+  .about__grid {
+    width: min(1360px, 100% - 2 * clamp(1rem, 4vw, 4rem)); margin-inline: auto;
+    min-height: 100vh; min-height: 100svh;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); grid-template-rows: 1fr auto;
+    align-items: center; column-gap: clamp(2rem, 6vw, 7rem);
+    padding-block: calc(64px + var(--space-6)) var(--space-8);
+  }
+  .about__label { color: var(--color-accent-ink); font-weight: var(--weight-bold); font-size: var(--text-lg); }
+  .about__title { margin-block: var(--space-3) var(--space-5); font-size: clamp(2.3rem, 1.2rem + 3.3vw, 4.6rem); line-height: 1.16; }
+  :global([dir='rtl']) .about__title { line-height: 1.38; }
+  .about__text p:not(.about__label) { max-width: 54ch; font-size: var(--text-lg); line-height: 1.85; color: var(--color-ink-muted); }
+  .about__text .about__lead { color: var(--color-ink) !important; margin-block-end: var(--space-4); }
+  .about__btn { margin-block-start: var(--space-6); min-height: 54px; padding-inline: var(--space-7); font-size: var(--text-base); }
+
+  .about__mark { position: relative; width: 100%; aspect-ratio: var(--ratio); }
+  .about__still {
+    position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr);
+    mask: var(--wings) 0 0 / 100% 100% no-repeat;
+  }
+  .about__still img { width: 100%; height: 100%; object-fit: cover; }
+  .about__mark :global(.about__plane) { position: absolute; inset: 0; }
+  .about__mark :global(.about__plane :is(.mark-wing-left, .mark-wing-right)) { visibility: hidden; }
+  :global(.films.is-live) .about__mark > :global(*) { display: none; }
+
+  .founder {
+    grid-column: 1 / -1; justify-self: start;
+    display: flex; align-items: center; gap: var(--space-5);
+    margin-block-start: var(--space-6); padding-block-start: var(--space-5); padding-inline-end: var(--space-7);
+    border-block-start: 1px solid var(--color-border);
+    text-decoration: none;
+  }
+  .founder__photo { flex: none; width: 76px; height: 92px; overflow: hidden; border-radius: var(--radius-sm); background: var(--color-bg-alt); }
+  .founder__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; transition: scale var(--dur-slow) var(--ease-out); }
+  .founder__text { display: grid; line-height: 1.6; }
+  .founder__label { font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .founder__name { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-xl); }
+  .founder__role { font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .founder__arrow { color: var(--color-accent-ink); margin-inline-start: var(--space-5); transition: translate var(--dur-base) var(--ease-out); }
+  .founder:hover .founder__arrow { translate: 6px 0; }
+  :global([dir='rtl']) .founder:hover .founder__arrow { translate: -6px 0; }
+  .founder:hover .founder__photo :global(img) { scale: 1.05; }
+
+  @media (max-width: 1023px) {
+    .about__grid { grid-template-columns: 1fr; grid-template-rows: none; min-height: 0; row-gap: var(--space-7); padding-block: calc(56px + var(--space-6)) var(--space-8); }
+    .about__mark { order: -1; width: min(86%, 30rem); margin-inline: auto; }
+    .about__text p:not(.about__label) { font-size: var(--text-base); }
+    .founder { justify-self: stretch; padding-inline-end: 0; margin-block-start: 0; }
+    .founder__arrow { margin-inline-start: auto; }
+  }
+</style>

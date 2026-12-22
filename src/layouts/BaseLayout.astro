@@ -20,9 +20,10 @@ interface Props {
   description: string;
   preloader?: boolean;      // only the home page plays the intro (six lines of light draw the mark)
   headerOverlay?: boolean;  // transparent header over a dark hero (home)
+  neutral?: boolean;        // home: the cursor and the progress rail are a point of warm light, not a plane (travel is one of six)
   noindex?: boolean;
 }
-const { lang, title, description, preloader = false, headerOverlay = false, noindex = false } = Astro.props;
+const { lang, title, description, preloader = false, headerOverlay = false, neutral = false, noindex = false } = Astro.props;
 const t = useTranslations(lang);
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
@@ -51,6 +52,9 @@ const enUrl = new URL(switchLangPath(path, 'en'), Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
+    <!-- Page transitions (styles in base.css). The opt-in is inline: a page whose stylesheet is still loading would drop out. -->
+    <style is:inline>@view-transition { navigation: auto; }</style>
+
     <!-- Motion boot: see .claude/skills/waysz-motion/SKILL.md -->
     <script is:inline>
       (function () {
@@ -68,6 +72,17 @@ const enUrl = new URL(switchLangPath(path, 'en'), Astro.site);
             if (!html.classList.contains('motion-boot')) html.classList.remove('js');
           }, 0);
         });
+        // Opened from a service card of Home: the camera moves into the card's photo and this page fades in there
+        // (scenes/home-cards.ts leaves the note "path x y scale"; base.css does the move). Other browsers just navigate.
+        window.addEventListener('pagereveal', function (e) {
+          var note = [];
+          try { note = (sessionStorage.getItem('waysz-grow') || '').split(' '); sessionStorage.removeItem('waysz-grow'); } catch (err) { /* private mode */ }
+          if (!e.viewTransition || note[0] !== location.pathname) return;
+          html.style.setProperty('--grow', 'translate(' + note[1] + 'px, ' + note[2] + 'px) scale(' + note[3] + ')');
+          html.classList.add('vt-grow');
+          var done = function () { html.style.removeProperty('--grow'); html.classList.remove('vt-grow'); };
+          e.viewTransition.finished.then(done, done);
+        });
       })();
     </script>
   </head>
@@ -79,9 +94,9 @@ const enUrl = new URL(switchLangPath(path, 'en'), Astro.site);
       <slot />
     </main>
     <Footer lang={lang} />
-    <FlightRail />
+    <FlightRail light={neutral} />
     <WhatsAppFloat lang={lang} />
-    <CursorPlane />
+    <CursorPlane light={neutral} />
 
     <script>
       import { initMotion } from '../motion';

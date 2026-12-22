@@ -13,42 +13,40 @@ Media files and search terms: skill **waysz-media** (shot list).
 
 Rendered by `BaseLayout` when the page passes `preloader`. Six lines of light (the six main services' area colours)
 fly in from six directions and draw the parts of `<Logo />` (wings, road, plane — never mirrored), the parts fill,
-the lines fade, the curtain lifts. Dispatches `waysz:intro-done`.
+the lines fade, then the night lifts in six slats, each off one of the six films of the hero. Dispatches `waysz:intro-done`.
 
-### The City of Ways — Home §1.2–1.6 (`views/HomePage.astro` + `views/home/*`)
+### Six Films, One Mark — Home (`views/HomePage.astro` + `views/home/*`)
 
 ```html
-<div class="city theme-dark">
-  <div class="city__stage stage-host" data-scene="city-thread" aria-hidden="true">   <!-- sticky 100lvh: act "city" -->
-    <picture class="city__still">…city-aerial(-m).webp…</picture>                      <!-- css tier / no JS / LCP backdrop -->
+<div class="films theme-dark" data-scene="films">
+  <div class="films__view">                                    <!-- sticky 100lvh -->
+    <div class="films__stage stage-host">                       <!-- act "films" -->
+    <ul class="wall"> 6 × <li class="panel" data-key><a> .panel__film (picture + video[data-film]) · .panel__label </a></li>
+    <div class="films__paper">  <Logo class="films__plane">      <!-- css tier only -->
   </div>
-  <div class="city__body">                                                            <!-- margin-top: -100lvh -->
-    <section class="hero" data-shot="hero" data-scene="city-hero">…title, lead, buttons, scrim…</section>
-    <section class="journey" id="journey" data-shot="journey" data-scene="city-journey">…3 captions…</section>
-    <Areas />  <Why />  <How />  <Cta backdrop="city" />                              <!-- data-shot areas · why · how · call -->
-  </div>
+  <div class="films__body"> .hero (scrim, title, lead, buttons) · .films__gap · <About/> with .about__mark </div>
 </div>
-<Visa />
+<Areas/> <Request/> <Why/> <How/> <Visa compact/> <Call/>
 ```
 
-- `city-thread` turns the `[data-shot]` sections into `city.film` (0 hero · per section +1 entering, +1 holding) and
-  writes the desktop pointer (`city.pointer`, parallax). The act picks the camera from the film: aerial drift →
-  down the boulevard → the tour → calm orbit → the road of the steps → top-down mark.
-- **hero** (`city-hero`): 100svh, no scroll animation — title words rise after the intro; lead + buttons are never
-  hidden (the lead is the LCP). The still behind it fades when the canvas draws.
-- **journey** (`city-journey`): 300lvh with a sticky view; `city.journey` 0–1; captions by opacity at
-  `JOURNEY.captions` (bridge.ts), listen (the hub pulses) · guide (one road lights) · travel (a light runs it).
-- **areas** (`areas`): one sticky screen, `--n` + 0.4 units; `city.tour` = 0 (title, wide view) … 6 with plateaus;
-  the card reads on its `data-side`, the act frames the district on the other side (`VISIT` in city.ts). The
-  css tier crossfades `.area__still` (our render of each district). The district light comes up as the camera arrives.
-- **why** (`city-why`): the city calms (dimmer, slower) behind a shade; wide = sticky + scrubbed reasons, small = flow.
-- **how** (`city-how`): `city.how` = the active step; stations on one road light in turn; `.how__dot` + line in DOM.
-- **call** (`city-call` + `Cta backdrop="city"`): 200lvh with a sticky view; the camera rises to top-down and the road
-  network becomes the WaysZ mark inside `.cta__mark` (measured into `city.box`); the consult button is `data-magnetic`.
-- No JS: plain flow, every caption / card / reason / step visible over the stills and an 80% navy backdrop.
-- Stills: `node scripts/render-city-stills.mjs` (dev server; `?city=aerial|mark|<district key>` = the poster frames).
+- **films**: see SKILL.md. Phones and portrait tablets get `.is-wall` (3 × 2); `--wall` is the measured height of the wall,
+  `--label` the width of a name (the narrowest state, so names never re-wrap while panels breathe).
+- **home-cards** (`Areas.astro`): bento 10/7/7 + 7/7/10; a card's `-wide` film plays on hover / focus, on touch the card
+  nearest the middle plays (`.is-centre`). Leaving through a card notes "path x y scale"; the `pagereveal`
+  handler in BaseLayout turns it into `--grow` and `.vt-grow` (base.css): the camera moves into the photo and the page
+  fades in there. Transform + opacity only (a shared `view-transition-name` resizes on the main thread and stalls while
+  the next page boots). The `@view-transition` opt-in is inline in the `<head>`, or pages drop out at random.
+- **home-request** (`Request.astro`): sticky, `--n` × 58vh. `choose(i)`: photo wipes in from the inline end, the line of
+  light is traced from the real boxes (name → every `.stop__dot`), stops light up as it passes. Phones: one request at a
+  time, the line runs down.
+- **home-why** (`Why.astro`): title is CSS sticky; `iconTimeline(item, dir)` holds the six icon movements.
+- **home-how** (`How.astro`): sticky, each step's film rises over the last (clip-path), words by opacity, `.how__route` fills.
+- **home-doors** (`Call.astro`): sticky 190lvh; six `.door__leaf` (CSS 3D, hinged three to each side by their real x) open
+  onto the entrance.
+- `BaseLayout neutral`: Home's cursor and progress rail are a point of warm light instead of the plane.
+- No JS: posters side by side, the mark cut out of them with the CSS mask, every section in plain flow.
 
-### approach — the runway call (`views/home/Cta.astro`, default `backdrop="runway"`; other pages)
+### approach — the runway call (`views/home/Cta.astro`; Software, Services, Immigration)
 
 Photo settles as the section arrives (scale + y, scrubbed), headline rises by words once, CSS-animated
 approach lights (`.cta__lights span`, perspective from `--i`) run only while `.is-live`. Buttons: `data-magnetic`.
@@ -339,9 +337,9 @@ quietly. Errors only show text (status / field errors fade in by CSS) — no sha
 
 ### destinations (Motion Lab) — sticky cards that stack
 
-Kept for the Motion Lab; Home uses `areas`.
+Kept for the Motion Lab; Home uses `home-cards`.
 
-### route-steps — Service template steps (Home uses `city-how`)
+### route-steps — Service template steps (Home uses `home-how`)
 
 Existing contract (route path + `.route__plane` + `.step.is-active`). v2: optional map/photo background
 behind the route; the plane may be a `<Lottie mode="loop">` inside `.route__plane`.
@@ -362,13 +360,15 @@ Unchanged (see Motion Lab).
 | ------- | ---------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | —       | Intro            | logo                                                                    | `preloader`: six lines of light (the six area colours) draw the mark  |
 | 1.1     | Header           | —                                                                       | transparent over the hero, dark glass after 80px · «خدماتنا» submenu  |
-| 1.2     | Hero             | "The City of Ways" (act `city`): the city at dusk from the air, six districts lit in their area colours, roads of light to the hub · our own aerial still | `city-thread` (sticky city, slow drift, pointer parallax) · `city-hero` — BUILT |
-| 1.2b    | The Journey      | down the boulevard to the hub                                           | `city-journey` (sticky, no pin) + 3 captions: listen · guide · travel — BUILT |
-| 1.3     | main services (the six MAIN_SERVICES) | the camera visits each district: courthouse + scales of light · terminal + runway (the only plane) · dome + searchlights · glass tower + rising code · two towers + a bridge of letters · hotel windows floor by floor + revolving door · our own stills per district | `areas` (sticky tour, `city.tour`) · SVG icons — BUILT |
-| 1.4     | Why WaysZ        | the calm network behind a shade                                         | `city-why` → 6 reasons with icon micro-animations — BUILT             |
-| 1.5     | How we work      | one road lights station by station                                      | `city-how` (sticky) · HTML line + dot + steps — BUILT                 |
-| 1.6     | CTA              | the camera rises: the road network is the WaysZ mark · our own still     | `city-call` · `Cta backdrop="city"` · `data-magnetic` — BUILT         |
-| 1.7     | WaysZ Visa link  | terminal at sunset (photo)                                              | `boarding-pass` (3D tilt + SVG stamp) — BUILT                         |
+| 1.2     | Hero             | six real films, one per main service, side by side like glass           | `films` (attention by springs, act `films`) — BUILT                   |
+| —       | One mark         | the same films inside the WaysZ mark                                    | `films` (scroll: slabs → joined → the mark → paper) — BUILT           |
+| —       | About            | the mark + the founder's portrait                                       | `films` (the mark settles on `.about__mark`) — BUILT                  |
+| 1.3     | main services (the six MAIN_SERVICES) | six graded photos; their film on hover / centred          | `home-cards` + view transition into the page — BUILT                  |
+| —       | One request, more than one service | four graded photos, full screen                       | `home-request` (sticky, the line of light) — BUILT                    |
+| 1.4     | Why WaysZ        | clean light surface, our six SVG icons                                  | `home-why` — BUILT                                                    |
+| 1.5     | How we work      | four films: hands, papers, a plan, a handshake                          | `home-how` (sticky) — BUILT                                           |
+| 1.6     | CTA (after 1.7)  | the six films as doors onto a real entrance hall                        | `home-doors` (sticky, CSS 3D) — BUILT                                 |
+| 1.7     | WaysZ Visa link  | terminal at sunset (photo), `compact` band on Home                                        | `boarding-pass` (3D tilt + SVG stamp) — BUILT                         |
 | 1.8     | Footer           | logo                                                                    | `footer-landing` (runway + touchdown) — BUILT                         |
 | 2       | Services         | a procedural night sky in the stage (act `sky`): one star per service, four constellations drawing the area emblems · our own stills for the css tier | `services-sky` · `services-hero` · `services-directory` (ARIA tabs + Flip) · `services-unite` · `ask-box` · `approach` — BUILT |
 | 2.2     | Immigration group page | dusk window-seat video · borders globe (act `explore`)            | `page-hero` · `journey-route` · `dossier` · `boarding-pass` · `explore-globe` · `approach` — BUILT |
@@ -381,14 +381,13 @@ Unchanged (see Motion Lab).
 | —       | Hotels (main service) | one graded lobby photo for Home §1.3 only; the page ships no stock media: the act `hotel` on four hosts (drafting table, self-drawing blueprint, maquette with ~2 400 windows before a dusk window, turntable by a moonlit sea, lobby of light with marble and a chandelier · a resort through one day · a key-card corridor · a crystal chandelier · the golden key) with one lens (DOF, streaks, filmic grade, shockwave) · our own stills for the css tier · the elevator, the folio, the key rack, the stationery and the bell in SVG / CSS | `hotels-thread` (revolving door + pivot pane) · `hotels-hero` · `hotels-own` · `hotels-properties` · `hotels-lift` · `hotels-stages` · `hotels-suite` (pivot pane) · `hotels-how` · `hotels-gains` · `hotels-folio` · `hotels-keyrack` · `hotels-faq` (+ accordion) · `hotels-call` — BUILT |
 | 5       | Contact          | none (calm, text first)                                                 | `contact-form` (a paper plane takes off once on success; status fades in; nothing moves while typing) — BUILT |
 
-Pins: Home may use 3 and uses none — the journey, `areas`, why, how and the call are CSS sticky + scrub over one
-sticky city. Other pages: max 2.
+Pins: Home may use 3 and uses none — the films, one request, how and the doors are CSS sticky + scrub. Other pages: max 2.
 
 ## What to reuse on the next pages
 
 | Need                                   | Take                                                                                   |
 | -------------------------------------- | -------------------------------------------------------------------------------------- |
-| Service template: steps                | `city-how`'s HTML line + `.step.is-active` (without the city) or `route-steps`         |
+| Service template: steps                | `home-how` (sticky films + `.how__route`) or `route-steps`         |
 | A thread that runs through a page      | `about-thread` (`[data-knot]` markers; lane changes only inside empty padding)        |
 | A block of decorative code             | `views/software/Code.astro` + `splitChars` / `measureCode` in `motion/code-glyphs.ts`  |
 | A result that builds itself on scroll  | the `data-pop / grow / from / dim / hide / stroke` parts of `code-forge` (`buildTimeline`) |

@@ -7,6 +7,7 @@ export const BP = { desktop: '(min-width: 1024px)', mobile: '(max-width: 1023px)
 export const LOGO = {
   planeHeading: 19,          // the plane points ~19° above horizontal → MotionPath autoRotate offset
   roadPoint: [0.384, 0.662], // a wide, near-vertical stretch of the road, as a fraction of the mark box
+  wingPoint: [0.2, 0.62],    // a point deep inside a wing, as a fraction of the mark box (Home, css tier: the paper opens from it)
   diveScale: 40,             // how far the camera zooms into the road
 } as const;
 

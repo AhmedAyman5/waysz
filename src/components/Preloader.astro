@@ -1,8 +1,9 @@
 ---
-/** First-visit intro (motion/scenes/preloader.ts): six lines of light draw the mark. Never shown without JS. */
+/** First-visit intro (motion/scenes/preloader.ts): six lines of light draw the mark, then six slats lift off the six films. Never shown without JS. */
 import Logo from './Logo.astro';
 ---
 <div class="preloader theme-dark" data-scene="preloader" aria-hidden="true">
+  <div class="preloader__slats">{Array.from({ length: 6 }, () => <i></i>)}</div>
   <Logo decorative class="preloader__mark" />
 </div>
 
@@ -12,7 +13,11 @@ import Logo from './Logo.astro';
     inset: 0;
     z-index: var(--z-preloader);
     place-items: center;
+    background: none;
   }
+  .preloader__slats { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); }
+  .preloader__slats i { margin-inline: -0.5px; background: var(--color-bg); }
+  .preloader :global(.preloader__mark) { position: relative; }
   .preloader :global(.preloader__mark) { width: min(46vw, 340px); }
 </style>
 

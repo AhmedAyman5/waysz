@@ -109,10 +109,17 @@ bdi { unicode-bidi: isolate; }
 .js .faq__panel { height: 0; overflow: hidden; }
 
 /* ---------- Page transitions: native cross-document View Transitions ---------- */
-@view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: 0.35s var(--ease-in-out) both vt-out; }
 ::view-transition-new(root) { animation: 0.6s var(--ease-out) both vt-in; }
 .site-header { view-transition-name: site-header; }
+/* from a service card (Home): the camera moves into the card's photo and the page fades in there. Transform and opacity
+   only: they run on the compositor, so the move stays smooth while the new page starts */
+.vt-grow::view-transition { background: var(--color-ink); }
+.vt-grow::view-transition-old(root) { transform-origin: 0 0; animation: 0.8s var(--ease-out) both vt-into, 0.4s linear 0.3s both vt-fade; }
+.vt-grow::view-transition-new(root) { animation: 0.45s linear 0.25s both vt-show; }
+@keyframes vt-into { to { transform: var(--grow); } }
+@keyframes vt-fade { to { opacity: 0; } }
+@keyframes vt-show { from { opacity: 0; } }
 @keyframes vt-out { to { opacity: 0; transform: scale(0.98); } }
 @keyframes vt-in  { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 

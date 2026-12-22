@@ -2,6 +2,7 @@
 /**
  * Home §1.7 — the link to WaysZ Visa as a boarding pass. Scene: motion/scenes/boarding-pass.ts.
  * The pass tilts in 3D with the scroll and the pointer and gets stamped; behind it, a terminal at dusk.
+ * `compact` (Home): the same pass in one low band between two sections; without it (Immigration) a full screen.
  * The pass carries the Visa site's accent (data-site="visa"). The link goes to site.visaSite.
  */
 import { Image } from 'astro:assets';
@@ -9,8 +10,8 @@ import { site } from '../../lib/site';
 import { useTranslations, type Lang } from '../../i18n';
 import gate from '../../assets/media/visa-gate.jpg';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; compact?: boolean }
+const { lang, compact = false } = Astro.props;
 const t = useTranslations(lang);
 
 // Copy: brief §1.7 (Arabic is the source; English is a faithful translation).
@@ -19,7 +20,7 @@ const copy = {
   en: { title: 'Planning to travel, study or immigrate?', text: 'Meet WaysZ Visa, our platform dedicated to visa consultations and preparing your application.', from: 'From', to: 'To' },
 }[lang];
 ---
-<section class="gate theme-dark" data-scene="boarding-pass" data-depth-scene data-waypoint aria-labelledby="visa-title">
+<section class:list={['gate theme-dark', { 'gate--compact': compact }]} data-scene="boarding-pass" data-depth-scene data-waypoint aria-labelledby="visa-title">
   <div class="gate__media" aria-hidden="true">
     <div class="gate__photo" data-depth="0.3">
       <Image src={gate} alt="" widths={[640, 960, 1440, 1900]} sizes="100vw" format="webp" quality={68} loading="lazy" decoding="async" />
@@ -125,6 +126,26 @@ const copy = {
     position: absolute; inset: -40% -60%; pointer-events: none; opacity: 0;
     background: linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--color-surface) 75%, transparent) 50%, transparent 58%);
     mix-blend-mode: soft-light;
+  }
+
+  /* Home: one low band — the route, the words and the button on one line of sight */
+  .gate--compact { min-height: 0; }
+  .gate--compact .gate__content { padding-block: clamp(3.5rem, 2rem + 4vw, 6rem); }
+  .gate--compact .pass__scroll { max-width: 74rem; }
+  .gate--compact .pass__main { padding: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); }
+  @media (min-width: 1024px) {
+    .gate--compact .pass__main { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: var(--space-7); }
+    .gate--compact .pass__route { grid-column: 1 / -1; }
+    .gate--compact .pass__title { grid-column: 1; margin-block: var(--space-5) var(--space-2); max-width: none; font-size: clamp(1.5rem, 1rem + 1.3vw, 2.2rem); }
+    .gate--compact .pass__text { grid-column: 1; }
+    .gate--compact .pass__btn { grid-column: 2; grid-row: 2 / 4; margin: 0; }
+    .gate--compact .pass__stub { padding-block: var(--space-5); }
+    .gate--compact .stamp { width: 7rem; height: 7rem; }
+  }
+  @media (max-width: 767px) {
+    .gate--compact .pass__stub { padding-block: var(--space-4); }
+    .gate--compact .stamp { width: 5rem; height: 5rem; }
+    .gate--compact .pass__code { height: 2.5rem; }
   }
 
   @media (max-width: 767px) {

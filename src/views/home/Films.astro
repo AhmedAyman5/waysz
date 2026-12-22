@@ -1,0 +1,192 @@
+---
+/**
+ * Home §1.2 Hero + the signature moment — "Six Films, One Mark" («ستة أفلام.. وعلامة واحدة»), docs/home-creative-treatment.md.
+ * Six real films side by side, one per MAIN service in that order, each a link to its page. With the scroll they become the
+ * WaysZ mark, which settles beside the About text (About.astro lives inside the same wrapper: the mark travels into it).
+ * Scene: motion/scenes/films.ts · WebGL: act `films`. One sticky screen (`.films__view`), no pin.
+ * No JS: six posters side by side with their names, the hero text over them, and About with the mark cut out of the posters.
+ */
+import Logo from '../../components/Logo.astro';
+import About from './About.astro';
+import { MAIN_SERVICES } from '../../data/services';
+import { localizePath, useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Copy: brief §1.2 (Arabic is the source); the lead names all six services (client, 2026-12).
+const copy = {
+  ar: {
+    title: ['طرق متعددة..', 'ووجهة واحدة لكل ما تحتاجه'],
+    lead: 'في WaysZ نجمع تحت علامة واحدة الخدمات القانونية، والهجرة والدراسة والتأشيرات، والمعارض والمؤتمرات الدولية، والبرمجيات والتقنية، والترجمة المعتمدة والفورية، وإدارة وتشغيل الفنادق؛ لنوفر عليك عناء البحث، ونرشدك إلى الخدمة المناسبة بخطوات واضحة.',
+  },
+  en: {
+    title: ['Many ways.', 'One destination for everything you need.'],
+    lead: 'At WaysZ we bring together, under one name, legal services, immigration, study and visas, international exhibitions and conferences, software and technology, certified translation and interpreting, and hotel management and operation — to spare you the search and guide you to the right service in clear steps.',
+  },
+}[lang];
+const film = (key: string) => `/media/video/home/${key}`;
+---
+<div class="films theme-dark" data-scene="films">
+  <div class="films__view">
+    <div class="films__stage stage-host" aria-hidden="true"></div>
+    <ul class="wall" role="list" aria-label={t.nav.services}>
+      {MAIN_SERVICES.map((m) => (
+        <li class="panel" data-key={m.key} style={`--hue: var(--color-area-${m.key})`}>
+          <a href={localizePath(m.href, lang)} data-cursor={t.cursor.explore}>
+            <span class="panel__film" aria-hidden="true">
+              <picture>
+                <source media="(max-width: 1023px)" srcset={`${film(m.key)}-m-poster.webp`} />
+                <img src={`${film(m.key)}-poster.webp`} alt="" width="540" height="960" decoding="async" />
+              </picture>
+              <video data-film={`home/${m.key}`} data-mobile={`home/${m.key}-m`} muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+            </span>
+            <span class="panel__label">
+              <svg class="panel__emblem" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" set:html={m.emblem} />
+              <span class="panel__name">{m.name[lang]}</span>
+              <span class="panel__line" aria-hidden="true">{m.line[lang]}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <!-- css tier: the paper closes in and leaves a hole in the shape of the mark; its plane is the logo's own -->
+    <div class="films__paper theme-light" aria-hidden="true"></div>
+    <Logo decorative class="films__plane" />
+  </div>
+
+  <div class="films__body">
+    <section class="hero" data-waypoint aria-labelledby="hero-title">
+      <div class="hero__scrim" aria-hidden="true"></div>
+      <!-- Lead and buttons are painted at once (LCP, readable without JS); only the headline is staged. -->
+      <div class="hero__text">
+        <h1 class="hero__title" id="hero-title" data-intro>
+          {copy.title.map((line) => <span class="hero__line">{line}{' '}</span>)}
+        </h1>
+        <div class="hero__side">
+          <p class="hero__lead">{copy.lead}</p>
+          <div class="hero__actions">
+            <a class="btn btn--accent" href={localizePath('/contact/', lang)} data-magnetic>{t.cta.consult}</a>
+            <a class="btn btn--ghost" href={localizePath('/services/', lang)}>{t.cta.explore}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="films__gap" aria-hidden="true"></div>
+    <About lang={lang} />
+  </div>
+</div>
+
+<style>
+  .films { position: relative; display: grid; }
+  .films__view, .films__body { grid-area: 1 / 1; min-width: 0; }
+  .films__body { position: relative; z-index: 1; pointer-events: none; }
+  .films__body :global(:is(a, button, p, h1, h2, h3)) { pointer-events: auto; }
+  .films__view { position: relative; align-self: start; height: 100vh; height: 100svh; overflow: clip; }
+  .films__paper, .films__view :global(.films__plane), .films__gap { display: none; }
+
+  /* ---------- the wall: base (no JS) — six posters side by side ---------- */
+  .wall { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+  .panel { position: relative; overflow: hidden; }
+  .panel a { position: absolute; inset: 0; display: block; text-decoration: none; color: var(--color-ink); }
+  .panel__film { position: absolute; inset: 0; overflow: hidden; }
+  .panel__film :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+  .panel__film video { opacity: 0; transition: opacity 0.8s var(--ease-out); }
+  .panel__film video:global(.is-playing) { opacity: 1; }
+  .panel a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -8px; }
+
+  /* the names are always readable: each stands on its own shade (AA over the brightest film) */
+  .panel__label { position: absolute; isolation: isolate; inset-block-start: 100px; inset-inline: clamp(14px, 1.4vw, 22px); display: grid; justify-items: start; gap: var(--space-3); }
+  .panel__label::before {
+    content: ''; position: absolute; z-index: -1; inset: -140px -80px -90px;
+    background: radial-gradient(ellipse 62% 58% at 50% 46%, color-mix(in srgb, var(--color-bg) 86%, transparent), color-mix(in srgb, var(--color-bg) 62%, transparent) 52%, transparent);
+  }
+  .panel__emblem {
+    width: clamp(30px, 2.5vw, 40px); height: auto; overflow: visible;
+    fill: none; stroke: var(--hue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .panel__name { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: clamp(1rem, 0.62rem + 0.72vw, 1.4rem); line-height: 1.4; }
+  .panel__name::after { content: ''; display: block; width: 28px; height: 2px; margin-block-start: var(--space-3); background: var(--hue); }
+  .panel__line { display: none; font-size: var(--text-sm); line-height: 1.65; color: color-mix(in srgb, var(--color-ink) 88%, transparent); }
+
+  /* ---------- §1.2 Hero ---------- */
+  .hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; }
+  /* it runs on below the first screen and fades out there, so it leaves with the words without an edge */
+  .hero__scrim {
+    --s: var(--color-bg);
+    position: absolute; inset: 0 0 -20svh;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--s) 62%, transparent), transparent 92px, transparent 42svh, color-mix(in srgb, var(--s) 62%, transparent) 60svh, color-mix(in srgb, var(--s) 90%, transparent) 74svh, color-mix(in srgb, var(--s) 90%, transparent) 98svh, color-mix(in srgb, var(--s) 55%, transparent) 106svh, transparent 120svh);
+  }
+  .hero__text {
+    position: relative;
+    width: min(1560px, 100% - 2 * clamp(1rem, 4vw, 4rem)); margin-inline: auto;
+    display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); align-items: end; gap: var(--space-6) clamp(2rem, 4vw, 5rem);
+    padding-block-end: clamp(1.75rem, 5svh, 4rem);
+  }
+  /* sized by the width AND the height: title, lead and both buttons fit the first screen at every size */
+  .hero__title { font-size: clamp(2.2rem, min(4.45vw, 9.2svh), 5.6rem); line-height: 1.16; letter-spacing: -0.015em; text-wrap: balance; }
+  :global([dir='rtl']) .hero__title { letter-spacing: 0; line-height: 1.36; }
+  .hero__line { display: block; }
+  .hero__title :global(.w-mask) { padding-block: 0.16em; margin-block: -0.16em; }
+  .hero__lead { font-size: clamp(0.98rem, 0.8rem + 0.34vw, 1.22rem); line-height: 1.75; color: color-mix(in srgb, var(--color-ink) 90%, transparent); }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin-block-start: clamp(1rem, 2.6svh, 1.75rem); }
+  .hero__actions .btn { min-height: 54px; padding-inline: var(--space-6); font-size: var(--text-base); }
+
+  /* ---------- phones and portrait tablets: a 3 × 2 wall of films, the words under it ---------- */
+  @media (max-width: 1023px) and (max-aspect-ratio: 5/4) {
+    .wall { inset-block-end: 48%; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; }
+    .panel__label { inset-block: auto 32px; inset-inline: 8px; gap: 5px; }
+    .panel__label::before { inset: -34px -30px -30px; background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 92%, transparent) 30%, color-mix(in srgb, var(--color-bg) 62%, transparent) 62%, transparent); }
+    .panel__emblem { width: clamp(20px, 6vw, 34px); stroke-width: 2.1; }
+    .panel__name { font-size: clamp(0.75rem, 0.42rem + 1.55vw, 1.25rem); line-height: 1.38; }
+    .panel__name::after { width: 18px; margin-block-start: 5px; }
+    .hero__scrim {
+      --w: var(--wall, 52svh);
+      background: linear-gradient(to bottom, color-mix(in srgb, var(--s) 72%, transparent), transparent 96px, transparent calc(var(--w) - 34px), var(--s) var(--w), var(--s) 99svh, color-mix(in srgb, var(--s) 50%, transparent) 106svh, transparent 116svh);
+    }
+    .hero__text { grid-template-columns: 1fr; gap: var(--space-3); padding-block-end: clamp(1rem, 2.6svh, 2.5rem); }
+    .hero__title { font-size: min(7.7vw, 4.9svh); line-height: 1.24; }
+    :global([dir='rtl']) .hero__title { line-height: 1.44; }
+    .hero__lead { font-size: clamp(0.875rem, 0.62rem + 1.05vw, 1.25rem); line-height: 1.66; }
+    .hero__actions { flex-wrap: nowrap; gap: var(--space-3); margin-block-start: var(--space-4); }
+    .hero__actions .btn { flex: 1 1 0; min-width: 0; min-height: 50px; padding-inline: var(--space-3); font-size: clamp(0.8rem, 3.6vw, 1.05rem); }
+    :global([dir='ltr']) .hero__actions .btn { white-space: normal; line-height: 1.25; text-align: center; }
+  }
+
+  /* ---------- with the scene: one sticky screen, the panels moved by transform + clip-path ---------- */
+  :global(.js) .films__view { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+  :global(.js) .films__gap { display: block; height: 130vh; }
+  /* until the scene has placed them (its proportions differ a little: no layout shift); then they light up one by one */
+  :global(.js) .films:not(:global(.is-live)) .wall { visibility: hidden; }
+  .films:global(.is-live) .wall { display: block; inset: 0; }
+  .films:global(.is-live) .panel { position: absolute; top: 0; left: 0; overflow: visible; will-change: transform, clip-path; }
+  .films:global(.is-live) .panel__film { will-change: transform, opacity; }
+  .films:global(.is-live) .panel__label { inset: 0 auto auto 0; width: var(--label); height: 0; align-content: start; }
+  .films:global(.is-live) .panel__name { width: var(--label); }
+  .films:global(.is-live) .panel__label { padding-block-start: 84px; }
+  .films:global(.is-live:not(.is-wall)) .panel:last-child .panel__name { width: calc(var(--label) - 22px); }   /* clear of the progress rail */
+  .films:global(.is-live) .panel__label::before {
+    inset: -60px -90px auto; height: 460px;
+    background: radial-gradient(ellipse 66% 60% at 50% 46%, color-mix(in srgb, var(--color-bg) 88%, transparent), color-mix(in srgb, var(--color-bg) 76%, transparent) 54%, transparent);
+  }
+  .films:global(.is-live:not(.is-wall)) .panel__line { display: block; width: calc(var(--label) * 1.5); opacity: 0; }
+  .films:global(.is-live) .wall:global(.is-off) { pointer-events: none; }
+  .films:global(.is-wall) .panel__label { height: auto; padding: 0; translate: 0 calc(-100% - 10px); }
+  .films:global(.is-wall) .panel__label::before {
+    inset: -40px -40px -30px; height: auto;
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 92%, transparent) 30%, color-mix(in srgb, var(--color-bg) 62%, transparent) 62%, transparent);
+  }
+
+  /* the canvas draws the films: the DOM ones step aside once it has faded in */
+  .films__stage:global(.is-drawing) ~ .wall .panel__film { visibility: hidden; transition: visibility 0s 0.95s; }
+
+  /* css tier: the paper with the hole */
+  :global(html[data-tier='css']) .films__paper {
+    display: block; visibility: hidden; position: absolute; inset: 0; background: var(--color-bg);
+    mask: linear-gradient(#000 0 0), var(--wings) var(--at, 0 0) / var(--size, 100% 100%) no-repeat;
+    mask-composite: exclude;
+  }
+  :global(html[data-tier='css']) .films__view :global(.films__plane) { display: block; visibility: hidden; position: absolute; top: 0; left: 0; }
+  .films__view :global(.films__plane :is(.mark-wing-left, .mark-wing-right)) { visibility: hidden; }
+</style>

@@ -1,10 +1,10 @@
 ---
 /**
- * Home §1.5 «كيف نعمل معك؟» over the City of Ways. Scene: motion/scenes/city-how.ts.
- * The camera looks down the boulevard; a light travels it and stops at four stations of light, one per step (act
- * `city`). The HTML line under the steps carries the same light (a dot), and the steps light up one by one.
- * CSS sticky holds the screen. css tier / no JS: the steps and their line over the still of the city.
+ * Home §1.5 «كيف نعمل معك؟» — told with real footage (hands, paper, a pen, a handshake; no faces), one step at a time.
+ * Scene: motion/scenes/home-how.ts: one sticky screen; each step's film wipes over the last one while its words take their
+ * place, and a line under them fills up. No JS: the four steps in plain flow, each on its own still.
  */
+import BgVideo from '../../components/BgVideo.astro';
 import type { Lang } from '../../i18n';
 
 interface Props { lang: Lang }
@@ -33,104 +33,60 @@ const copy = {
 }[lang];
 const num = (i: number) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en').format(i);
 ---
-<section class="how theme-dark" data-shot="how" data-scene="city-how" data-waypoint aria-labelledby="how-title">
-  <div class="how__track">
-    <div class="how__view" aria-hidden="true">
-      <div class="how__scrim"></div>
-    </div>
-
-    <div class="how__content container">
-      <h2 class="how__title" id="how-title">{copy.title}</h2>
-      <div class="how__route">
-        <div class="how__line" aria-hidden="true">
-          <span class="how__line-fill"></span>
-          <span class="how__dot"></span>
-        </div>
-        <ol class="how__steps" role="list">
-          {copy.steps.map(([title, text], i) => (
-            <li class="step">
-              <span class="step__num" aria-hidden="true">{num(i + 1)}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
+<section class="how theme-dark" data-scene="home-how" data-waypoint aria-labelledby="how-title" style={`--n: ${copy.steps.length}`}>
+  <div class="how__view">
+    <h2 class="how__title" id="how-title">{copy.title}</h2>
+    <ol class="how__steps" role="list">
+      {copy.steps.map(([title, text], i) => (
+        <li class="step">
+          <div class="step__film" aria-hidden="true"><BgVideo name={`home/step-${i + 1}`} mobile={`home/step-${i + 1}-m`} /></div>
+          <div class="step__shade" aria-hidden="true"></div>
+          <div class="step__text">
+            <span class="step__num" aria-hidden="true">{num(i + 1)}</span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="how__route" aria-hidden="true">{copy.steps.map(([title]) => <span><i></i><b>{title}</b></span>)}</div>
   </div>
 </section>
 
 <style>
-  .how { position: relative; overflow: clip; background: color-mix(in srgb, var(--color-bg) 80%, transparent); }
-  .how:global(.is-scrub) { background: none; }
-  .how__track { position: relative; }
-
-  /* the city shows through; the text always reads on this navy (AA) */
-  .how__view { position: absolute; inset: 0; overflow: hidden; }
-  .how__scrim {
-    position: absolute; inset: 0; mask-image: linear-gradient(to bottom, transparent, black 7%, black 93%, transparent);
-    background:
-      linear-gradient(to top, color-mix(in srgb, var(--color-bg) 96%, transparent) 0%, color-mix(in srgb, var(--color-bg) 80%, transparent) 26%, transparent 52%),
-      linear-gradient(to bottom, color-mix(in srgb, var(--color-bg) 82%, transparent) 0%, color-mix(in srgb, var(--color-bg) 50%, transparent) 16%, transparent 34%);
+  .how { --edge: max(clamp(1rem, 4vw, 4rem), calc((100vw - 1560px) / 2)); position: relative; }
+  .how__view { position: relative; overflow: clip; }
+  .how__title { padding: var(--section-y) var(--edge) var(--space-6); font-size: clamp(2.1rem, 1.2rem + 2.8vw, 4rem); line-height: 1.25; }
+  .how__title :global(.w-mask) { padding-block: 0.16em; margin-block: -0.16em; }
+  .how__route { display: none; }
+  .step { position: relative; display: grid; align-items: end; min-height: 70vh; }
+  .step__film, .step__shade { position: absolute; inset: 0; }
+  .step__shade {
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 95%, transparent) 4%, color-mix(in srgb, var(--color-bg) 62%, transparent) 40%, transparent 74%),
+                linear-gradient(to bottom, color-mix(in srgb, var(--color-bg) 78%, transparent), transparent 34%);
   }
+  .step__text { position: relative; padding: var(--space-7) var(--edge) var(--space-8); }
+  .step__num { display: block; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-xl); color: var(--color-accent); line-height: 1.3; }
+  .step h3 { margin-block: var(--space-2) var(--space-3); font-size: clamp(2.1rem, 1.2rem + 3.6vw, 5rem); font-weight: var(--weight-bold); line-height: 1.24; }
+  .step p { max-width: 40ch; font-size: var(--text-lg); line-height: 1.75; color: color-mix(in srgb, var(--color-ink) 90%, transparent); }
 
-  .how__content { position: relative; padding-block: var(--section-y); }
-  .how__title { font-size: clamp(2.4rem, 1.4rem + 4.8vw, 5.75rem); line-height: 1.2; max-width: 12ch; }
-  :global([dir='rtl']) .how__title { line-height: 1.34; }
-
-  /* ---------- steps + route line (vertical by default) ---------- */
-  .how__route { position: relative; margin-block-start: 46vh; }
-  .how__line {
-    position: absolute; inset-block: 22px 22px; inset-inline-start: 21px; width: 2px;
-    background: color-mix(in srgb, var(--color-ink) 18%, transparent);
-  }
-  .how__line-fill { position: absolute; inset: 0; background: var(--color-accent); transform-origin: 50% 0; }
-  /* the light that travels the boulevard, on the line */
-  .how__dot {
-    position: absolute; top: 0; inset-inline-start: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; display: none;
-    background: var(--color-accent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 28%, transparent), 0 0 22px 6px color-mix(in srgb, var(--color-accent) 70%, transparent);
-  }
-  .how__steps { display: grid; gap: var(--space-7); }
-  .step { position: relative; padding-inline-start: calc(44px + var(--space-5)); }
-  .step__num {
-    position: absolute; inset-inline-start: 0; top: 0;
-    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-    border: 1.5px solid color-mix(in srgb, var(--color-ink) 35%, transparent);
-    background: var(--color-bg);
-    font-family: var(--font-display); font-weight: var(--weight-bold); line-height: 1;
-    transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
-  }
-  .step h3 { font-size: var(--text-xl); line-height: 1.4; padding-block-start: 0.3em; }
-  .step p { margin-block-start: var(--space-2); color: color-mix(in srgb, var(--color-ink) 80%, transparent); max-width: 36ch; }
-  .step :is(h3, p) { transition: opacity var(--dur-base) var(--ease-out); }
-
-  /* scene running: steps wait dim until the light reaches them */
-  .how:global(.is-scrub) .how__dot { display: block; }
-  /* 0.62 keeps the waiting steps readable (AA on the section background) */
-  .how:global(.is-scrub) .step:not(:global(.is-active)) :is(h3, p) { opacity: 0.62; }
-  .how:global(.is-scrub) .step:global(.is-active) .step__num,
-  .how:not(:global(.is-scrub)) .step__num { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .how:not(:global(.is-scrub)) .how__line-fill { transform: none; }
-
-  /* the backdrop holds the screen while the steps scroll over it */
+  /* ---------- with the scene: one sticky screen, one step at a time ---------- */
+  .how:global(.is-scrub) { height: calc(100vh + (var(--n) - 0.4) * 56vh); height: calc(100lvh + (var(--n) - 0.4) * 56vh); }
   .how:global(.is-scrub) .how__view { position: sticky; top: 0; height: 100vh; height: 100lvh; }
-  .how:global(.is-scrub) .how__content { margin-block-start: -100vh; margin-block-start: -100lvh; }
-
-  /* ---------- wide screens: one sticky screen, steps in a row along a horizontal route ---------- */
-  @media (min-width: 1024px) {
-    .how__route { margin-block-start: 0; }
-    .how__content { min-height: 100vh; display: grid; align-content: space-between; padding-block: calc(76px + var(--space-7)) var(--space-8); }
-    .how__steps { grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
-    .how__line { inset-block: 21px auto; inset-inline: 22px calc(25% - 22px + var(--space-6) * 0.75); width: auto; height: 2px; }
-    .how__line-fill { transform-origin: 0 50%; }
-    :global([dir='rtl']) .how__line-fill { transform-origin: 100% 50%; }
-    .how__dot { top: 50%; inset-inline-start: 0; }
-    .step { padding-inline-start: 0; padding-block-start: calc(44px + var(--space-5)); }
-    .step h3 { padding-block-start: 0; font-size: var(--text-lg); }
-    .step p { font-size: var(--text-sm); }
-
-    .how:global(.is-scrub) .how__track { height: calc(100vh + 260vh); height: calc(100lvh + 260vh); }
-    .how:global(.is-scrub) .how__content { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 0; }
+  .how:global(.is-scrub) .how__title { position: absolute; z-index: 3; inset: 0 0 auto; padding-block: calc(64px + clamp(1rem, 5svh, 4rem)) 0; font-size: clamp(1.6rem, 1.1rem + 1.5vw, 2.7rem); }
+  .how:global(.is-scrub) .step { position: absolute; inset: 0; min-height: 0; }
+  .how:global(.is-scrub) .step__film { will-change: clip-path; }
+  .how:global(.is-scrub) .step__shade { opacity: 0; }
+  .how:global(.is-scrub) .step:first-child .step__shade { opacity: 1; z-index: 1; }
+  .how:global(.is-scrub) .step__text { z-index: 2; opacity: 0; padding-block-end: calc(100lvh - 100svh + clamp(5.5rem, 15svh, 9rem)); }
+  .how:global(.is-scrub) .how__route {
+    position: absolute; z-index: 3; inset-inline: var(--edge); inset-block-end: calc(100lvh - 100svh + clamp(1.5rem, 5svh, 3.25rem));
+    display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: var(--space-3);
   }
+  .how__route span { position: relative; display: grid; gap: var(--space-3); padding-block-start: var(--space-3); }
+  .how__route span::before, .how__route i { content: ''; position: absolute; inset: 0 0 auto; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 26%, transparent); }
+  .how__route i { background: var(--color-accent); scale: 0 1; transform-origin: 0 50%; }
+  :global([dir='rtl']) .how__route i { transform-origin: 100% 50%; }
+  .how__route b { font-size: var(--text-sm); font-weight: var(--weight-bold); color: color-mix(in srgb, var(--color-ink) 78%, transparent); }
+  @media (max-width: 767px) { .how__route b { display: none; } .how:global(.is-scrub) .step__text { padding-block-end: calc(100lvh - 100svh + 5rem); } }
 </style>
